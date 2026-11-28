@@ -1,7 +1,7 @@
 # BEW-1-2_reddit-clone
 Reddit Clone is a project in Make School's Backend 1-2. By utilizing relationships, a large variety of tasks can be implemented. This can be cloned and transformed into other websites that might use a similar routing system.
 
-See the tutorial: <a href='https://www.makeschool.com/academy/track/reddit-clone-in-node-js'>Make School</a>
+See the tutorial: <a href='https://makeschool.org/mediabook/oa/tutorials/makereddit'>Make School</a>
 
 ## Technologies Used
 - Node.js
