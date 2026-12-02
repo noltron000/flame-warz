@@ -1,75 +1,86 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
+import express from 'express'
 import server from '../server.mjs'
 import Pyro from '../models/pyro.mjs'
+import auth from '../controllers/auth.mjs'
 
 chai.use(chaiHttp)
-const should = chai.should()
 
 const agent = request.agent(server)
 
-describe('Pyro', function () {
+describe('Pyro', () => {
 	after(() => agent.close())
 
 	// invalid login
-	it('should not be able to login if they have not registered', (done) => {
-		agent
+	it('should not be able to login if they have not registered', async () => {
+		const response = await agent
 			.post('/login')
 			.send({
 				email: 'wrong@wrong.com',
 				password: 'nope',
 			})
-			.end(function (err, res) {
-				res.status.should.be.equal(401)
-				done()
-			})
+		chai.expect(response).to.have.status(401)
 	})
 
 	// signup
-	it('should be able to signup', (done) => {
-		Pyro.findOneAndDelete({pyroname: 'testone'})
-			.then(() => {
-				agent
-					.post('/signup')
-					.send({pyroname: 'testone', password: 'password', email: 'email'})
-					.end(function (err, res) {
-						res.should.have.status(200)
-						agent.should.have.cookie('nToken')
-						done()
-					})
-			})
-			.catch(done)
+	it('should be able to signup', async () => {
+		await Pyro.findOneAndDelete({pyroname: 'testone'})
+		const response = await agent
+			.post('/signup')
+			.send({pyroname: 'testone', password: 'password', email: 'email'})
+		chai.expect(response).to.have.status(200)
+		chai.expect(agent).to.have.cookie('nToken')
+	})
+
+	it('should reject an incorrect password', async () => {
+		const response = await agent
+			.post('/login')
+			.send({pyroname: 'testone', password: 'wrong'})
+		chai.expect(response).to.have.status(401)
+	})
+
+	it('should reject a missing password', async () => {
+		const response = await agent.post('/login').send({pyroname: 'testone'})
+		chai.expect(response).to.have.status(401)
+	})
+
+	it('passes password comparison failures to the error handler', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		app.use((err, req, res, next) => res.status(500).send(err.message))
+		const findPyro = Pyro.findOne
+		Pyro.findOne = async () => ({
+			comparePassword: async () => {
+				throw new Error('comparison failed')
+			},
+		})
+		try {
+			const response = await request
+				.execute(app)
+				.post('/login')
+				.send({pyroname: 'testone', password: 'password'})
+			chai.expect(response).to.have.status(500)
+			chai.expect(response.text).to.equal('comparison failed')
+		} finally {
+			Pyro.findOne = findPyro
+		}
 	})
 
 	// logout
-	it('should be able to logout', (done) => {
-		agent.get('/logout').end(function (err, res) {
-			res.should.have.status(200)
-			agent.should.not.have.cookie('nToken')
-			done()
-		})
+	it('should be able to logout', async () => {
+		const response = await agent.get('/logout')
+		chai.expect(response).to.have.status(200)
+		chai.expect(agent).not.to.have.cookie('nToken')
 	})
 
 	// login
-	it('should be able to login', (done) => {
-		agent
+	it('should be able to login', async () => {
+		const response = await agent
 			.post('/login')
 			.send({pyroname: 'testone', password: 'password'})
-			.end(function (err, res) {
-				res.should.have.status(200)
-				agent.should.have.cookie('nToken')
-				done()
-			})
+		chai.expect(response).to.have.status(200)
+		chai.expect(agent).to.have.cookie('nToken')
 	})
 })
-
-// // test/posts.mjs
-
-// before(done => {
-// 	agent
-// 		.post("/login")
-// 		.send({ username: "testone", password: "password" })
-// 		.end(function (err, res) {
-// 			done();
-// 		});
-// });

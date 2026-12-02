@@ -53,11 +53,8 @@ PyroSchema.pre('save', async function () {
 	}
 })
 
-// Need to use function to enable this.password to work.
-PyroSchema.methods.comparePassword = function (password, done) {
-	bcrypt.compare(password, this.password, (err, isMatch) => {
-		done(err, isMatch)
-	})
+PyroSchema.methods.comparePassword = function (password) {
+	return bcrypt.compare(password, this.password)
 }
 
 export default mongoose.model('Pyro', PyroSchema)

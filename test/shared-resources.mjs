@@ -14,7 +14,7 @@ import embers from '../controllers/embers.mjs'
 
 chai.use(chaiHttp)
 
-function query(value) {
+const query = (value) => {
 	const result = Promise.resolve(value)
 	result.lean = () => result
 	result.populate = () => result
@@ -38,8 +38,8 @@ subflames(app)
 flares(app)
 embers(app)
 
-describe('upgraded Mongoose integration', function () {
-	it('runs save hooks and preserves an unchanged Pyro password', async function () {
+describe('upgraded Mongoose integration', () => {
+	it('runs save hooks and preserves an unchanged Pyro password', async () => {
 		const models = [Pyro, Flare, SubFlame]
 		const originals = models.map((model) => ({
 			insertOne: model.collection.insertOne,
@@ -75,7 +75,7 @@ describe('upgraded Mongoose integration', function () {
 		}
 	})
 
-	it('renders real query results as plain template data', async function () {
+	it('renders real query results as plain template data', async () => {
 		const find = SubFlame.collection.find
 		const id = new SubFlame()._id
 		SubFlame.collection.find = () => ({
@@ -91,7 +91,7 @@ describe('upgraded Mongoose integration', function () {
 		}
 	})
 
-	it('keeps SubFlame links and edit forms usable with lean results', async function () {
+	it('keeps SubFlame links and edit forms usable with lean results', async () => {
 		const findSubFlame = SubFlame.collection.findOne
 		const findFlares = Flare.collection.find
 		const id = new SubFlame()._id
@@ -111,7 +111,7 @@ describe('upgraded Mongoose integration', function () {
 		}
 	})
 
-	it('autopopulates embers in lean Flare queries', async function () {
+	it('autopopulates embers in lean Flare queries', async () => {
 		const findFlare = Flare.collection.find
 		const findEmber = Ember.collection.find
 		const emberId = new Ember()._id
@@ -130,7 +130,7 @@ describe('upgraded Mongoose integration', function () {
 		}
 	})
 
-	it('creates a SubFlame with promise-based saves', async function () {
+	it('creates a SubFlame with promise-based saves', async () => {
 		const save = SubFlame.prototype.save
 		let saved
 		SubFlame.prototype.save = function () {
@@ -152,7 +152,7 @@ describe('upgraded Mongoose integration', function () {
 		}
 	})
 
-	it('passes SubFlame save failures to the error handler', async function () {
+	it('passes SubFlame save failures to the error handler', async () => {
 		const save = SubFlame.prototype.save
 		const testApp = express()
 		testApp.use(express.urlencoded({extended: false}))
@@ -169,13 +169,13 @@ describe('upgraded Mongoose integration', function () {
 	})
 })
 
-describe('consolidated FlameWarz features', function () {
+describe('consolidated FlameWarz features', () => {
 	const original = {}
 	let subflame
 	let flare
 	let ember
 
-	before(function () {
+	before(() => {
 		original.findSubFlame = SubFlame.findById
 		original.findSubFlames = SubFlame.find
 		original.updateSubFlame = SubFlame.findByIdAndUpdate
@@ -207,7 +207,7 @@ describe('consolidated FlameWarz features', function () {
 		Ember.findById = (id) => Promise.resolve(id === ember.id ? ember : null)
 	})
 
-	beforeEach(function () {
+	beforeEach(() => {
 		subflame = {
 			_id: 'subflame1',
 			id: 'subflame1',
@@ -230,7 +230,7 @@ describe('consolidated FlameWarz features', function () {
 		}
 	})
 
-	after(function () {
+	after(() => {
 		SubFlame.findById = original.findSubFlame
 		SubFlame.find = original.findSubFlames
 		SubFlame.findByIdAndUpdate = original.updateSubFlame
@@ -239,7 +239,7 @@ describe('consolidated FlameWarz features', function () {
 		Ember.findById = original.findEmber
 	})
 
-	it('edits the existing SubFlame resource', async function () {
+	it('edits the existing SubFlame resource', async () => {
 		const form = await request
 			.execute(app)
 			.get('/f/subflame1/edit')
@@ -258,7 +258,7 @@ describe('consolidated FlameWarz features', function () {
 		chai.expect(subflame.synopsis).to.equal('Updated description')
 	})
 
-	it('shows embers and keeps the selected SubFlame when making a flare', async function () {
+	it('shows embers and keeps the selected SubFlame when making a flare', async () => {
 		const page = await request.execute(app).get('/f/subflame1').set('x-test-auth', 'yes')
 		chai.expect(page).to.have.status(200)
 		chai.expect(page.text).to.include('A spark')
@@ -272,7 +272,7 @@ describe('consolidated FlameWarz features', function () {
 		chai.expect(unknown.text).to.include("<option value='' selected disabled hidden>")
 	})
 
-	it('records jeers on flares and embers', async function () {
+	it('records jeers on flares and embers', async () => {
 		for (const target of ['/flares/flare1/jeers', '/flares/flare1/embers/ember1/jeers']) {
 			const denied = await request.execute(app).post(target)
 			chai.expect(denied).to.have.status(401)
@@ -287,7 +287,7 @@ describe('consolidated FlameWarz features', function () {
 		chai.expect(ember.jeers).to.deep.equal(['test-pyro'])
 	})
 
-	it('renders jeers for flares and nested embers', async function () {
+	it('renders jeers for flares and nested embers', async () => {
 		const html = await new Promise((resolve, reject) => {
 			app.render(
 				'flares-show',

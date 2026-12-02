@@ -2,12 +2,10 @@ import jwt from 'jsonwebtoken'
 import Pyro from '../models/pyro.mjs'
 
 export default (app) => {
-	app.get('/pyros', (req, res, next) => {
+	app.get('/pyros', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		Pyro.find({}, 'pyroname')
-			.lean()
-			.then((pyros) => res.render('pyros-index', {pyros}))
-			.catch(next)
+		const pyros = await Pyro.find({}, 'pyroname').lean()
+		res.render('pyros-index', {pyros})
 	})
 
 	// SIGN UP FORM
@@ -16,22 +14,20 @@ export default (app) => {
 	})
 
 	// SIGN UP POST
-	app.post('/signup', (req, res) => {
+	app.post('/signup', async (req, res) => {
 		// Create Pyro and JWT
 		const pyro = new Pyro(req.body)
-		pyro
-			.save()
-			.then((pyro) => {
-				const token = jwt.sign({_id: pyro._id}, process.env.SECRET, {
-					expiresIn: '60 days',
-				})
-				res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
-				res.redirect('/')
+		try {
+			await pyro.save()
+			const token = jwt.sign({_id: pyro._id}, process.env.SECRET, {
+				expiresIn: '60 days',
 			})
-			.catch((err) => {
-				console.log(err.message)
-				return res.status(400).send({err: err})
-			})
+			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+			res.redirect('/')
+		} catch (err) {
+			console.log(err.message)
+			return res.status(400).send({err})
+		}
 	})
 
 	// LOGIN FORM
@@ -40,46 +36,22 @@ export default (app) => {
 	})
 
 	// LOGIN POST
-	app.post('/login', (req, res) => {
-		const pyroname = req.body.pyroname
-		const password = req.body.password
+	app.post('/login', async (req, res) => {
+		const {pyroname, password} = req.body
 		// Find this pyro name
-		Pyro.findOne({pyroname}, 'pyroname password')
-			.then((pyro) => {
-				if (!pyro) {
-					// Pyro not found
-					return res.status(401).send({
-						message: 'Wrong Pyroname or Password',
-					})
-				}
-				// Check the password
-				pyro.comparePassword(password, (err, isMatch) => {
-					if (!isMatch) {
-						// Password does not match
-						return res.status(401).send({
-							message: 'Wrong Pyroname or Password',
-						})
-					}
-					// Create a token
-					const token = jwt.sign(
-						{
-							_id: pyro._id,
-							pyroname: pyro.pyroname,
-						},
-						process.env.SECRET,
-						{expiresIn: '60 days'},
-					)
-					// Set a cookie and redirect to root
-					res.cookie('nToken', token, {
-						maxAge: 900000,
-						httpOnly: true,
-					})
-					res.redirect('/')
-				})
+		const pyro = await Pyro.findOne({pyroname}, 'pyroname password')
+		if (!pyro || typeof password !== 'string' || !(await pyro.comparePassword(password))) {
+			return res.status(401).send({
+				message: 'Wrong Pyroname or Password',
 			})
-			.catch((err) => {
-				console.log(err)
-			})
+		}
+		const token = jwt.sign(
+			{_id: pyro._id, pyroname: pyro.pyroname},
+			process.env.SECRET,
+			{expiresIn: '60 days'},
+		)
+		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+		res.redirect('/')
 	})
 
 	// LOGOUT
