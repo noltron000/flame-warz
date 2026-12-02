@@ -2,20 +2,24 @@
 	"name": "reddit-clone",
 	"version": "1.0.0",
 	"description": "Make School's Reddit clone tutorial Nov.26",
-	"main": "server.js",
-	"scripts": {
-		"test": "mocha"
-	},
+	"license": "MIT",
+	"homepage": "https://github.com/noltron000/BEW-1-2_reddit-clone#readme",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/noltron000/BEW-1-2_reddit-clone.git"
 	},
-	"author": "Nolan Kovacik",
-	"license": "ISC",
 	"bugs": {
 		"url": "https://github.com/noltron000/BEW-1-2_reddit-clone/issues"
 	},
-	"homepage": "https://github.com/noltron000/BEW-1-2_reddit-clone#readme",
+	"author": {
+		"name": "Nolan Kovacik",
+		"email": "noltron000@gmail.com",
+		"url": "https://nebuloid.dev/"
+	},
+	"main": "server.js",
+	"scripts": {
+		"test": "mocha"
+	},
 	"dependencies": {
 		"bcrypt": "^3.0.2",
 		"bcryptjs": "^2.4.3",
