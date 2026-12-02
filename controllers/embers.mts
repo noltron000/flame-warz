@@ -16,36 +16,33 @@ export default (app: Express): void => {
 	// CREATE EMBER
 	app.post('/flares/:flareId/embers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		// INSTANTIATE INSTANCE OF EMBER MODEL
-		const ember = new Ember(req.body)
-		ember.author = req.pyro._id
-		await ember.save()
-		const flare = await Flare.findById(req.params.flareId)
+		const flare = await Flare.exists({_id: req.params.flareId})
 		if (!flare) return res.status(404).send({error: 'flare not found'})
-		flare.embers.unshift(ember)
-		await flare.save()
-		const pyro = await Pyro.findById(req.pyro._id)
+		const pyro = await Pyro.exists({_id: req.pyro._id})
 		if (!pyro) return res.status(404).send({error: 'pyro not found'})
-		pyro.embers.unshift(ember)
-		await pyro.save()
+		await new Ember({
+			content: req.body.content,
+			author: req.pyro._id,
+			flare: req.params.flareId,
+		}).save()
 		res.redirect(`/flares/${req.params.flareId}`)
 	})
 
 	// CREATE NESTED EMBER
 	app.post('/flares/:flareId/embers/:emberId/replies', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		// INSTANTIATE INSTANCE OF EMBER MODEL
-		const ember = new Ember(req.body)
-		ember.author = req.pyro._id
-		await ember.save()
-		const parent = await Ember.findById(req.params.emberId)
+		const flare = await Flare.exists({_id: req.params.flareId})
+		if (!flare) return res.status(404).send({error: 'flare not found'})
+		const parent = await Ember.exists({_id: req.params.emberId, flare: req.params.flareId})
 		if (!parent) return res.status(404).send({error: 'ember not found'})
-		parent.embers.unshift(ember)
-		await parent.save()
-		const pyro = await Pyro.findById(req.pyro._id)
+		const pyro = await Pyro.exists({_id: req.pyro._id})
 		if (!pyro) return res.status(404).send({error: 'pyro not found'})
-		pyro.embers.unshift(ember)
-		await pyro.save()
+		await new Ember({
+			content: req.body.content,
+			author: req.pyro._id,
+			flare: req.params.flareId,
+			parent: req.params.emberId,
+		}).save()
 		res.redirect(`/flares/${req.params.flareId}`)
 	})
 }

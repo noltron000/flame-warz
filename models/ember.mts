@@ -6,7 +6,10 @@ const Schema = mongoose.Schema
 export interface Ember {
 	content: string
 	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
-	author?: Types.ObjectId | string
+	flare: Types.ObjectId | string
+	parent?: Types.ObjectId | string | null
+	author: Types.ObjectId | string
+	creation: Date
 	jeers: Array<Types.ObjectId | string>
 }
 
@@ -15,15 +18,27 @@ const EmberSchema = new Schema<Ember>({
 		type: String,
 		required: true,
 	},
-	embers: [
-		{
-			type: Schema.Types.ObjectId,
-			ref: 'Ember',
-		},
-	],
+	flare: {
+		type: Schema.Types.ObjectId,
+		ref: 'Flare',
+		required: true,
+		index: true,
+	},
+	parent: {
+		type: Schema.Types.ObjectId,
+		ref: 'Ember',
+		default: null,
+		index: true,
+	},
 	author: {
 		type: Schema.Types.ObjectId,
 		ref: 'Pyro',
+		required: true,
+		index: true,
+	},
+	creation: {
+		type: Date,
+		default: Date.now,
 	},
 	jeers: [
 		{
@@ -34,5 +49,12 @@ const EmberSchema = new Schema<Ember>({
 })
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
+
+EmberSchema.virtual('embers', {
+	ref: 'Ember',
+	localField: '_id',
+	foreignField: 'parent',
+	options: {sort: {creation: -1, _id: -1}},
+})
 
 export default mongoose.model<Ember>('Ember', EmberSchema)

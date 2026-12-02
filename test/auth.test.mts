@@ -7,6 +7,7 @@ import mongoose from 'mongoose'
 import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
 import server from '../server.mts'
+import Ember from '../models/ember.mts'
 import Pyro from '../models/pyro.mts'
 import auth from '../controllers/auth.mts'
 import {jwtSecret} from '../utilities/env.mts'
@@ -182,6 +183,9 @@ describe('Pyro', () => {
 			return {acknowledged: true, insertedId: document._id}
 		})
 		const find = mock.method(Pyro.collection, 'findOne', async () => stored.document)
+		const findEmbers = mock.method(Ember.collection, 'find', () => ({
+			toArray: async () => [],
+		}))
 		try {
 			const signup = await request
 				.execute(app)
@@ -206,6 +210,7 @@ describe('Pyro', () => {
 		} finally {
 			insert.mock.restore()
 			find.mock.restore()
+			findEmbers.mock.restore()
 		}
 	})
 

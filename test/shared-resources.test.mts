@@ -95,6 +95,9 @@ describe('upgraded Mongoose integration', () => {
 			acknowledged: true,
 			matchedCount: 1,
 		}))
+		const findEmbers = mock.method(Ember.collection, 'find', () => ({
+			toArray: async () => [],
+		}))
 		try {
 			const pyro = await Pyro.findById(id)
 			if (!pyro) throw new Error('Pyro was not found')
@@ -105,6 +108,7 @@ describe('upgraded Mongoose integration', () => {
 		} finally {
 			find.mock.restore()
 			update.mock.restore()
+			findEmbers.mock.restore()
 		}
 	})
 
@@ -149,11 +153,15 @@ describe('upgraded Mongoose integration', () => {
 
 	it('autopopulates embers in lean Flare queries', async () => {
 		const emberId = new Ember()._id
+		const flareId = new Flare()._id
 		const findFlare = mock.method(Flare.collection, 'find', () => ({
-			toArray: async () => [{_id: new Flare()._id, embers: [emberId]}],
+			toArray: async () => [{_id: flareId}],
 		}))
-		const findEmber = mock.method(Ember.collection, 'find', () => ({
-			toArray: async () => [{_id: emberId, content: 'A spark', embers: []}],
+		const findEmber = mock.method(Ember.collection, 'find', (filter: {parent?: unknown}) => ({
+			toArray: async () =>
+				filter.parent === null
+					? [{_id: emberId, flare: flareId, parent: null, content: 'A spark'}]
+					: [],
 		}))
 		try {
 			const flares = await Flare.find({}).lean()

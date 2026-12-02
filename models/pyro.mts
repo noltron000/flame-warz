@@ -42,12 +42,6 @@ const PyroSchema = new Schema<Pyro, PyroModel, PyroMethods>({
 			ref: 'Flare',
 		},
 	],
-	embers: [
-		{
-			type: Schema.Types.ObjectId,
-			ref: 'Ember',
-		},
-	],
 	creation: {
 		type: Date,
 	},
@@ -57,6 +51,13 @@ const PyroSchema = new Schema<Pyro, PyroModel, PyroMethods>({
 })
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
+
+PyroSchema.virtual('embers', {
+	ref: 'Ember',
+	localField: '_id',
+	foreignField: 'author',
+	options: {sort: {creation: -1, _id: -1}},
+})
 
 PyroSchema.pre('save', async function () {
 	// SET creation AND updation

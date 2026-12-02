@@ -29,12 +29,6 @@ const FlareSchema = new Schema<Flare>({
 		type: String,
 		required: true,
 	},
-	embers: [
-		{
-			type: Schema.Types.ObjectId,
-			ref: 'Ember',
-		},
-	],
 	author: {
 		type: Schema.Types.ObjectId,
 		ref: 'Pyro',
@@ -57,6 +51,14 @@ const FlareSchema = new Schema<Flare>({
 })
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
+
+FlareSchema.virtual('embers', {
+	ref: 'Ember',
+	localField: '_id',
+	foreignField: 'flare',
+	match: {parent: null},
+	options: {sort: {creation: -1, _id: -1}},
+})
 
 FlareSchema.pre('save', function () {
 	// SET createdAt AND updatedAt
