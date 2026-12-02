@@ -3,8 +3,12 @@
 		<h2>
 			{{subflame.title}}
 		</h2>
+		{{#if authPyro}}
+		<a href='/f/{{subflame._id}}/edit'>Edit SubFlame</a>
+		<a href='/flares/new?subflame={{subflame._id}}'>Make a Flare</a>
+		{{/if}}
 
-		<ul class='pl-0'>
+		<ul class='ps-0'>
 
 			{{#each flare}}
 			<div class='card mt-3 mb-3'>
@@ -22,13 +26,19 @@
 						</a>
 					</h4>
 
-					<p class='card-text lead'>
-						17 embers - 1,235 views - 01/01/19
-					</p>
+					<p class='card-text lead'>{{this.embers.length}} embers</p>
 
 					<p class='card-text'>
 						{{this.synopsis}}
 					</p>
+					{{> jeers flareId=this._id jeers=this.jeers}}
+					{{#if this.embers}}
+					<ul>
+						{{#each this.embers}}
+						<li>{{this.content}}</li>
+						{{/each}}
+					</ul>
+					{{/if}}
 
 				</div>
 			</div>

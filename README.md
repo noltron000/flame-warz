@@ -5,13 +5,18 @@ Reddit Clone is a project in Make School's Backend 1-2. By utilizing relationshi
 
 See the tutorial: <a href='https://makeschool.org/mediabook/oa/tutorials/makereddit'>Make School</a>
 
+The project combines FlameWarz and Bluedit using the FlameWarz Pyro, SubFlame,
+Flare, and Ember resources. Existing Bluedit collections are not migrated.
+Flares and embers can receive jeers.
+Requires Node.js 22.23.5 or newer and a local MongoDB server. Install dependencies
+with `npm install`, then start the ES module server with `npm start`. The legacy integration
+tests use the local `flamewarz-db` database and can modify its data.
+
 ## Technologies Used
 - Node.js
 - BCrypt.js
 - Express.js
 - Express Handlebars
-- Express Validator
-- Body Parser
 - Server Architecture:
 	- MongoDB
 	- Mongoose
@@ -93,12 +98,12 @@ See the tutorial: <a href='https://makeschool.org/mediabook/oa/tutorials/makered
 
 ### Controllers Etc.
 - [X] Testing
-	- [X] Test suite for `auth.js` & pyros
-	- (**stretch**) Test suite for `subflames.js`
-	- (**stretch**) Test suite for `flares.js`
+	- [X] Test suite for `auth.mjs` & pyros
+	- (**stretch**) Test suite for `subflames.mjs`
+	- (**stretch**) Test suite for `flares.mjs`
 		- (**stretch**) Test flares#create
 		- (**stretch**) Test inability to create flares if not logged in
-	- (**stretch**) Test suite for `embers.js`
+	- (**stretch**) Test suite for `embers.mjs`
 - [X] Connect embers, flares, and subflames
 	- [X] Each subflame has one parent document
 	- [X] Each subflame has many flares

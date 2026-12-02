@@ -5,27 +5,27 @@
 
 			<legend>New Flare</legend>
 
-			<div class='form-group'>
+			<div class='mb-3'>
 				<label for='flare-title'>Title</label>
 				<input type='text' name='title' class='form-control' id='flare-title' placeholder='Title'>
 			</div>
 
-			<div class='form-group'>
+			<div class='mb-3'>
 				<label for='flare-url'>SubFlame</label>
-				<select type='url' name='subflame' class='form-control' id='flare-url' placeholder='https://www.google.com'>
-					<option value='https://www.google.com' selected disabled hidden>Choose a Subflame!</option>
+				<select name='subflame' class='form-select' id='flare-url'>
+					<option value='' {{#unless selectedSubflame}}selected{{/unless}} disabled hidden>Choose a Subflame!</option>
 					{{#each subflames}}
-					<option value='{{this._id}}'>{{this.title}}</option>
+					<option value='{{this._id}}' {{#if this.selected}}selected{{/if}}>{{this.title}}</option>
 					{{/each}}
 				</select>
 			</div>
 
-			<div class=' form-group'>
+			<div class=' mb-3'>
 				<label for='flare-synopsis'>Synopsis</label>
 				<textarea name='synopsis' class='form-control' id='flare-synopsis' placeholder='Title'></textarea>
 			</div>
 
-			<div class='text-right'>
+			<div class='text-end'>
 				<button type='submit' class='btn btn-primary'>Flare Up</button>
 			</div>
 
