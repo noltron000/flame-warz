@@ -1,8 +1,0 @@
-{
-	"extends": "./tsconfig.json",
-	"compilerOptions": {
-		"noCheck": true
-	},
-	"include": ["test/**/*.mts"],
-	"exclude": ["node_modules", "dist"]
-}

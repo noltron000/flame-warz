@@ -1,6 +1,8 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
+import type {ErrorRequestHandler} from 'express'
+import {mock} from 'node:test'
 import server from '../server.mts'
 import Pyro from '../models/pyro.mts'
 import auth from '../controllers/auth.mts'
@@ -49,13 +51,14 @@ describe('Pyro', () => {
 		const app = express()
 		app.use(express.json())
 		auth(app)
-		app.use((err, req, res, next) => res.status(500).send(err.message))
-		const findPyro = Pyro.findOne
-		Pyro.findOne = async () => ({
+		const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+			res.status(500).send(err.message)
+		app.use(errorHandler)
+		const findPyro = mock.method(Pyro, 'findOne', async () => ({
 			comparePassword: async () => {
 				throw new Error('comparison failed')
 			},
-		})
+		}))
 		try {
 			const response = await request
 				.execute(app)
@@ -64,7 +67,7 @@ describe('Pyro', () => {
 			chai.expect(response).to.have.status(500)
 			chai.expect(response.text).to.equal('comparison failed')
 		} finally {
-			Pyro.findOne = findPyro
+			findPyro.mock.restore()
 		}
 	})
 

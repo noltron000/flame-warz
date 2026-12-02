@@ -10,7 +10,8 @@ Flare, and Ember resources. Existing Bluedit collections are not migrated.
 Flares and embers can receive jeers.
 Requires Node.js 22.23.5 or newer and a local MongoDB server. Install dependencies
 with `npm install`, then run `npm start` to compile the TypeScript server and start it.
-Run `npm test` to compile and execute the integration tests. The integration tests use
+The build type-checks both the server and tests. Run `npm test` to compile and execute
+the integration tests. The integration tests use
 the local `flamewarz-db` database and can modify its data.
 
 ## Technologies Used

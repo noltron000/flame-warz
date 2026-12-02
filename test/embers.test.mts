@@ -1,6 +1,8 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
+import type {ErrorRequestHandler} from 'express'
+import {mock} from 'node:test'
 import Ember from '../models/ember.mts'
 import Flare from '../models/flare.mts'
 import Pyro from '../models/pyro.mts'
@@ -16,7 +18,9 @@ const createApp = () => {
 		next()
 	})
 	embers(app)
-	app.use((err, req, res, next) => res.status(500).send(err.message))
+	const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+		res.status(500).send(err.message)
+	app.use(errorHandler)
 	return app
 }
 
@@ -24,33 +28,30 @@ describe('Ember creation', () => {
 	for (const path of ['/flares/flare1/embers', '/flares/flare1/embers/ember1/replies']) {
 		it(`waits for parent and Pyro saves for ${path}`, async () => {
 			const saveEmber = Ember.prototype.save
-			const findEmber = Ember.findById
-			const findFlare = Flare.findById
-			const findPyro = Pyro.findById
-			const events = []
+			const events: string[] = []
 			const parent = {
-				embers: [],
+				embers: [] as Array<InstanceType<typeof Ember>>,
 				save: async () => {
 					await Promise.resolve()
 					events.push('parent saved')
 				},
 			}
 			const pyro = {
-				embers: [],
+				embers: [] as Array<InstanceType<typeof Ember>>,
 				save: async () => {
 					await Promise.resolve()
 					events.push('Pyro saved')
 				},
 			}
+			const findEmber = mock.method(Ember, 'findById', async () => parent)
+			const findFlare = mock.method(Flare, 'findById', async () => parent)
+			const findPyro = mock.method(Pyro, 'findById', async () => {
+				events.push('Pyro found')
+				return pyro
+			})
 			try {
 				Ember.prototype.save = async function () {
 					return this
-				}
-				Ember.findById = async () => parent
-				Flare.findById = async () => parent
-				Pyro.findById = async () => {
-					events.push('Pyro found')
-					return pyro
 				}
 				const response = await request
 					.execute(createApp())
@@ -65,30 +66,28 @@ describe('Ember creation', () => {
 				chai.expect(pyro.embers[0]).to.equal(parent.embers[0])
 			} finally {
 				Ember.prototype.save = saveEmber
-				Ember.findById = findEmber
-				Flare.findById = findFlare
-				Pyro.findById = findPyro
+				findEmber.mock.restore()
+				findFlare.mock.restore()
+				findPyro.mock.restore()
 			}
 		})
 	}
 
 	it('reports a parent save failure before updating the Pyro', async () => {
 		const saveEmber = Ember.prototype.save
-		const findFlare = Flare.findById
-		const findPyro = Pyro.findById
 		let pyroLookedUp = false
+		const findFlare = mock.method(Flare, 'findById', async () => ({
+			embers: [],
+			save: async () => {
+				throw new Error('Flare save failed')
+			},
+		}))
+		const findPyro = mock.method(Pyro, 'findById', async () => {
+			pyroLookedUp = true
+		})
 		try {
 			Ember.prototype.save = async function () {
 				return this
-			}
-			Flare.findById = async () => ({
-				embers: [],
-				save: async () => {
-					throw new Error('Flare save failed')
-				},
-			})
-			Pyro.findById = async () => {
-				pyroLookedUp = true
 			}
 			const response = await request
 				.execute(createApp())
@@ -100,8 +99,8 @@ describe('Ember creation', () => {
 			chai.expect(pyroLookedUp).to.equal(false)
 		} finally {
 			Ember.prototype.save = saveEmber
-			Flare.findById = findFlare
-			Pyro.findById = findPyro
+			findFlare.mock.restore()
+			findPyro.mock.restore()
 		}
 	})
 })

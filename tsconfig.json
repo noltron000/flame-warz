@@ -17,8 +17,9 @@
 		"controllers/**/*.mts",
 		"data/**/*.mts",
 		"models/**/*.mts",
+		"test/**/*.mts",
 		"types/**/*.mts",
 		"utilities/**/*.mts"
 	],
-	"exclude": ["node_modules", "dist", "static", "test"]
+	"exclude": ["node_modules", "dist", "static"]
 }

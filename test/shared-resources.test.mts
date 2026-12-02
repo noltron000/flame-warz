@@ -1,7 +1,9 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
+import type {ErrorRequestHandler} from 'express'
 import {engine} from 'express-handlebars'
+import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
 import SubFlame from '../models/subflame.mts'
 import Flare from '../models/flare.mts'
@@ -14,12 +16,16 @@ import embers from '../controllers/embers.mts'
 
 chai.use(chaiHttp)
 
-const query = (value) => {
+const query = <T,>(value: T) => {
 	const result = Promise.resolve(value)
-	result.lean = () => result
-	result.populate = () => result
-	return result
+	return Object.assign(result, {
+		lean: () => result,
+		populate: () => result,
+	})
 }
+
+const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+	res.status(500).send(err.message)
 
 const app = express()
 app.set('views', fileURLToPath(new URL('../../views', import.meta.url)))
@@ -41,13 +47,15 @@ embers(app)
 describe('upgraded Mongoose integration', () => {
 	it('runs save hooks and preserves an unchanged Pyro password', async () => {
 		const models = [Pyro, Flare, SubFlame]
-		const originals = models.map((model) => ({
-			insertOne: model.collection.insertOne,
-			updateOne: model.collection.updateOne,
-		}))
+		const mocks = []
 		for (const model of models) {
-			model.collection.insertOne = async () => ({acknowledged: true})
-			model.collection.updateOne = async () => ({acknowledged: true, matchedCount: 1})
+			mocks.push(
+				mock.method(model.collection, 'insertOne', async () => ({acknowledged: true})),
+				mock.method(model.collection, 'updateOne', async () => ({
+					acknowledged: true,
+					matchedCount: 1,
+				})),
+			)
 		}
 		try {
 			const pyro = new Pyro({pyroname: 'test', email: 'test', password: 'secret'})
@@ -59,6 +67,7 @@ describe('upgraded Mongoose integration', () => {
 				author: pyro._id,
 			})
 			await Promise.all([pyro.save(), subflame.save(), flare.save()])
+			if (typeof pyro.password !== 'string') throw new Error('Password was not saved')
 			chai.expect(await bcrypt.compare('secret', pyro.password)).to.equal(true)
 			const hash = pyro.password
 			await pyro.save()
@@ -68,35 +77,35 @@ describe('upgraded Mongoose integration', () => {
 				chai.expect(document.updation).to.be.instanceOf(Date)
 			}
 		} finally {
-			models.forEach((model, index) => {
-				model.collection.insertOne = originals[index].insertOne
-				model.collection.updateOne = originals[index].updateOne
-			})
+			mocks.forEach((method) => method.mock.restore())
 		}
 	})
 
 	it('renders real query results as plain template data', async () => {
-		const find = SubFlame.collection.find
 		const id = new SubFlame()._id
-		SubFlame.collection.find = () => ({
+		const find = mock.method(SubFlame.collection, 'find', () => ({
 			toArray: async () => [{_id: id, title: 'Real SubFlame', synopsis: 'Example'}],
-		})
+		}))
 		try {
 			const response = await request.execute(app).get('/f')
 			chai.expect(response).to.have.status(200)
 			chai.expect(response.text).to.include('Real SubFlame')
 			chai.expect(response.text).to.include('/f/' + id)
 		} finally {
-			SubFlame.collection.find = find
+			find.mock.restore()
 		}
 	})
 
 	it('keeps SubFlame links and edit forms usable with lean results', async () => {
-		const findSubFlame = SubFlame.collection.findOne
-		const findFlares = Flare.collection.find
 		const id = new SubFlame()._id
-		SubFlame.collection.findOne = async () => ({_id: id, title: 'Example', synopsis: 'Example'})
-		Flare.collection.find = () => ({toArray: async () => []})
+		const findSubFlame = mock.method(SubFlame.collection, 'findOne', async () => ({
+			_id: id,
+			title: 'Example',
+			synopsis: 'Example',
+		}))
+		const findFlares = mock.method(Flare.collection, 'find', () => ({
+			toArray: async () => [],
+		}))
 		try {
 			const page = await request.execute(app).get('/f/' + id).set('x-test-auth', 'yes')
 			chai.expect(page).to.have.status(200)
@@ -106,35 +115,35 @@ describe('upgraded Mongoose integration', () => {
 			chai.expect(form).to.have.status(200)
 			chai.expect(form.text).to.include("action='/f/" + id + "/edit'")
 		} finally {
-			SubFlame.collection.findOne = findSubFlame
-			Flare.collection.find = findFlares
+			findSubFlame.mock.restore()
+			findFlares.mock.restore()
 		}
 	})
 
 	it('autopopulates embers in lean Flare queries', async () => {
-		const findFlare = Flare.collection.find
-		const findEmber = Ember.collection.find
 		const emberId = new Ember()._id
-		Flare.collection.find = () => ({
+		const findFlare = mock.method(Flare.collection, 'find', () => ({
 			toArray: async () => [{_id: new Flare()._id, embers: [emberId]}],
-		})
-		Ember.collection.find = () => ({
+		}))
+		const findEmber = mock.method(Ember.collection, 'find', () => ({
 			toArray: async () => [{_id: emberId, content: 'A spark', embers: []}],
-		})
+		}))
 		try {
 			const flares = await Flare.find({}).lean()
-			chai.expect(flares[0].embers[0].content).to.equal('A spark')
+			const ember = flares[0].embers[0]
+			if (!('content' in ember)) throw new Error('Ember was not populated')
+			chai.expect(ember.content).to.equal('A spark')
 		} finally {
-			Flare.collection.find = findFlare
-			Ember.collection.find = findEmber
+			findFlare.mock.restore()
+			findEmber.mock.restore()
 		}
 	})
 
 	it('creates a SubFlame with promise-based saves', async () => {
 		const save = SubFlame.prototype.save
-		let saved
+		const saved: {document?: InstanceType<typeof SubFlame>} = {}
 		SubFlame.prototype.save = function () {
-			saved = this
+			saved.document = this
 			return Promise.resolve(this)
 		}
 		try {
@@ -146,7 +155,7 @@ describe('upgraded Mongoose integration', () => {
 				.redirects(0)
 			chai.expect(response).to.have.status(302)
 			chai.expect(response.headers.location).to.equal('/f')
-			chai.expect(saved.title).to.equal('New SubFlame')
+			chai.expect(saved.document?.title).to.equal('New SubFlame')
 		} finally {
 			SubFlame.prototype.save = save
 		}
@@ -157,7 +166,7 @@ describe('upgraded Mongoose integration', () => {
 		const testApp = express()
 		testApp.use(express.urlencoded({extended: false}))
 		subflames(testApp)
-		testApp.use((err, req, res, next) => res.status(500).send(err.message))
+		testApp.use(errorHandler)
 		SubFlame.prototype.save = () => Promise.reject(new Error('save failed'))
 		try {
 			const response = await request.execute(testApp).post('/f/new').type('form').send({})
@@ -170,41 +179,49 @@ describe('upgraded Mongoose integration', () => {
 })
 
 describe('consolidated FlameWarz features', () => {
-	const original = {}
-	let subflame
-	let flare
-	let ember
+	const mocks: Array<{mock: {restore(): void}}> = []
+	let subflame: {_id: string; id: string; title: string; synopsis: string}
+	let flare: {id: string; jeers: string[]; save(): Promise<unknown>}
+	let ember: {id: string; jeers: string[]; save(): Promise<unknown>}
 
 	before(() => {
-		original.findSubFlame = SubFlame.findById
-		original.findSubFlames = SubFlame.find
-		original.updateSubFlame = SubFlame.findByIdAndUpdate
-		original.findFlare = Flare.findById
-		original.findFlares = Flare.find
-		original.findEmber = Ember.findById
-		SubFlame.findById = (id) => query(id === subflame.id ? subflame : null)
-		SubFlame.find = () =>
-			query([
-				{_id: 'subflame1', title: 'Original'},
-				{_id: 'subflame2', title: 'Another'},
-			])
-		SubFlame.findByIdAndUpdate = (id, fields) => {
-			if (id !== subflame.id) return Promise.resolve(null)
-			Object.assign(subflame, fields)
-			return Promise.resolve(subflame)
-		}
-		Flare.findById = (id) => Promise.resolve(id === flare.id ? flare : null)
-		Flare.find = () =>
-			query([
-				{
-					_id: 'flare1',
-					title: 'A flare',
-					subflame: 'subflame1',
-					jeers: [],
-					embers: [{content: 'A spark'}],
+		mocks.push(
+			mock.method(SubFlame, 'findById', (id: string) =>
+				query(id === subflame.id ? subflame : null),
+			),
+			mock.method(SubFlame, 'find', () =>
+				query([
+					{_id: 'subflame1', title: 'Original'},
+					{_id: 'subflame2', title: 'Another'},
+				]),
+			),
+			mock.method(
+				SubFlame,
+				'findByIdAndUpdate',
+				(id: string, fields: Partial<typeof subflame>) => {
+					if (id !== subflame.id) return Promise.resolve(null)
+					Object.assign(subflame, fields)
+					return Promise.resolve(subflame)
 				},
-			])
-		Ember.findById = (id) => Promise.resolve(id === ember.id ? ember : null)
+			),
+			mock.method(Flare, 'findById', (id: string) =>
+				Promise.resolve(id === flare.id ? flare : null),
+			),
+			mock.method(Flare, 'find', () =>
+				query([
+					{
+						_id: 'flare1',
+						title: 'A flare',
+						subflame: 'subflame1',
+						jeers: [],
+						embers: [{content: 'A spark'}],
+					},
+				]),
+			),
+			mock.method(Ember, 'findById', (id: string) =>
+				Promise.resolve(id === ember.id ? ember : null),
+			),
+		)
 	})
 
 	beforeEach(() => {
@@ -231,12 +248,7 @@ describe('consolidated FlameWarz features', () => {
 	})
 
 	after(() => {
-		SubFlame.findById = original.findSubFlame
-		SubFlame.find = original.findSubFlames
-		SubFlame.findByIdAndUpdate = original.updateSubFlame
-		Flare.findById = original.findFlare
-		Flare.find = original.findFlares
-		Ember.findById = original.findEmber
+		mocks.forEach((method) => method.mock.restore())
 	})
 
 	it('edits the existing SubFlame resource', async () => {
@@ -288,7 +300,7 @@ describe('consolidated FlameWarz features', () => {
 	})
 
 	it('renders jeers for flares and nested embers', async () => {
-		const html = await new Promise((resolve, reject) => {
+		const html = await new Promise<string>((resolve, reject) => {
 			app.render(
 				'flares-show',
 				{

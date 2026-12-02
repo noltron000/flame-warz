@@ -19,7 +19,7 @@
 	"type": "module",
 	"main": "dist/server.mjs",
 	"scripts": {
-		"build": "tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+		"build": "tsc -p tsconfig.json",
 		"prestart": "npm run build",
 		"start": "node dist/server.mjs",
 		"test": "npm run build && mocha --file dist/test/setup.mjs \"dist/test/**/*.test.mjs\""
@@ -37,6 +37,7 @@
 		"mongoose": "^9.13.1"
 	},
 	"devDependencies": {
+		"@types/chai": "^5.2.3",
 		"@types/cookie-parser": "^1.4.10",
 		"@types/express": "^5.0.3",
 		"@types/jsonwebtoken": "^9.0.10",
