@@ -18,11 +18,12 @@
 	},
 	"type": "module",
 	"main": "dist/server.mjs",
+	"packageManager": "yarn@1.22.22",
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
-		"prestart": "npm run build",
+		"prestart": "yarn build",
 		"start": "node dist/server.mjs",
-		"test": "npm run build && mocha --file dist/test/setup.mjs \"dist/test/**/*.test.mjs\""
+		"test": "yarn build && mocha --file dist/test/setup.mjs \"dist/test/**/*.test.mjs\""
 	},
 	"engines": {
 		"node": ">=22.23.5"
