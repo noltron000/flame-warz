@@ -1,34 +1,38 @@
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
+const mongoose = require('mongoose')
+const Schema = mongoose.Schema
 
 const SubFlameSchema = new Schema({
-	title: { // title of subflame
+	title: {
+		// title of subflame
 		type: String,
-		required: true
+		required: true,
 	},
-	synopsis: { // synopsis implies a short body text
+	synopsis: {
+		// synopsis implies a short body text
 		type: String,
-		required: true
+		required: true,
 	},
-	creation: { // when the subflame was originally created
-		type: Date
+	creation: {
+		// when the subflame was originally created
+		type: Date,
 	},
-	updation: { // updation is like creation
-		type: Date
-	}
-});
+	updation: {
+		// updation is like creation
+		type: Date,
+	},
+})
 
 SubFlameSchema.pre('save', (next) => {
 	// SET creation AND updation
-	const now = new Date();
-	this.updation = now;
+	const now = new Date()
+	this.updation = now
 
 	if (!this.creation) {
-		this.creation = now;
+		this.creation = now
 	}
 
-	next();
-});
+	next()
+})
 
 // // Generate a URL Friendly Title
 // let string = this.title.toLowerCase();
@@ -50,4 +54,4 @@ SubFlameSchema.pre('save', (next) => {
 // } // slug
 // this.urlFriendlyTitle = newString;
 
-module.exports = mongoose.model('SubFlame', SubFlameSchema);
+module.exports = mongoose.model('SubFlame', SubFlameSchema)
