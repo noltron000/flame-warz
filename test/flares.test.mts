@@ -1,9 +1,9 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
-import Flare from '../models/flare.mjs'
-import Pyro from '../models/pyro.mjs'
-import flares from '../controllers/flares.mjs'
+import Flare from '../models/flare.mts'
+import Pyro from '../models/pyro.mts'
+import flares from '../controllers/flares.mts'
 
 chai.use(chaiHttp)
 

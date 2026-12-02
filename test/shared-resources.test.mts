@@ -3,14 +3,14 @@ import chaiHttp, {request} from 'chai-http'
 import express from 'express'
 import {engine} from 'express-handlebars'
 import {fileURLToPath} from 'node:url'
-import SubFlame from '../models/subflame.mjs'
-import Flare from '../models/flare.mjs'
-import Ember from '../models/ember.mjs'
-import Pyro from '../models/pyro.mjs'
+import SubFlame from '../models/subflame.mts'
+import Flare from '../models/flare.mts'
+import Ember from '../models/ember.mts'
+import Pyro from '../models/pyro.mts'
 import bcrypt from 'bcryptjs'
-import subflames from '../controllers/subflames.mjs'
-import flares from '../controllers/flares.mjs'
-import embers from '../controllers/embers.mjs'
+import subflames from '../controllers/subflames.mts'
+import flares from '../controllers/flares.mts'
+import embers from '../controllers/embers.mts'
 
 chai.use(chaiHttp)
 
@@ -22,7 +22,7 @@ const query = (value) => {
 }
 
 const app = express()
-app.set('views', fileURLToPath(new URL('../views', import.meta.url)))
+app.set('views', fileURLToPath(new URL('../../views', import.meta.url)))
 app.engine(
 	'.hbs',
 	engine({extname: '.hbs', defaultLayout: 'main'}),

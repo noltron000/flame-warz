@@ -1,0 +1,24 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"rewriteRelativeImportExtensions": true,
+		"rootDir": ".",
+		"outDir": "dist",
+		"strict": true,
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"noEmitOnError": true
+	},
+	"include": [
+		"server.mts",
+		"controllers/**/*.mts",
+		"data/**/*.mts",
+		"models/**/*.mts",
+		"types/**/*.mts",
+		"utilities/**/*.mts"
+	],
+	"exclude": ["node_modules", "dist", "static", "test"]
+}

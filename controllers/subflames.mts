@@ -1,7 +1,8 @@
-import SubFlame from '../models/subflame.mjs'
-import Flare from '../models/flare.mjs'
+import type {Express} from 'express'
+import SubFlame from '../models/subflame.mts'
+import Flare from '../models/flare.mts'
 
-export default (app) => {
+export default (app: Express): void => {
 	// INDEX all subflames
 	app.get('/f', async (req, res) => {
 		const subflames = await SubFlame.find({}).lean()

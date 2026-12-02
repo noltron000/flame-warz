@@ -1,9 +1,9 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
-import server from '../server.mjs'
-import Pyro from '../models/pyro.mjs'
-import auth from '../controllers/auth.mjs'
+import server from '../server.mts'
+import Pyro from '../models/pyro.mts'
+import auth from '../controllers/auth.mts'
 
 chai.use(chaiHttp)
 

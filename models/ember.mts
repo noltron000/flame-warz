@@ -1,8 +1,16 @@
 import mongoose from 'mongoose'
-import Autopopulate from '../utilities/autopopulate.mjs'
+import type {HydratedDocument, Types} from 'mongoose'
+import Autopopulate from '../utilities/autopopulate.mts'
 const Schema = mongoose.Schema
 
-const EmberSchema = new Schema({
+export interface Ember {
+	content: string
+	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
+	author?: Types.ObjectId | string
+	jeers: Array<Types.ObjectId | string>
+}
+
+const EmberSchema = new Schema<Ember>({
 	content: {
 		type: String,
 		required: true,
@@ -27,4 +35,4 @@ const EmberSchema = new Schema({
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
 
-export default mongoose.model('Ember', EmberSchema)
+export default mongoose.model<Ember>('Ember', EmberSchema)

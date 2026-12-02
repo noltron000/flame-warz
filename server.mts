@@ -1,29 +1,37 @@
 import express from 'express'
+import type {RequestHandler} from 'express'
 import {engine} from 'express-handlebars'
 import 'dotenv/config'
 import jwt from 'jsonwebtoken'
 import cookieParser from 'cookie-parser'
-import subflames from './controllers/subflames.mjs'
-import flares from './controllers/flares.mjs'
-import embers from './controllers/embers.mjs'
-import auth from './controllers/auth.mjs'
-import './data/flamewarz-db.mjs'
+import type {AuthenticatedPyro} from './types/auth.mts'
+import subflames from './controllers/subflames.mts'
+import flares from './controllers/flares.mts'
+import embers from './controllers/embers.mts'
+import auth from './controllers/auth.mts'
+import './data/flamewarz-db.mts'
 
-const checkAuth = (req, res, next) => {
+const checkAuth: RequestHandler = (req, res, next) => {
 	// console.log('Checking authentication:');
 	// console.log(req.cookies);
 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {
 		req.pyro = null
 	} else {
 		const token = req.cookies.nToken
-		const decodedToken = jwt.decode(token, {complete: true}) || {}
-		req.pyro = decodedToken.payload
+		const decodedToken = jwt.decode(token, {complete: true})
+		const payload = decodedToken?.payload
+		req.pyro =
+			payload &&
+			typeof payload === 'object' &&
+			typeof payload._id === 'string'
+				? (payload as AuthenticatedPyro)
+				: null
 	}
 	res.locals.authPyro = req.pyro
 	next()
 }
 
-const forceNoAuth = (req, res, next) => {
+const forceNoAuth: RequestHandler = (req, res, next) => {
 	if (res.locals.authPyro) {
 		return res.status(401).send({error: 'access denied'}) // UNAUTHORIZED
 	} else {
@@ -31,7 +39,7 @@ const forceNoAuth = (req, res, next) => {
 	}
 }
 
-const forceAuth = (req, res, next) => {
+const forceAuth: RequestHandler = (req, res, next) => {
 	if (!res.locals.authPyro) {
 		return res.status(401).send({error: 'access denied'}) // UNAUTHORIZED
 	} else {
@@ -67,8 +75,8 @@ app.use(cookieParser())
 
 // use checkAuth custom middleware
 app.use(checkAuth)
-app.get(('/login', '/signup'), forceNoAuth)
-app.get(('/f/new', '/flares/new', '/flares/:flareId/embers'), forceAuth)
+app.get(['/login', '/signup'], forceNoAuth)
+app.get(['/f/new', '/flares/new', '/flares/:flareId/embers'], forceAuth)
 
 subflames(app)
 flares(app)

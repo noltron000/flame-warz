@@ -1,6 +1,6 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
-import server from '../server.mjs'
+import server from '../server.mts'
 
 chai.use(chaiHttp)
 

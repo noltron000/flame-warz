@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken'
-import Pyro from '../models/pyro.mjs'
+import type {Express} from 'express'
+import Pyro from '../models/pyro.mts'
 
-export default (app) => {
+export default (app: Express): void => {
 	app.get('/pyros', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const pyros = await Pyro.find({}, 'pyroname').lean()
@@ -19,13 +20,15 @@ export default (app) => {
 		const pyro = new Pyro(req.body)
 		try {
 			await pyro.save()
-			const token = jwt.sign({_id: pyro._id}, process.env.SECRET, {
+			const secret = process.env.SECRET
+			if (!secret) throw new Error('SECRET environment variable is required')
+			const token = jwt.sign({_id: pyro._id.toString()}, secret, {
 				expiresIn: '60 days',
 			})
 			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
 			res.redirect('/')
 		} catch (err) {
-			console.log(err.message)
+			console.log(err instanceof Error ? err.message : err)
 			return res.status(400).send({err})
 		}
 	})
@@ -45,11 +48,11 @@ export default (app) => {
 				message: 'Wrong Pyroname or Password',
 			})
 		}
-		const token = jwt.sign(
-			{_id: pyro._id, pyroname: pyro.pyroname},
-			process.env.SECRET,
-			{expiresIn: '60 days'},
-		)
+		const secret = process.env.SECRET
+		if (!secret) throw new Error('SECRET environment variable is required')
+		const token = jwt.sign({_id: pyro._id.toString(), pyroname: pyro.pyroname}, secret, {
+			expiresIn: '60 days',
+		})
 		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
 		res.redirect('/')
 	})

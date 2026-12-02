@@ -1,9 +1,22 @@
 import mongoose from 'mongoose'
-import Autopopulate from '../utilities/autopopulate.mjs'
-import './ember.mjs'
+import type {HydratedDocument, Types} from 'mongoose'
+import Autopopulate from '../utilities/autopopulate.mts'
+import type {Ember} from './ember.mts'
+import './ember.mts'
 const Schema = mongoose.Schema
 
-const FlareSchema = new Schema({
+export interface Flare {
+	title: string
+	subflame: string
+	synopsis: string
+	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
+	author: Types.ObjectId | string
+	creation?: Date
+	updation?: Date
+	jeers: Array<Types.ObjectId | string>
+}
+
+const FlareSchema = new Schema<Flare>({
 	title: {
 		type: String,
 		required: true,
@@ -55,4 +68,4 @@ FlareSchema.pre('save', function () {
 	}
 })
 
-export default mongoose.model('Flare', FlareSchema)
+export default mongoose.model<Flare>('Flare', FlareSchema)

@@ -1,8 +1,9 @@
-import SubFlame from '../models/subflame.mjs'
-import Flare from '../models/flare.mjs'
-import Pyro from '../models/pyro.mjs'
+import type {Express} from 'express'
+import SubFlame from '../models/subflame.mts'
+import Flare from '../models/flare.mts'
+import Pyro from '../models/pyro.mts'
 
-export default (app) => {
+export default (app: Express): void => {
 	// INDEX all flares
 	app.get('/flares', async (req, res) => {
 		const flares = await Flare.find({}).populate('author').lean()
@@ -15,7 +16,9 @@ export default (app) => {
 		const choices = subflames.map((subflame) => ({
 			_id: subflame._id,
 			title: subflame.title,
-			selected: String(subflame._id) === req.query.subflame,
+			selected:
+				typeof req.query.subflame === 'string' &&
+				String(subflame._id) === req.query.subflame,
 		}))
 		res.render('flares-new', {
 			subflames: choices,
@@ -27,10 +30,11 @@ export default (app) => {
 	app.post('/flares/new', async (req, res) => {
 		// INSTANTIATE INSTANCE OF FLARE MODEL
 		const flare = new Flare(req.body)
-		flare.author = req.pyro._id
+		flare.author = req.pyro!._id
 		// SAVE INSTANCE OF EMBER MODEL TO DB
 		await flare.save()
 		const pyro = await Pyro.findById(flare.author)
+		if (!pyro) return res.status(404).send({error: 'pyro not found'})
 		pyro.flares.unshift(flare)
 		await pyro.save()
 		res.redirect(`/flares/${flare._id}`)

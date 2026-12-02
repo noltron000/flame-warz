@@ -1,10 +1,10 @@
 import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
-import Ember from '../models/ember.mjs'
-import Flare from '../models/flare.mjs'
-import Pyro from '../models/pyro.mjs'
-import embers from '../controllers/embers.mjs'
+import Ember from '../models/ember.mts'
+import Flare from '../models/flare.mts'
+import Pyro from '../models/pyro.mts'
+import embers from '../controllers/embers.mts'
 
 chai.use(chaiHttp)
 

@@ -1,7 +1,15 @@
 import mongoose from 'mongoose'
+import type {Types} from 'mongoose'
 const Schema = mongoose.Schema
 
-const SubFlameSchema = new Schema({
+interface SubFlame {
+	title: string
+	synopsis: string
+	creation?: Date
+	updation?: Date
+}
+
+const SubFlameSchema = new Schema<SubFlame>({
 	title: {
 		// title of subflame
 		type: String,
@@ -52,4 +60,4 @@ SubFlameSchema.pre('save', function () {
 // } // slug
 // this.urlFriendlyTitle = newString;
 
-export default mongoose.model('SubFlame', SubFlameSchema)
+export default mongoose.model<SubFlame>('SubFlame', SubFlameSchema)
