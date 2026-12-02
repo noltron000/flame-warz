@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import mongoose from 'mongoose'
+import {join} from 'node:path'
 import Pyro from '../models/pyro.mts'
-import {jwtSecret} from '../utilities/env.mts'
+import {jwtSecret} from '../utils/env.mts'
 
 export default (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
@@ -19,12 +20,12 @@ export default (app: Express): void => {
 	app.get('/pyros', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const pyros = await Pyro.find({}, 'pyroname').lean()
-		res.render('pyros-index', {pyros})
+		res.render(join('pyros', 'index'), {pyros})
 	})
 
 	// SIGN UP FORM
 	app.get('/signup', (req, res) => {
-		res.render('pyros-signup.hbs')
+		res.render(join('pyros', 'signup.hbs'))
 	})
 
 	// SIGN UP POST
@@ -60,7 +61,7 @@ export default (app: Express): void => {
 
 	// LOGIN FORM
 	app.get('/login', (req, res) => {
-		res.render('pyros-login.hbs')
+		res.render(join('pyros', 'login.hbs'))
 	})
 
 	// LOGIN POST

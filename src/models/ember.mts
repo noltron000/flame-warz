@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 import type {HydratedDocument, Types} from 'mongoose'
-import Autopopulate from '../utilities/autopopulate.mts'
+import Autopopulate from '../utils/autopopulate.mts'
 const Schema = mongoose.Schema
 
 export interface Ember {

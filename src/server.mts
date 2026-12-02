@@ -8,8 +8,8 @@ import subflames from './controllers/subflames.mts'
 import flares from './controllers/flares.mts'
 import embers from './controllers/embers.mts'
 import auth from './controllers/auth.mts'
-import {jwtSecret} from './utilities/env.mts'
-import './data/flamewarz-db.mts'
+import {jwtSecret} from './utils/env.mts'
+import './utils/flamewarz-db.mts'
 
 const checkAuth: RequestHandler = (req, res, next) => {
 	// console.log('Checking authentication:');

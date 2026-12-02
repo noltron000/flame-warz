@@ -10,7 +10,7 @@ import server from '../server.mts'
 import Ember from '../models/ember.mts'
 import Flare from '../models/flare.mts'
 import SubFlame from '../models/subflame.mts'
-import {jwtSecret} from '../utilities/env.mts'
+import {jwtSecret} from '../utils/env.mts'
 
 chai.use(chaiHttp)
 

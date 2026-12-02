@@ -56,12 +56,12 @@ the local `flamewarz-db` database and can modify its data.
 - [X] Complete `CRUD` of Flares
 	- [X] `index` *View* a list of all flares (on current `show` subflame)
 		- [X] Make the index route @ `/flares` go to the `flares-index` route
-		- [X] Render a flares-index template @ `/flares`
+		- [X] Render a flares/index template @ `/flares`
 		- [X] Loop over the flares object
 		- [X] See what subflame each flare is on
 	- [X] `new` *View* flare creation page
-		- [X] Make a flares#new route (/flares/new) and template (flares-new.hbs)
-		- [X] Add form to flares-new template
+		- [X] Make a flares#new route (/flares/new) and template (src/views/flares/new.hbs)
+		- [X] Add form to flares/new template
 		- [X] See each existing subflame, and choose one
 		- (**stretch**) Able to search for a subflame
 		- (**stretch**) If you create a flare from a subflame, it is automatically entered

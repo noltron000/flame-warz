@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
 import type {HydratedDocument, Model, Types} from 'mongoose'
-import Autopopulate from '../utilities/autopopulate.mts'
+import Autopopulate from '../utils/autopopulate.mts'
 import type {Ember} from './ember.mts'
 import type {Flare} from './flare.mts'
 const Schema = mongoose.Schema

@@ -1,5 +1,6 @@
 import type {Express} from 'express'
 import {isValidObjectId} from 'mongoose'
+import {join} from 'node:path'
 import SubFlame from '../models/subflame.mts'
 import Flare from '../models/flare.mts'
 import Pyro from '../models/pyro.mts'
@@ -8,7 +9,7 @@ export default (app: Express): void => {
 	// INDEX all flares
 	app.get('/flares', async (req, res) => {
 		const flares = await Flare.find({}).populate('author').lean()
-		res.render('flares-index', {flares})
+		res.render(join('flares', 'index'), {flares})
 	})
 
 	// NEW flares form
@@ -21,7 +22,7 @@ export default (app: Express): void => {
 				typeof req.query.subflame === 'string' &&
 				String(subflame._id) === req.query.subflame,
 		}))
-		res.render('flares-new', {
+		res.render(join('flares', 'new'), {
 			subflames: choices,
 			selectedSubflame: choices.some((subflame) => subflame.selected),
 		})
@@ -50,13 +51,13 @@ export default (app: Express): void => {
 		}
 		const flare = await Flare.findById(req.params.id).populate('author').lean()
 		if (!flare) return res.status(404).send({error: 'flare not found'})
-		res.render('flares-show.hbs', {flare})
+		res.render(join('flares', 'show.hbs'), {flare})
 	})
 
 	// EDIT flare form
 	// TODO
 	app.get('/flares/:id', (req, res) => {
-		res.render('flares-edit')
+		res.render(join('flares', 'edit'))
 	})
 
 	// UPDATE flare
