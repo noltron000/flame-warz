@@ -5,6 +5,7 @@ import type {ErrorRequestHandler} from 'express'
 import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
+import mongoose from 'mongoose'
 import SubFlame from '../models/subflame.mts'
 import Flare from '../models/flare.mts'
 import Ember from '../models/ember.mts'
@@ -78,6 +79,32 @@ describe('upgraded Mongoose integration', () => {
 			}
 		} finally {
 			mocks.forEach((method) => method.mock.restore())
+		}
+	})
+
+	it('saves an existing Pyro when its password was not selected', async () => {
+		const id = new mongoose.Types.ObjectId()
+		const find = mock.method(Pyro.collection, 'findOne', async () => ({
+			_id: id,
+			pyroname: 'test',
+			email: 'test',
+			embers: [],
+			flares: [],
+		}))
+		const update = mock.method(Pyro.collection, 'updateOne', async () => ({
+			acknowledged: true,
+			matchedCount: 1,
+		}))
+		try {
+			const pyro = await Pyro.findById(id)
+			if (!pyro) throw new Error('Pyro was not found')
+			chai.expect(pyro.isSelected('password')).to.equal(false)
+			pyro.flares.push(new mongoose.Types.ObjectId())
+			await pyro.save()
+			chai.expect(update.mock.callCount()).to.equal(1)
+		} finally {
+			find.mock.restore()
+			update.mock.restore()
 		}
 	})
 

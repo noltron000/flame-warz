@@ -33,6 +33,7 @@ const PyroSchema = new Schema<Pyro, PyroModel, PyroMethods>({
 	},
 	password: {
 		type: String,
+		required: true,
 		select: false,
 	},
 	flares: [

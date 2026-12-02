@@ -17,11 +17,14 @@ const agent = request.agent(server)
 
 describe('Pyro', () => {
 	let indexError: Error | undefined
+	let indexCalls: number
 	let restoreIndexes: () => void
 
 	beforeEach(() => {
 		indexError = undefined
+		indexCalls = 0
 		const createIndexes = mock.method(Pyro, 'createIndexes', async () => {
+			indexCalls++
 			if (indexError) throw indexError
 		})
 		restoreIndexes = () => createIndexes.mock.restore()
@@ -45,7 +48,7 @@ describe('Pyro', () => {
 		await Pyro.findOneAndDelete({pyroname: 'testone'})
 		const response = await agent
 			.post('/signup')
-			.send({pyroname: 'testone', password: 'password', email: 'email'})
+			.send({pyroname: 'testone', password: 'password', password2: 'password', email: 'email'})
 		chai.expect(response).to.have.status(200)
 		chai.expect(agent).to.have.cookie('nToken')
 	})
@@ -113,6 +116,99 @@ describe('Pyro', () => {
 		}
 	})
 
+	it('rejects invalid signup passwords before database operations', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		const save = mock.method(Pyro.prototype, 'save', async () => {
+			throw new Error('save should not run')
+		})
+		const cases = [
+			{password: undefined, password2: undefined, error: 'Password is required'},
+			{password: null, password2: null, error: 'Password is required'},
+			{password: '', password2: '', error: 'Password is required'},
+			{password: 123, password2: 123, error: 'Password is required'},
+			{password: ['password'], password2: ['password'], error: 'Password is required'},
+			{password: 'password', password2: undefined, error: 'Passwords must match'},
+			{password: 'password', password2: null, error: 'Passwords must match'},
+			{password: 'password', password2: 'different', error: 'Passwords must match'},
+		]
+		try {
+			const missingBody = await request.execute(app).post('/signup')
+			chai.expect(missingBody).to.have.status(400)
+			chai.expect(missingBody.body.error).to.equal('Password is required')
+			for (const {password, password2, error} of cases) {
+				const response = await request
+					.execute(app)
+					.post('/signup')
+					.send({pyroname: 'test', email: 'test', password, password2})
+				chai.expect(response).to.have.status(400)
+				chai.expect(response.body.error).to.equal(error)
+				chai.expect(response.headers['set-cookie']).to.be.undefined
+			}
+			chai.expect(save.mock.callCount()).to.equal(0)
+			chai.expect(indexCalls).to.equal(0)
+		} finally {
+			save.mock.restore()
+		}
+	})
+
+	it('requires a password when validating a new Pyro', async () => {
+		for (const password of [undefined, null, '']) {
+			const pyro = new Pyro({pyroname: 'test', email: 'test', password})
+			const [result] = await Promise.allSettled([pyro.validate()])
+			if (result.status !== 'rejected' || !(result.reason instanceof mongoose.Error.ValidationError)) {
+				throw new Error('Expected password validation to fail')
+			}
+			chai.expect(result.reason.errors.password?.kind).to.equal('required')
+		}
+	})
+
+	it('authenticates a newly registered password', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		type StoredPyro = {
+			_id: mongoose.Types.ObjectId
+			pyroname: string
+			email: string
+			password: string
+			embers: mongoose.Types.ObjectId[]
+			flares: mongoose.Types.ObjectId[]
+		}
+		const stored: {document?: StoredPyro} = {}
+		const insert = mock.method(Pyro.collection, 'insertOne', async (document: StoredPyro) => {
+			stored.document = document
+			return {acknowledged: true, insertedId: document._id}
+		})
+		const find = mock.method(Pyro.collection, 'findOne', async () => stored.document)
+		try {
+			const signup = await request
+				.execute(app)
+				.post('/signup')
+				.send({pyroname: 'test', email: 'test', password: 'password', password2: 'password'})
+				.redirects(0)
+			chai.expect(signup).to.have.status(302)
+			chai.expect(stored.document?.password).not.to.equal('password')
+
+			const incorrect = await request
+				.execute(app)
+				.post('/login')
+				.send({pyroname: 'test', password: 'incorrect'})
+			chai.expect(incorrect).to.have.status(401)
+			const login = await request
+				.execute(app)
+				.post('/login')
+				.send({pyroname: 'test', password: 'password'})
+				.redirects(0)
+			chai.expect(login).to.have.status(302)
+			chai.expect(login.headers['set-cookie'][0]).to.include('nToken=')
+		} finally {
+			insert.mock.restore()
+			find.mock.restore()
+		}
+	})
+
 	it('creates a session for a new pyroname', async () => {
 		const app = express()
 		app.use(express.json())
@@ -124,7 +220,7 @@ describe('Pyro', () => {
 			const response = await request
 				.execute(app)
 				.post('/signup')
-				.send({pyroname: 'new', email: 'test', password: 'password'})
+				.send({pyroname: 'new', email: 'test', password: 'password', password2: 'password'})
 				.redirects(0)
 			chai.expect(response).to.have.status(302)
 			chai.expect(response.headers['set-cookie'][0]).to.include('nToken=')
@@ -148,7 +244,7 @@ describe('Pyro', () => {
 			const response = await request
 				.execute(app)
 				.post('/signup')
-				.send({pyroname: 'test', email: 'test', password: 'password'})
+				.send({pyroname: 'test', email: 'test', password: 'password', password2: 'password'})
 			chai.expect(response).to.have.status(409)
 			chai.expect(response.body.error).to.equal('Pyroname is already in use')
 			chai.expect(response.headers['set-cookie']).to.be.undefined
@@ -174,7 +270,10 @@ describe('Pyro', () => {
 		})
 		try {
 			for (const path of ['/signup', '/login']) {
-				const response = await request.execute(app).post(path).send({pyroname: 'test'})
+				const response = await request
+					.execute(app)
+					.post(path)
+					.send({pyroname: 'test', password: 'password', password2: 'password'})
 				chai.expect(response).to.have.status(500)
 				chai.expect(response.text).to.equal('index creation failed')
 			}

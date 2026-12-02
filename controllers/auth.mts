@@ -29,6 +29,12 @@ export default (app: Express): void => {
 
 	// SIGN UP POST
 	app.post('/signup', async (req, res) => {
+		if (!req.body || typeof req.body.password !== 'string' || req.body.password.length === 0) {
+			return res.status(400).send({error: 'Password is required'})
+		}
+		if (typeof req.body.password2 !== 'string' || req.body.password !== req.body.password2) {
+			return res.status(400).send({error: 'Passwords must match'})
+		}
 		await ensureIndexes()
 		// Create Pyro and JWT
 		const pyro = new Pyro(req.body)
