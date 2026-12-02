@@ -7,7 +7,7 @@
 
 	<title>FlameWarz</title>
 
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 	<style>
 		.auth,
 		.auth * {
@@ -27,19 +27,14 @@
 		{{{body}}}
 	</div>
 
-	<script src="https://code.jquery.com/jquery-3.3.1.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
-	<script rel="script" src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
-	<script rel="script" src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 	<script>
-		// jQuery Example - Change the body background color when the DOM is finished loading.
-		$(document).ready(function () {
-			// Runs when the DOM is finished loading.
-			if ("{{ authPyro }}" === '') {
-				$(".auth, .auth *").css("display", "block")
-			} else {
-				$(".noAuth, .noAuth *").css("display", "block")
-			}
-		});
+		document.addEventListener('DOMContentLoaded', function () {
+			const selector = "{{ authPyro }}" === '' ? '.auth, .auth *' : '.noAuth, .noAuth *'
+			document.querySelectorAll(selector).forEach(function (element) {
+				element.style.display = 'block'
+			})
+		})
 	</script>
 </body>
 

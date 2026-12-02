@@ -1,33 +1,42 @@
 const chai = require('chai')
-const chaiHttp = require('chai-http')
-const server = require('../server')
-const should = chai.should()
-
+const {default: chaiHttp, request} = require('chai-http')
+const express = require('express')
 const Flare = require('../models/flare')
+const Pyro = require('../models/pyro')
 
-const flare = {
-	title: 'flare title',
-	url: 'https://www.google.com',
-	summary: 'flare summary',
-}
+chai.use(chaiHttp)
 
-Flare.findOneAndRemove(flare, () => {
-	Flare.find((err, flares) => {
-		let flareCount = flares.count
+describe('Flare creation', function () {
+	it('saves a flare and associates it with its Pyro', async function () {
+		const app = express()
+		app.use(express.urlencoded({extended: false}))
+		app.use((req, res, next) => {
+			req.pyro = {_id: '507f1f77bcf86cd799439011'}
+			next()
+		})
+		require('../controllers/flares')(app)
 
-		chai
-			.request('localhost:8000')
-			.post('/flares/new')
-			.send(flare)
-			.then((res) => {
-				Flare.find((err, flares) => {
-					flareCount.should.be.equal(flares.length - 1)
-					res.should.have.status(200)
-					return done()
-				})
-			})
-			.catch((err) => {
-				return done(err)
-			})
+		const saveFlare = Flare.prototype.save
+		const findPyro = Pyro.findById
+		const pyro = {flares: [], save: () => Promise.resolve()}
+		try {
+			Flare.prototype.save = function () {
+				return Promise.resolve(this)
+			}
+			Pyro.findById = () => Promise.resolve(pyro)
+			const response = await request
+				.execute(app)
+				.post('/flares/new')
+				.type('form')
+				.send({title: 'A flare', synopsis: 'A synopsis', subflame: 'test'})
+				.redirects(0)
+			chai.expect(response).to.have.status(302)
+			chai.expect(pyro.flares).to.have.lengthOf(1)
+			chai.expect(pyro.flares[0].title).to.equal('A flare')
+			chai.expect(response.headers.location).to.equal('/flares/' + pyro.flares[0]._id)
+		} finally {
+			Flare.prototype.save = saveFlare
+			Pyro.findById = findPyro
+		}
 	})
 })

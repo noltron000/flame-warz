@@ -5,6 +5,7 @@ module.exports = (app) => {
 	app.get('/pyros', (req, res, next) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		Pyro.find({}, 'pyroname')
+			.lean()
 			.then((pyros) => res.render('pyros-index', {pyros}))
 			.catch(next)
 	})

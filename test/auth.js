@@ -1,17 +1,20 @@
 const chai = require('chai')
-const chaiHttp = require('chai-http')
+const {default: chaiHttp, request} = require('chai-http')
 chai.use(chaiHttp)
 const should = chai.should()
 
 const server = require('../server')
-const agent = chai.request.agent('http://localhost:3000')
+const agent = request.agent(server)
 const Pyro = require('../models/pyro')
 
 describe('Pyro', function () {
+	after(() => agent.close())
+
 	// invalid login
 	it('should not be able to login if they have not registered', (done) => {
 		agent
-			.post('/login', {
+			.post('/login')
+			.send({
 				email: 'wrong@wrong.com',
 				password: 'nope',
 			})
@@ -23,17 +26,18 @@ describe('Pyro', function () {
 
 	// signup
 	it('should be able to signup', (done) => {
-		Pyro.findOneAndRemove({pyroname: 'testone'}, function () {
-			agent
-				.post('/signup')
-				.send({pyroname: 'testone', password: 'password', email: 'email'})
-				.end(function (err, res) {
-					// console.log(res.body);
-					res.should.have.status(200)
-					agent.should.have.cookie('nToken')
-					done()
-				})
-		})
+		Pyro.findOneAndDelete({pyroname: 'testone'})
+			.then(() => {
+				agent
+					.post('/signup')
+					.send({pyroname: 'testone', password: 'password', email: 'email'})
+					.end(function (err, res) {
+						res.should.have.status(200)
+						agent.should.have.cookie('nToken')
+						done()
+					})
+			})
+			.catch(done)
 	})
 
 	// logout

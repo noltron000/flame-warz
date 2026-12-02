@@ -7,6 +7,7 @@ module.exports = (app) => {
 	app.get('/flares', (req, res) => {
 		Flare.find({})
 			.populate('author')
+			.lean()
 			.then((flares) => {
 				res.render('flares-index', {flares})
 			})
@@ -18,6 +19,7 @@ module.exports = (app) => {
 	// NEW flares form
 	app.get('/flares/new', (req, res, next) => {
 		SubFlame.find({})
+			.lean()
 			.then((subflames) => {
 				const choices = subflames.map((subflame) => ({
 					_id: subflame._id,
@@ -59,6 +61,7 @@ module.exports = (app) => {
 		// LOOK UP THE POST
 		Flare.findById(req.params.id)
 			.populate('author')
+			.lean()
 			// .populate('embers')
 			.then((flare) => {
 				res.render('flares-show.hbs', {flare})

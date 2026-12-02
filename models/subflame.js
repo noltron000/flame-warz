@@ -22,7 +22,7 @@ const SubFlameSchema = new Schema({
 	},
 })
 
-SubFlameSchema.pre('save', (next) => {
+SubFlameSchema.pre('save', function () {
 	// SET creation AND updation
 	const now = new Date()
 	this.updation = now
@@ -30,8 +30,6 @@ SubFlameSchema.pre('save', (next) => {
 	if (!this.creation) {
 		this.creation = now
 	}
-
-	next()
 })
 
 // // Generate a URL Friendly Title

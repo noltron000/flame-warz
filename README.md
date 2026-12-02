@@ -8,15 +8,15 @@ See the tutorial: <a href='https://makeschool.org/mediabook/oa/tutorials/makered
 The project combines FlameWarz and Bluedit using the FlameWarz Pyro, SubFlame,
 Flare, and Ember resources. Existing Bluedit collections are not migrated.
 Flares and embers can receive jeers.
-Start the server with `npm start`.
+Requires Node.js 22.23.5 or newer and a local MongoDB server. Install dependencies
+with `npm install`, then start the server with `npm start`. The legacy integration
+tests use the local `flamewarz-db` database and can modify its data.
 
 ## Technologies Used
 - Node.js
 - BCrypt.js
 - Express.js
 - Express Handlebars
-- Express Validator
-- Body Parser
 - Server Architecture:
 	- MongoDB
 	- Mongoose

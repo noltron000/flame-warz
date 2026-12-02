@@ -1,6 +1,5 @@
 module.exports = (field) => {
-	return function (next) {
+	return function () {
 		this.populate(field)
-		next()
 	}
 }

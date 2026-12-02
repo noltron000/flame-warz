@@ -45,16 +45,14 @@ const FlareSchema = new Schema({
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
 
-FlareSchema.pre('save', (next) => {
+FlareSchema.pre('save', function () {
 	// SET createdAt AND updatedAt
 	const now = new Date()
 	this.updation = now
 
-	if (!this.createdAt) {
+	if (!this.creation) {
 		this.creation = now
 	}
-
-	next()
 })
 
 module.exports = mongoose.model('Flare', FlareSchema)

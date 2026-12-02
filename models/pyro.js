@@ -38,8 +38,7 @@ const PyroSchema = new Schema({
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
 
-// Define the callback with a regular function to avoid problems with this
-PyroSchema.pre('save', function (next) {
+PyroSchema.pre('save', async function () {
 	// SET creation AND updation
 	const now = new Date()
 	this.updation = now
@@ -49,18 +48,9 @@ PyroSchema.pre('save', function (next) {
 	}
 
 	// ENCRYPT PASSWORD
-	const pyro = this
-	if (!pyro.isModified('password')) {
-		return next()
+	if (this.isModified('password')) {
+		this.password = await bcrypt.hash(this.password, 10)
 	}
-	bcrypt.genSalt(10, (err, salt) => {
-		if (err) return next(err)
-		bcrypt.hash(pyro.password, salt, (err, hash) => {
-			if (err) return next(err)
-			pyro.password = hash
-			next()
-		})
-	})
 })
 
 // Need to use function to enable this.password to work.

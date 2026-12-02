@@ -1,9 +1,6 @@
 const express = require('express')
-const exprHBS = require('express-handlebars')
-const exprVld = require('express-validator')
-const bodyPrs = require('body-parser')
-const bCrypt = require('bcryptjs')
-const dotENV = require('dotenv').config()
+const {engine} = require('express-handlebars')
+require('dotenv').config()
 const jwt = require('jsonwebtoken')
 const cookieParser = require('cookie-parser')
 
@@ -46,19 +43,16 @@ const port = 3000
 app.use(express.static('static'))
 
 // set up handlebars
-app.engine('.hbs', exprHBS({extname: '.hbs', defaultLayout: 'main'}))
+app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
 
 // use body parser
-app.use(bodyPrs.json())
+app.use(express.json())
 app.use(
-	bodyPrs.urlencoded({
+	express.urlencoded({
 		extended: false,
 	}),
 )
-
-// use validator - adding after parser init!
-app.use(exprVld())
 
 // use cookie parser for JWTs etc
 app.use(cookieParser())
@@ -83,6 +77,10 @@ app.get('/', (req, res) => {
 	res.render('home.hbs')
 })
 
-app.listen(port, () => {
-	console.log(`Example app listening on http://localhost:${port}/ !`)
-})
+if (require.main === module) {
+	app.listen(port, () => {
+		console.log(`Example app listening on http://localhost:${port}/ !`)
+	})
+}
+
+module.exports = app

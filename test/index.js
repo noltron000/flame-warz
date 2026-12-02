@@ -1,5 +1,5 @@
 const chai = require('chai')
-const chaiHttp = require('chai-http')
+const {default: chaiHttp, request} = require('chai-http')
 const server = require('../server')
 const should = chai.should()
 
@@ -10,8 +10,8 @@ describe('site', () => {
 	it('Should have home page', (done) => {
 		// Describe what should happen
 		// In this case we test that the home page loads
-		chai
-			.request('localhost:3000')
+		request
+			.execute(server)
 			.get('/')
 			.end((err, res) => {
 				if (err) {

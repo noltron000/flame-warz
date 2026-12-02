@@ -1,18 +1,27 @@
 const chai = require('chai')
-const chaiHttp = require('chai-http')
+const {default: chaiHttp, request} = require('chai-http')
 const express = require('express')
 const path = require('path')
 const SubFlame = require('../models/subflame')
 const Flare = require('../models/flare')
 const Ember = require('../models/ember')
+const Pyro = require('../models/pyro')
+const bcrypt = require('bcryptjs')
 
 chai.use(chaiHttp)
+
+function query(value) {
+	const result = Promise.resolve(value)
+	result.lean = () => result
+	result.populate = () => result
+	return result
+}
 
 const app = express()
 app.set('views', path.join(__dirname, '../views'))
 app.engine(
 	'.hbs',
-	require('express-handlebars')({extname: '.hbs', defaultLayout: 'main'}),
+	require('express-handlebars').engine({extname: '.hbs', defaultLayout: 'main'}),
 )
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
@@ -24,6 +33,137 @@ app.use((req, res, next) => {
 require('../controllers/subflames')(app)
 require('../controllers/flares')(app)
 require('../controllers/embers')(app)
+
+describe('upgraded Mongoose integration', function () {
+	it('runs save hooks and preserves an unchanged Pyro password', async function () {
+		const models = [Pyro, Flare, SubFlame]
+		const originals = models.map((model) => ({
+			insertOne: model.collection.insertOne,
+			updateOne: model.collection.updateOne,
+		}))
+		for (const model of models) {
+			model.collection.insertOne = async () => ({acknowledged: true})
+			model.collection.updateOne = async () => ({acknowledged: true, matchedCount: 1})
+		}
+		try {
+			const pyro = new Pyro({pyroname: 'test', email: 'test', password: 'secret'})
+			const subflame = new SubFlame({title: 'test', synopsis: 'test'})
+			const flare = new Flare({
+				title: 'test',
+				synopsis: 'test',
+				subflame: 'test',
+				author: pyro._id,
+			})
+			await Promise.all([pyro.save(), subflame.save(), flare.save()])
+			chai.expect(await bcrypt.compare('secret', pyro.password)).to.equal(true)
+			const hash = pyro.password
+			await pyro.save()
+			chai.expect(pyro.password).to.equal(hash)
+			for (const document of [pyro, subflame, flare]) {
+				chai.expect(document.creation).to.be.instanceOf(Date)
+				chai.expect(document.updation).to.be.instanceOf(Date)
+			}
+		} finally {
+			models.forEach((model, index) => {
+				model.collection.insertOne = originals[index].insertOne
+				model.collection.updateOne = originals[index].updateOne
+			})
+		}
+	})
+
+	it('renders real query results as plain template data', async function () {
+		const find = SubFlame.collection.find
+		const id = new SubFlame()._id
+		SubFlame.collection.find = () => ({
+			toArray: async () => [{_id: id, title: 'Real SubFlame', synopsis: 'Example'}],
+		})
+		try {
+			const response = await request.execute(app).get('/f')
+			chai.expect(response).to.have.status(200)
+			chai.expect(response.text).to.include('Real SubFlame')
+			chai.expect(response.text).to.include('/f/' + id)
+		} finally {
+			SubFlame.collection.find = find
+		}
+	})
+
+	it('keeps SubFlame links and edit forms usable with lean results', async function () {
+		const findSubFlame = SubFlame.collection.findOne
+		const findFlares = Flare.collection.find
+		const id = new SubFlame()._id
+		SubFlame.collection.findOne = async () => ({_id: id, title: 'Example', synopsis: 'Example'})
+		Flare.collection.find = () => ({toArray: async () => []})
+		try {
+			const page = await request.execute(app).get('/f/' + id).set('x-test-auth', 'yes')
+			chai.expect(page).to.have.status(200)
+			chai.expect(page.text).to.include('/f/' + id + '/edit')
+			chai.expect(page.text).to.include('/flares/new?subflame=' + id)
+			const form = await request.execute(app).get('/f/' + id + '/edit').set('x-test-auth', 'yes')
+			chai.expect(form).to.have.status(200)
+			chai.expect(form.text).to.include("action='/f/" + id + "/edit'")
+		} finally {
+			SubFlame.collection.findOne = findSubFlame
+			Flare.collection.find = findFlares
+		}
+	})
+
+	it('autopopulates embers in lean Flare queries', async function () {
+		const findFlare = Flare.collection.find
+		const findEmber = Ember.collection.find
+		const emberId = new Ember()._id
+		Flare.collection.find = () => ({
+			toArray: async () => [{_id: new Flare()._id, embers: [emberId]}],
+		})
+		Ember.collection.find = () => ({
+			toArray: async () => [{_id: emberId, content: 'A spark', embers: []}],
+		})
+		try {
+			const flares = await Flare.find({}).lean()
+			chai.expect(flares[0].embers[0].content).to.equal('A spark')
+		} finally {
+			Flare.collection.find = findFlare
+			Ember.collection.find = findEmber
+		}
+	})
+
+	it('creates a SubFlame with promise-based saves', async function () {
+		const save = SubFlame.prototype.save
+		let saved
+		SubFlame.prototype.save = function () {
+			saved = this
+			return Promise.resolve(this)
+		}
+		try {
+			const response = await request
+				.execute(app)
+				.post('/f/new')
+				.type('form')
+				.send({title: 'New SubFlame', synopsis: 'Example'})
+				.redirects(0)
+			chai.expect(response).to.have.status(302)
+			chai.expect(response.headers.location).to.equal('/f')
+			chai.expect(saved.title).to.equal('New SubFlame')
+		} finally {
+			SubFlame.prototype.save = save
+		}
+	})
+
+	it('passes SubFlame save failures to the error handler', async function () {
+		const save = SubFlame.prototype.save
+		const testApp = express()
+		testApp.use(express.urlencoded({extended: false}))
+		require('../controllers/subflames')(testApp)
+		testApp.use((err, req, res, next) => res.status(500).send(err.message))
+		SubFlame.prototype.save = () => Promise.reject(new Error('save failed'))
+		try {
+			const response = await request.execute(testApp).post('/f/new').type('form').send({})
+			chai.expect(response).to.have.status(500)
+			chai.expect(response.text).to.equal('save failed')
+		} finally {
+			SubFlame.prototype.save = save
+		}
+	})
+})
 
 describe('consolidated FlameWarz features', function () {
 	const original = {}
@@ -38,9 +178,9 @@ describe('consolidated FlameWarz features', function () {
 		original.findFlare = Flare.findById
 		original.findFlares = Flare.find
 		original.findEmber = Ember.findById
-		SubFlame.findById = (id) => Promise.resolve(id === subflame.id ? subflame : null)
+		SubFlame.findById = (id) => query(id === subflame.id ? subflame : null)
 		SubFlame.find = () =>
-			Promise.resolve([
+			query([
 				{_id: 'subflame1', title: 'Original'},
 				{_id: 'subflame2', title: 'Another'},
 			])
@@ -51,7 +191,7 @@ describe('consolidated FlameWarz features', function () {
 		}
 		Flare.findById = (id) => Promise.resolve(id === flare.id ? flare : null)
 		Flare.find = () =>
-			Promise.resolve([
+			query([
 				{
 					_id: 'flare1',
 					title: 'A flare',
@@ -96,14 +236,14 @@ describe('consolidated FlameWarz features', function () {
 	})
 
 	it('edits the existing SubFlame resource', async function () {
-		const form = await chai
-			.request(app)
+		const form = await request
+			.execute(app)
 			.get('/f/subflame1/edit')
 			.set('x-test-auth', 'yes')
 		chai.expect(form).to.have.status(200)
 		chai.expect(form.text).to.include('Original')
-		const response = await chai
-			.request(app)
+		const response = await request
+			.execute(app)
 			.post('/f/subflame1/edit')
 			.set('x-test-auth', 'yes')
 			.type('form')
@@ -115,25 +255,25 @@ describe('consolidated FlameWarz features', function () {
 	})
 
 	it('shows embers and keeps the selected SubFlame when making a flare', async function () {
-		const page = await chai.request(app).get('/f/subflame1').set('x-test-auth', 'yes')
+		const page = await request.execute(app).get('/f/subflame1').set('x-test-auth', 'yes')
 		chai.expect(page).to.have.status(200)
 		chai.expect(page.text).to.include('A spark')
 		chai.expect(page.text).to.include('/flares/flare1/jeers')
 		chai.expect(page.text).to.include('/flares/new?subflame=subflame1')
 
-		const form = await chai.request(app).get('/flares/new?subflame=subflame1')
+		const form = await request.execute(app).get('/flares/new?subflame=subflame1')
 		chai.expect(form).to.have.status(200)
 		chai.expect(form.text).to.include("<option value='subflame1' selected>")
-		const unknown = await chai.request(app).get('/flares/new?subflame=unknown')
+		const unknown = await request.execute(app).get('/flares/new?subflame=unknown')
 		chai.expect(unknown.text).to.include("<option value='' selected disabled hidden>")
 	})
 
 	it('records jeers on flares and embers', async function () {
 		for (const target of ['/flares/flare1/jeers', '/flares/flare1/embers/ember1/jeers']) {
-			const denied = await chai.request(app).post(target)
+			const denied = await request.execute(app).post(target)
 			chai.expect(denied).to.have.status(401)
-			const response = await chai
-				.request(app)
+			const response = await request
+				.execute(app)
 				.post(target)
 				.set('x-test-auth', 'yes')
 				.redirects(0)
