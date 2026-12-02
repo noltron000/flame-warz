@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const Autopopulate = require('../utilities/autopopulate');
 const Schema = mongoose.Schema;
 
@@ -49,7 +49,9 @@ PyroSchema.pre('save', function (next) {
 		return next();
 	}
 	bcrypt.genSalt(10, (err, salt) => {
+		if (err) return next(err);
 		bcrypt.hash(pyro.password, salt, (err, hash) => {
+			if (err) return next(err);
 			pyro.password = hash;
 			next();
 		});

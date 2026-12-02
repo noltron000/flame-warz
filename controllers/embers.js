@@ -3,6 +3,17 @@ const Flare = require('../models/flare');
 const Pyro = require('../models/pyro');
 
 module.exports = (app) => {
+	app.post('/flares/:flareId/embers/:emberId/jeers', (req, res, next) => {
+		if (!req.pyro) return res.status(401).send({ error: 'access denied' });
+		Ember.findById(req.params.emberId)
+			.then(ember => {
+				if (!ember) return res.status(404).send({ error: 'ember not found' });
+				ember.jeers.push(req.pyro._id);
+				return ember.save().then(() => res.redirect('/flares/' + req.params.flareId));
+			})
+			.catch(next);
+	});
+
 	// CREATE EMBER
 	// TODO: find a way to prevent unauthorized users
 	// from accessing this ROUTE or variable URL via Middleware

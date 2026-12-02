@@ -4,7 +4,7 @@
 
 			<div class='card-body'>
 				<div class='d-flex'>
-					{{> jeers}}
+					{{> jeers flareId=flare._id jeers=flare.jeers}}
 					<div>
 						<h2 class='card-title'>
 							{{flare.title}}
@@ -17,7 +17,7 @@
 						</h3>
 
 						<p class='card-text lead'>
-							{{flare.author.pyroname}} 17 embers - 1,235 views - 01/01/19
+							{{flare.author.pyroname}} - {{flare.embers.length}} embers
 						</p>
 					</div>
 				</div>

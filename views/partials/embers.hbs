@@ -4,7 +4,7 @@
 			<div class='card-body'>
 
 				<div class="d-flex">
-					{{!-- {{> jeers }} --}}
+					{{> jeers flareId=@root.flare._id emberId=this._id jeers=this.jeers}}
 					<p class='card-text'>{{ this.content }}</p>
 				</div>
 

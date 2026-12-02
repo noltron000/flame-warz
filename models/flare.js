@@ -3,19 +3,16 @@ const Autopopulate = require('../utilities/autopopulate');
 const Ember = require('../models/ember');
 const Schema = mongoose.Schema;
 
-// Flare -> post
-// Ember -> comment
-
 const FlareSchema = new Schema({
-	title: { // title of post/flare
+	title: {
 		type: String,
 		required: true
 	},
-	subflame: { // you can choose your subreddit
+	subflame: {
 		type: String,
 		required: true
 	},
-	synopsis: { // synopsis implies a short body text
+	synopsis: {
 		type: String,
 		required: true
 	},
@@ -34,11 +31,7 @@ const FlareSchema = new Schema({
 	updation: { // updation is like creation
 		type: Date
 	},
-	rating: {
-		type: Number,
-		default: 0
-	},
-	voters: [{
+	jeers: [{
 		type: Schema.Types.ObjectId,
 		ref: 'Pyro'
 	}]

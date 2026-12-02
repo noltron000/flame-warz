@@ -16,11 +16,20 @@ module.exports = (app) => {
 	});
 
 	// NEW flares form
-	app.get('/flares/new', (req, res) => {
+	app.get('/flares/new', (req, res, next) => {
 		SubFlame.find({})
 			.then(subflames => {
-				res.render('flares-new', { subflames });
-			});
+				const choices = subflames.map(subflame => ({
+					_id: subflame._id,
+					title: subflame.title,
+					selected: String(subflame._id) === req.query.subflame
+				}));
+				res.render('flares-new', {
+					subflames: choices,
+					selectedSubflame: choices.some(subflame => subflame.selected)
+				});
+			})
+			.catch(next);
 	});
 
 	// CREATE flares
@@ -69,24 +78,15 @@ module.exports = (app) => {
 	app.get('/flares/:id', (req, res) => {
 	})
 
-	// UPDATE flare via downvote
-	app.put('/flares/:id/jeers', function (req, res) {
-		console.log('SUCCESS')
-		Flare
-			.findById(req.params.id)
-			.exec(function (err, flare) {
-				flare.voters.push(req.pyro._id);
-				flare.rating -= 1;
-				flare.save();
+	app.post('/flares/:flareId/jeers', (req, res, next) => {
+		if (!req.pyro) return res.status(401).send({ error: 'access denied' });
+		Flare.findById(req.params.flareId)
+			.then(flare => {
+				if (!flare) return res.status(404).send({ error: 'flare not found' });
+				flare.jeers.push(req.pyro._id);
+				return flare.save().then(() => res.redirect('/flares/' + flare.id));
 			})
-			.then(() => {
-				// its not getting here :(
-				console.log("GOT HERE")
-				res.redirect('/')
-			})
-			.catch((error) => {
-				// console.log(error)
-			});
+			.catch(next);
 	});
 
 	// DELETE flare

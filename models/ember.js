@@ -14,7 +14,11 @@ const EmberSchema = new Schema({
 	author: {
 		type: Schema.Types.ObjectId,
 		ref: 'Pyro'
-	}
+	},
+	jeers: [{
+		type: Schema.Types.ObjectId,
+		ref: 'Pyro'
+	}]
 }).pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'));
 

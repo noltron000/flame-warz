@@ -1,10 +1,6 @@
-{{#if authPyro }}
-<form class='jeers' data-id='{{this.id}}{{flare.id}}'>
-	<button type='submit' class='btn btn-danger text-center mr-4' style=' width: 100px'>
-		<h3>
-			&#128078;
-		</h3>
-		<p class='text-center text-white card-text'>{{this.rating}}{{flare.rating}}</p>
-	</button>
+{{#if @root.authPyro}}
+<form action='/flares/{{flareId}}{{#if emberId}}/embers/{{emberId}}{{/if}}/jeers' method='post' class='mr-4'>
+	<button type='submit' class='btn btn-danger'>&#128078;</button>
+	<span>{{jeers.length}}</span>
 </form>
 {{/if}}

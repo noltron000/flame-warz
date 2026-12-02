@@ -12,10 +12,10 @@
 
 			<div class='form-group'>
 				<label for='flare-url'>SubFlame</label>
-				<select type='url' name='subflame' class='form-control' id='flare-url' placeholder='https://www.google.com'>
-					<option value='https://www.google.com' selected disabled hidden>Choose a Subflame!</option>
+				<select name='subflame' class='form-control' id='flare-url'>
+					<option value='' {{#unless selectedSubflame}}selected{{/unless}} disabled hidden>Choose a Subflame!</option>
 					{{#each subflames}}
-					<option value='{{this._id}}'>{{this.title}}</option>
+					<option value='{{this._id}}' {{#if this.selected}}selected{{/if}}>{{this.title}}</option>
 					{{/each}}
 				</select>
 			</div>

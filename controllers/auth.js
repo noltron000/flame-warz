@@ -2,6 +2,13 @@ const jwt = require('jsonwebtoken');
 const Pyro = require('../models/pyro');
 
 module.exports = (app) => {
+	app.get('/pyros', (req, res, next) => {
+		if (!req.pyro) return res.status(401).send({ error: 'access denied' });
+		Pyro.find({}, 'pyroname')
+			.then(pyros => res.render('pyros-index', { pyros }))
+			.catch(next);
+	});
+
 	// SIGN UP FORM
 	app.get('/signup', (req, res) => {
 		res.render('pyros-signup.hbs');
