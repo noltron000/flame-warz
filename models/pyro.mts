@@ -25,6 +25,7 @@ const PyroSchema = new Schema<Pyro, PyroModel, PyroMethods>({
 	pyroname: {
 		type: String,
 		required: true,
+		unique: true,
 	},
 	email: {
 		type: String,

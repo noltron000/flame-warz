@@ -1,9 +1,21 @@
 import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
+import mongoose from 'mongoose'
 import Pyro from '../models/pyro.mts'
 import {jwtSecret} from '../utilities/env.mts'
 
 export default (app: Express): void => {
+	let indexesReady: Promise<void> | undefined
+	const ensureIndexes = () => {
+		if (!indexesReady) {
+			indexesReady = Pyro.createIndexes().catch((error: unknown) => {
+				indexesReady = undefined
+				throw error
+			})
+		}
+		return indexesReady
+	}
+
 	app.get('/pyros', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const pyros = await Pyro.find({}, 'pyroname').lean()
@@ -17,6 +29,7 @@ export default (app: Express): void => {
 
 	// SIGN UP POST
 	app.post('/signup', async (req, res) => {
+		await ensureIndexes()
 		// Create Pyro and JWT
 		const pyro = new Pyro(req.body)
 		try {
@@ -27,6 +40,13 @@ export default (app: Express): void => {
 			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
 			res.redirect('/')
 		} catch (err) {
+			if (
+				err instanceof mongoose.mongo.MongoServerError &&
+				err.code === 11000 &&
+				err.keyPattern?.pyroname === 1
+			) {
+				return res.status(409).send({error: 'Pyroname is already in use'})
+			}
 			console.log(err instanceof Error ? err.message : err)
 			return res.status(400).send({err})
 		}
@@ -39,6 +59,7 @@ export default (app: Express): void => {
 
 	// LOGIN POST
 	app.post('/login', async (req, res) => {
+		await ensureIndexes()
 		const {pyroname, password} = req.body
 		// Find this pyro name
 		const pyro = await Pyro.findOne({pyroname}, 'pyroname password')

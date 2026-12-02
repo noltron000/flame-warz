@@ -4,6 +4,7 @@ import express from 'express'
 import type {ErrorRequestHandler} from 'express'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
+import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
 import server from '../server.mts'
 import Pyro from '../models/pyro.mts'
@@ -15,6 +16,17 @@ chai.use(chaiHttp)
 const agent = request.agent(server)
 
 describe('Pyro', () => {
+	let indexError: Error | undefined
+	let restoreIndexes: () => void
+
+	beforeEach(() => {
+		indexError = undefined
+		const createIndexes = mock.method(Pyro, 'createIndexes', async () => {
+			if (indexError) throw indexError
+		})
+		restoreIndexes = () => createIndexes.mock.restore()
+	})
+	afterEach(() => restoreIndexes())
 	after(() => agent.close())
 
 	// invalid login
@@ -101,11 +113,146 @@ describe('Pyro', () => {
 		}
 	})
 
+	it('creates a session for a new pyroname', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		const save = mock.method(Pyro.prototype, 'save', async function (this: InstanceType<typeof Pyro>) {
+			return this
+		})
+		try {
+			const response = await request
+				.execute(app)
+				.post('/signup')
+				.send({pyroname: 'new', email: 'test', password: 'password'})
+				.redirects(0)
+			chai.expect(response).to.have.status(302)
+			chai.expect(response.headers['set-cookie'][0]).to.include('nToken=')
+		} finally {
+			save.mock.restore()
+		}
+	})
+
+	it('rejects duplicate pyronames without issuing a session', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		const save = mock.method(Pyro.prototype, 'save', async () => {
+			throw new mongoose.mongo.MongoServerError({
+				message: 'duplicate key',
+				code: 11000,
+				keyPattern: {pyroname: 1},
+			})
+		})
+		try {
+			const response = await request
+				.execute(app)
+				.post('/signup')
+				.send({pyroname: 'test', email: 'test', password: 'password'})
+			chai.expect(response).to.have.status(409)
+			chai.expect(response.body.error).to.equal('Pyroname is already in use')
+			chai.expect(response.headers['set-cookie']).to.be.undefined
+		} finally {
+			save.mock.restore()
+		}
+	})
+
+	it('fails closed when the unique index cannot be created', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+			res.status(500).send(err.message)
+		app.use(errorHandler)
+		indexError = new Error('index creation failed')
+		const save = mock.method(Pyro.prototype, 'save', async () => {
+			throw new Error('save should not run')
+		})
+
+		const find = mock.method(Pyro, 'findOne', async () => {
+			throw new Error('lookup should not run')
+		})
+		try {
+			for (const path of ['/signup', '/login']) {
+				const response = await request.execute(app).post(path).send({pyroname: 'test'})
+				chai.expect(response).to.have.status(500)
+				chai.expect(response.text).to.equal('index creation failed')
+			}
+		} finally {
+			save.mock.restore()
+			find.mock.restore()
+		}
+	})
+
+	it('retries index creation after a failure', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+			res.status(500).send(err.message)
+		app.use(errorHandler)
+		indexError = new Error('index creation failed')
+		const find = mock.method(Pyro, 'findOne', async () => null)
+		try {
+			const failed = await request.execute(app).post('/login').send({pyroname: 'test'})
+			chai.expect(failed).to.have.status(500)
+			indexError = undefined
+			const retried = await request.execute(app).post('/login').send({pyroname: 'test'})
+			chai.expect(retried).to.have.status(401)
+		} finally {
+			find.mock.restore()
+		}
+	})
+
 	// logout
 	it('should be able to logout', async () => {
 		const response = await agent.get('/logout')
 		chai.expect(response).to.have.status(200)
 		chai.expect(agent).not.to.have.cookie('nToken')
+	})
+
+	describe('Pyro username index', () => {
+		const withCollection = async (
+			run: (collection: typeof Pyro.collection, createIndexes: () => Promise<void>) => Promise<void>,
+		) => {
+			const name = `test_pyro_uniqueness_${randomBytes(16).toString('hex')}`
+			await mongoose.connection.asPromise()
+			await mongoose.connection.createCollection(name)
+			try {
+				const model = mongoose.connection.model(name, Pyro.schema, name)
+				await run(model.collection, () => model.createIndexes())
+			} finally {
+				await mongoose.connection.dropCollection(name)
+				mongoose.connection.deleteModel(name)
+			}
+		}
+
+		it('allows only one concurrent signup with the same pyroname', async () => {
+			await withCollection(async (collection, createIndexes) => {
+				await createIndexes()
+				const results = await Promise.allSettled([
+					collection.insertOne({pyroname: 'same'}),
+					collection.insertOne({pyroname: 'same'}),
+				])
+				chai.expect(results.filter((result) => result.status === 'fulfilled')).to.have.lengthOf(1)
+				const rejected = results.find((result) => result.status === 'rejected')
+				if (!rejected || rejected.status !== 'rejected') throw new Error('Expected a duplicate key')
+				chai.expect(rejected.reason).to.be.instanceOf(mongoose.mongo.MongoServerError)
+				chai.expect(rejected.reason.code).to.equal(11000)
+				chai.expect(rejected.reason.keyPattern.pyroname).to.equal(1)
+			})
+		})
+
+		it('reports existing duplicates instead of creating an incomplete index', async () => {
+			await withCollection(async (collection, createIndexes) => {
+				await collection.insertMany([{pyroname: 'same'}, {pyroname: 'same'}])
+				const [result] = await Promise.allSettled([createIndexes()])
+				chai.expect(result.status).to.equal('rejected')
+				if (result.status !== 'rejected') throw new Error('Expected index creation to fail')
+				chai.expect(result.reason).to.be.instanceOf(mongoose.mongo.MongoServerError)
+				chai.expect(result.reason.code).to.equal(11000)
+			})
+		})
 	})
 
 	// login
