@@ -16,9 +16,10 @@
 		"email": "noltron000@gmail.com",
 		"url": "https://nebuloid.dev/"
 	},
-	"main": "server.js",
+	"type": "module",
+	"main": "server.mjs",
 	"scripts": {
-		"start": "node server.js",
+		"start": "node server.mjs",
 		"test": "mocha"
 	},
 	"engines": {

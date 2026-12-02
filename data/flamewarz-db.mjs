@@ -1,5 +1,5 @@
 // Mongoose Connection
-const mongoose = require('mongoose')
+import mongoose from 'mongoose'
 const url = 'mongodb://localhost/flamewarz-db'
 mongoose
 	.connect(url)
@@ -8,4 +8,4 @@ mongoose
 mongoose.connection.on('error', console.error.bind(console, 'MongoDB connection Error:'))
 mongoose.set('debug', true)
 
-module.exports = mongoose.connection
+export default mongoose.connection

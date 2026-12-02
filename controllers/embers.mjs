@@ -1,8 +1,8 @@
-const Ember = require('../models/ember')
-const Flare = require('../models/flare')
-const Pyro = require('../models/pyro')
+import Ember from '../models/ember.mjs'
+import Flare from '../models/flare.mjs'
+import Pyro from '../models/pyro.mjs'
 
-module.exports = (app) => {
+export default (app) => {
 	app.post('/flares/:flareId/embers/:emberId/jeers', (req, res, next) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		Ember.findById(req.params.emberId)
@@ -17,7 +17,7 @@ module.exports = (app) => {
 	// CREATE EMBER
 	// TODO: find a way to prevent unauthorized users
 	// from accessing this ROUTE or variable URL via Middleware
-	// akin to checkAuth in server.js
+	// akin to checkAuth in server.mjs
 	app.post('/flares/:flareId/embers', (req, res) => {
 		// INSTANTIATE INSTANCE OF EMBER MODEL
 		const ember = new Ember(req.body)
@@ -54,7 +54,7 @@ module.exports = (app) => {
 	// CREATE NESTED EMBER
 	// TODO: find a way to prevent unauthorized users
 	// from accessing this ROUTE or variable URL via Middleware
-	// akin to checkAuth in server.js
+	// akin to checkAuth in server.mjs
 	app.post('/flares/:flareId/embers/:emberId/replies', (req, res) => {
 		// INSTANTIATE INSTANCE OF EMBER MODEL
 		const ember = new Ember(req.body)

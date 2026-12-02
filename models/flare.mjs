@@ -1,6 +1,6 @@
-const mongoose = require('mongoose')
-const Autopopulate = require('../utilities/autopopulate')
-const Ember = require('../models/ember')
+import mongoose from 'mongoose'
+import Autopopulate from '../utilities/autopopulate.mjs'
+import './ember.mjs'
 const Schema = mongoose.Schema
 
 const FlareSchema = new Schema({
@@ -55,4 +55,4 @@ FlareSchema.pre('save', function () {
 	}
 })
 
-module.exports = mongoose.model('Flare', FlareSchema)
+export default mongoose.model('Flare', FlareSchema)

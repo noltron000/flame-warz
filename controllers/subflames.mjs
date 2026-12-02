@@ -1,7 +1,7 @@
-const SubFlame = require('../models/subflame')
-const Flare = require('../models/flare')
+import SubFlame from '../models/subflame.mjs'
+import Flare from '../models/flare.mjs'
 
-module.exports = (app) => {
+export default (app) => {
 	// INDEX all subflames
 	app.get('/f', (req, res) => {
 		SubFlame.find({})

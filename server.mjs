@@ -1,8 +1,13 @@
-const express = require('express')
-const {engine} = require('express-handlebars')
-require('dotenv').config()
-const jwt = require('jsonwebtoken')
-const cookieParser = require('cookie-parser')
+import express from 'express'
+import {engine} from 'express-handlebars'
+import 'dotenv/config'
+import jwt from 'jsonwebtoken'
+import cookieParser from 'cookie-parser'
+import subflames from './controllers/subflames.mjs'
+import flares from './controllers/flares.mjs'
+import embers from './controllers/embers.mjs'
+import auth from './controllers/auth.mjs'
+import './data/flamewarz-db.mjs'
 
 const checkAuth = (req, res, next) => {
 	// console.log('Checking authentication:');
@@ -65,22 +70,20 @@ app.use(checkAuth)
 app.get(('/login', '/signup'), forceNoAuth)
 app.get(('/f/new', '/flares/new', '/flares/:flareId/embers'), forceAuth)
 
-// require other files
-const subflames = require('./controllers/subflames.js')(app)
-const flares = require('./controllers/flares.js')(app)
-const embers = require('./controllers/embers.js')(app)
-const auth = require('./controllers/auth.js')(app)
-const data = require('./data/flamewarz-db.js')
+subflames(app)
+flares(app)
+embers(app)
+auth(app)
 
 // setting up basic routes
 app.get('/', (req, res) => {
 	res.render('home.hbs')
 })
 
-if (require.main === module) {
+if (import.meta.main) {
 	app.listen(port, () => {
 		console.log(`Example app listening on http://localhost:${port}/ !`)
 	})
 }
 
-module.exports = app
+export default app

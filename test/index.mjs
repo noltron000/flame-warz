@@ -1,6 +1,7 @@
-const chai = require('chai')
-const {default: chaiHttp, request} = require('chai-http')
-const server = require('../server')
+import * as chai from 'chai'
+import chaiHttp, {request} from 'chai-http'
+import server from '../server.mjs'
+
 const should = chai.should()
 
 chai.use(chaiHttp)

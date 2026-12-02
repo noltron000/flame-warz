@@ -1,7 +1,7 @@
-const jwt = require('jsonwebtoken')
-const Pyro = require('../models/pyro')
+import jwt from 'jsonwebtoken'
+import Pyro from '../models/pyro.mjs'
 
-module.exports = (app) => {
+export default (app) => {
 	app.get('/pyros', (req, res, next) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		Pyro.find({}, 'pyroname')

@@ -1,8 +1,9 @@
-const chai = require('chai')
-const {default: chaiHttp, request} = require('chai-http')
-const express = require('express')
-const Flare = require('../models/flare')
-const Pyro = require('../models/pyro')
+import * as chai from 'chai'
+import chaiHttp, {request} from 'chai-http'
+import express from 'express'
+import Flare from '../models/flare.mjs'
+import Pyro from '../models/pyro.mjs'
+import flares from '../controllers/flares.mjs'
 
 chai.use(chaiHttp)
 
@@ -14,7 +15,7 @@ describe('Flare creation', function () {
 			req.pyro = {_id: '507f1f77bcf86cd799439011'}
 			next()
 		})
-		require('../controllers/flares')(app)
+		flares(app)
 
 		const saveFlare = Flare.prototype.save
 		const findPyro = Pyro.findById

@@ -1,4 +1,4 @@
-module.exports = (field) => {
+export default (field) => {
 	return function () {
 		this.populate(field)
 	}

@@ -1,6 +1,6 @@
-const mongoose = require('mongoose')
-const bcrypt = require('bcryptjs')
-const Autopopulate = require('../utilities/autopopulate')
+import mongoose from 'mongoose'
+import bcrypt from 'bcryptjs'
+import Autopopulate from '../utilities/autopopulate.mjs'
 const Schema = mongoose.Schema
 
 const PyroSchema = new Schema({
@@ -60,4 +60,4 @@ PyroSchema.methods.comparePassword = function (password, done) {
 	})
 }
 
-module.exports = mongoose.model('Pyro', PyroSchema)
+export default mongoose.model('Pyro', PyroSchema)

@@ -1,12 +1,16 @@
-const chai = require('chai')
-const {default: chaiHttp, request} = require('chai-http')
-const express = require('express')
-const path = require('path')
-const SubFlame = require('../models/subflame')
-const Flare = require('../models/flare')
-const Ember = require('../models/ember')
-const Pyro = require('../models/pyro')
-const bcrypt = require('bcryptjs')
+import * as chai from 'chai'
+import chaiHttp, {request} from 'chai-http'
+import express from 'express'
+import {engine} from 'express-handlebars'
+import {fileURLToPath} from 'node:url'
+import SubFlame from '../models/subflame.mjs'
+import Flare from '../models/flare.mjs'
+import Ember from '../models/ember.mjs'
+import Pyro from '../models/pyro.mjs'
+import bcrypt from 'bcryptjs'
+import subflames from '../controllers/subflames.mjs'
+import flares from '../controllers/flares.mjs'
+import embers from '../controllers/embers.mjs'
 
 chai.use(chaiHttp)
 
@@ -18,10 +22,10 @@ function query(value) {
 }
 
 const app = express()
-app.set('views', path.join(__dirname, '../views'))
+app.set('views', fileURLToPath(new URL('../views', import.meta.url)))
 app.engine(
 	'.hbs',
-	require('express-handlebars').engine({extname: '.hbs', defaultLayout: 'main'}),
+	engine({extname: '.hbs', defaultLayout: 'main'}),
 )
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
@@ -30,9 +34,9 @@ app.use((req, res, next) => {
 	res.locals.authPyro = req.pyro
 	next()
 })
-require('../controllers/subflames')(app)
-require('../controllers/flares')(app)
-require('../controllers/embers')(app)
+subflames(app)
+flares(app)
+embers(app)
 
 describe('upgraded Mongoose integration', function () {
 	it('runs save hooks and preserves an unchanged Pyro password', async function () {
@@ -152,7 +156,7 @@ describe('upgraded Mongoose integration', function () {
 		const save = SubFlame.prototype.save
 		const testApp = express()
 		testApp.use(express.urlencoded({extended: false}))
-		require('../controllers/subflames')(testApp)
+		subflames(testApp)
 		testApp.use((err, req, res, next) => res.status(500).send(err.message))
 		SubFlame.prototype.save = () => Promise.reject(new Error('save failed'))
 		try {

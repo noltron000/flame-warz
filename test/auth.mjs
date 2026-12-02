@@ -1,11 +1,12 @@
-const chai = require('chai')
-const {default: chaiHttp, request} = require('chai-http')
+import * as chai from 'chai'
+import chaiHttp, {request} from 'chai-http'
+import server from '../server.mjs'
+import Pyro from '../models/pyro.mjs'
+
 chai.use(chaiHttp)
 const should = chai.should()
 
-const server = require('../server')
 const agent = request.agent(server)
-const Pyro = require('../models/pyro')
 
 describe('Pyro', function () {
 	after(() => agent.close())
@@ -62,7 +63,7 @@ describe('Pyro', function () {
 	})
 })
 
-// // test/posts.js
+// // test/posts.mjs
 
 // before(done => {
 // 	agent

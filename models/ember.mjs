@@ -1,5 +1,5 @@
-const mongoose = require('mongoose')
-const Autopopulate = require('../utilities/autopopulate')
+import mongoose from 'mongoose'
+import Autopopulate from '../utilities/autopopulate.mjs'
 const Schema = mongoose.Schema
 
 const EmberSchema = new Schema({
@@ -27,4 +27,4 @@ const EmberSchema = new Schema({
 	.pre('findOne', Autopopulate('embers'))
 	.pre('find', Autopopulate('embers'))
 
-module.exports = mongoose.model('Ember', EmberSchema)
+export default mongoose.model('Ember', EmberSchema)
