@@ -8,4 +8,6 @@ mongoose
 mongoose.connection.on('error', console.error.bind(console, 'MongoDB connection Error:'))
 mongoose.set('debug', true)
 
-export const connection = mongoose.connection
+const connection = mongoose.connection
+
+export {connection}

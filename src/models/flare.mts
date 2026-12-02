@@ -5,7 +5,7 @@ import type {Ember} from './ember.mts'
 import './ember.mts'
 const Schema = mongoose.Schema
 
-export interface Flare {
+interface Flare {
 	title: string
 	subflame: string
 	synopsis: string
@@ -70,4 +70,6 @@ FlareSchema.pre('save', function () {
 	}
 })
 
-export const Flare = mongoose.model<Flare>('Flare', FlareSchema)
+const Flare = mongoose.model<Flare>('Flare', FlareSchema)
+
+export {Flare}

@@ -3,7 +3,7 @@ import {Ember} from '../models/ember.mts'
 import {Flare} from '../models/flare.mts'
 import {Pyro} from '../models/pyro.mts'
 
-export const embers = (app: Express): void => {
+const embers = (app: Express): void => {
 	app.post('/flares/:flareId/embers/:emberId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const ember = await Ember.findById(req.params.emberId)
@@ -36,3 +36,5 @@ export const embers = (app: Express): void => {
 		res.redirect(`/flares/${flareId}`)
 	})
 }
+
+export {embers}

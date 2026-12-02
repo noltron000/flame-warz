@@ -1,6 +1,8 @@
 import type {JwtPayload} from 'jsonwebtoken'
 
-export interface AuthenticatedPyro extends JwtPayload {
+interface AuthenticatedPyro extends JwtPayload {
 	_id: string
 	pyroname?: string
 }
+
+export type {AuthenticatedPyro}

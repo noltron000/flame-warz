@@ -3,7 +3,7 @@ import type {HydratedDocument, Types} from 'mongoose'
 import {autopopulate} from '../utils/autopopulate.mts'
 const Schema = mongoose.Schema
 
-export interface Ember {
+interface Ember {
 	content: string
 	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
 	flare: Types.ObjectId | string
@@ -57,4 +57,6 @@ EmberSchema.virtual('embers', {
 	options: {sort: {creation: -1, _id: -1}},
 })
 
-export const Ember = mongoose.model<Ember>('Ember', EmberSchema)
+const Ember = mongoose.model<Ember>('Ember', EmberSchema)
+
+export {Ember}

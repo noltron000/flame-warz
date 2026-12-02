@@ -5,7 +5,7 @@ import {autopopulate} from '../utils/autopopulate.mts'
 import type {Ember} from './ember.mts'
 import type {Flare} from './flare.mts'
 const Schema = mongoose.Schema
-export interface Pyro {
+interface Pyro {
 	pyroname: string
 	email: string
 	password?: string
@@ -80,4 +80,6 @@ PyroSchema.methods.comparePassword = function (password) {
 		: Promise.resolve(false)
 }
 
-export const Pyro = mongoose.model<Pyro, PyroModel>('Pyro', PyroSchema)
+const Pyro = mongoose.model<Pyro, PyroModel>('Pyro', PyroSchema)
+
+export {Pyro}

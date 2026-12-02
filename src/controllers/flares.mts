@@ -5,7 +5,7 @@ import {SubFlame} from '../models/subflame.mts'
 import {Flare} from '../models/flare.mts'
 import {Pyro} from '../models/pyro.mts'
 
-export const flares = (app: Express): void => {
+const flares = (app: Express): void => {
 	// INDEX all flares
 	app.get('/flares', async (req, res) => {
 		const flares = await Flare.find({}).populate('author').lean()
@@ -63,3 +63,5 @@ export const flares = (app: Express): void => {
 		res.redirect(`/flares/${flare.id}`)
 	})
 }
+
+export {flares}

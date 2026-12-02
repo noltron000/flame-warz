@@ -12,8 +12,6 @@ import {jwtSecret} from './utils/env.mts'
 import './utils/flamewarz-db.mts'
 
 const checkAuth: RequestHandler = (req, res, next) => {
-	// console.log('Checking authentication:');
-	// console.log(req.cookies);
 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {
 		req.pyro = null
 	} else {
@@ -72,9 +70,6 @@ app.use(
 
 // use cookie parser for JWTs etc
 app.use(cookieParser())
-
-// // use method override - with POST having ?_method=DELETE or ?_method=PUT
-// app.use(methodOverride('_method'));
 
 // use checkAuth custom middleware
 app.use(checkAuth)

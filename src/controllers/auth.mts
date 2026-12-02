@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {Pyro} from '../models/pyro.mts'
 import {jwtSecret} from '../utils/env.mts'
 
-export const auth = (app: Express): void => {
+const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
 	const ensureIndexes = () => {
 		if (!indexesReady) {
@@ -88,3 +88,5 @@ export const auth = (app: Express): void => {
 		res.redirect('/')
 	})
 }
+
+export {auth}
