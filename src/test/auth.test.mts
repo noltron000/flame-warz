@@ -16,6 +16,16 @@ chai.use(chaiHttp)
 
 const agent = request.agent(server)
 
+const createApp = () => {
+	const app = express()
+	app.use(express.json())
+	auth(app)
+	const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+		res.status(500).send(err.message)
+	app.use(errorHandler)
+	return app
+}
+
 describe('Pyro', () => {
 	let indexError: Error | undefined
 	let indexCalls: number
@@ -67,12 +77,7 @@ describe('Pyro', () => {
 	})
 
 	it('passes password comparison failures to the error handler', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
-		const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
-			res.status(500).send(err.message)
-		app.use(errorHandler)
+		const app = createApp()
 		const findPyro = mock.method(Pyro, 'findOne', async () => ({
 			comparePassword: async () => {
 				throw new Error('comparison failed')
@@ -91,9 +96,7 @@ describe('Pyro', () => {
 	})
 
 	it('signs login sessions with the configured secret', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
+		const app = createApp()
 		const id = new mongoose.Types.ObjectId()
 		const findPyro = mock.method(Pyro, 'findOne', async () => ({
 			_id: id,
@@ -118,9 +121,7 @@ describe('Pyro', () => {
 	})
 
 	it('rejects invalid signup passwords before database operations', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
+		const app = createApp()
 		const save = mock.method(Pyro.prototype, 'save', async () => {
 			throw new Error('save should not run')
 		})
@@ -166,9 +167,7 @@ describe('Pyro', () => {
 	})
 
 	it('authenticates a newly registered password', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
+		const app = createApp()
 		type StoredPyro = {
 			_id: mongoose.Types.ObjectId
 			pyroname: string
@@ -193,6 +192,7 @@ describe('Pyro', () => {
 				.send({pyroname: 'test', email: 'test', password: 'password', password2: 'password'})
 				.redirects(0)
 			chai.expect(signup).to.have.status(302)
+			chai.expect(signup.headers['set-cookie'][0]).to.include('nToken=')
 			chai.expect(stored.document?.password).not.to.equal('password')
 
 			const incorrect = await request
@@ -214,30 +214,8 @@ describe('Pyro', () => {
 		}
 	})
 
-	it('creates a session for a new pyroname', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
-		const save = mock.method(Pyro.prototype, 'save', async function (this: InstanceType<typeof Pyro>) {
-			return this
-		})
-		try {
-			const response = await request
-				.execute(app)
-				.post('/signup')
-				.send({pyroname: 'new', email: 'test', password: 'password', password2: 'password'})
-				.redirects(0)
-			chai.expect(response).to.have.status(302)
-			chai.expect(response.headers['set-cookie'][0]).to.include('nToken=')
-		} finally {
-			save.mock.restore()
-		}
-	})
-
 	it('rejects duplicate pyronames without issuing a session', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
+		const app = createApp()
 		const save = mock.method(Pyro.prototype, 'save', async () => {
 			throw new mongoose.mongo.MongoServerError({
 				message: 'duplicate key',
@@ -259,12 +237,7 @@ describe('Pyro', () => {
 	})
 
 	it('fails closed when the unique index cannot be created', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
-		const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
-			res.status(500).send(err.message)
-		app.use(errorHandler)
+		const app = createApp()
 		indexError = new Error('index creation failed')
 		const save = mock.method(Pyro.prototype, 'save', async () => {
 			throw new Error('save should not run')
@@ -289,12 +262,7 @@ describe('Pyro', () => {
 	})
 
 	it('retries index creation after a failure', async () => {
-		const app = express()
-		app.use(express.json())
-		auth(app)
-		const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
-			res.status(500).send(err.message)
-		app.use(errorHandler)
+		const app = createApp()
 		indexError = new Error('index creation failed')
 		const find = mock.method(Pyro, 'findOne', async () => null)
 		try {

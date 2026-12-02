@@ -30,6 +30,9 @@ const createApp = () => {
 	return app
 }
 
+const createEmber = (path: string) =>
+	request.execute(createApp()).post(path).type('form').send({content: 'A spark'}).redirects(0)
+
 describe('Ember references', () => {
 	it('populates flare, nested replies, and author relationships', async function () {
 		this.timeout(10000)
@@ -135,12 +138,7 @@ describe('Ember creation', () => {
 		[`/flares/${flareId}/embers/${parentId}/replies`, parentId],
 	] as const) {
 		it(`creates one ember with parent references for ${path}`, async () => {
-			const response = await request
-				.execute(createApp())
-				.post(path)
-				.type('form')
-				.send({content: 'A spark'})
-				.redirects(0)
+			const response = await createEmber(path)
 			chai.expect(response).to.have.status(302)
 			chai.expect(response.headers.location).to.equal(`/flares/${flareId}`)
 			if (!saved) throw new Error('Ember was not saved')
@@ -155,11 +153,7 @@ describe('Ember creation', () => {
 
 		it(`does not save when the flare is missing for ${path}`, async () => {
 			flareExists = false
-			const response = await request
-				.execute(createApp())
-				.post(path)
-				.type('form')
-				.send({content: 'A spark'})
+			const response = await createEmber(path)
 			chai.expect(response).to.have.status(404)
 			chai.expect(response.body.error).to.equal('flare not found')
 			chai.expect(saved).to.be.undefined
@@ -167,11 +161,7 @@ describe('Ember creation', () => {
 
 		it(`does not save when the author is missing for ${path}`, async () => {
 			pyroExists = false
-			const response = await request
-				.execute(createApp())
-				.post(path)
-				.type('form')
-				.send({content: 'A spark'})
+			const response = await createEmber(path)
 			chai.expect(response).to.have.status(404)
 			chai.expect(response.body.error).to.equal('pyro not found')
 			chai.expect(saved).to.be.undefined
@@ -179,11 +169,7 @@ describe('Ember creation', () => {
 
 		it(`reports a failed ember save for ${path}`, async () => {
 			saveError = new Error('Ember save failed')
-			const response = await request
-				.execute(createApp())
-				.post(path)
-				.type('form')
-				.send({content: 'A spark'})
+			const response = await createEmber(path)
 			chai.expect(response).to.have.status(500)
 			chai.expect(response.text).to.equal('Ember save failed')
 			chai.expect(saved).to.be.undefined
@@ -192,11 +178,7 @@ describe('Ember creation', () => {
 
 	it('does not save a reply when the parent is missing or belongs to another flare', async () => {
 		parentExists = false
-		const response = await request
-			.execute(createApp())
-			.post(`/flares/${flareId}/embers/${parentId}/replies`)
-			.type('form')
-			.send({content: 'A spark'})
+		const response = await createEmber(`/flares/${flareId}/embers/${parentId}/replies`)
 		chai.expect(response).to.have.status(404)
 		chai.expect(response.body.error).to.equal('ember not found')
 		chai.expect(parentFilter).to.deep.equal({_id: parentId, flare: flareId})
