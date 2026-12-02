@@ -5,6 +5,14 @@ Reddit Clone is a project in Make School's Backend 1-2. By utilizing relationshi
 
 See the tutorial: <a href='https://makeschool.org/mediabook/oa/tutorials/makereddit'>Make School</a>
 
+## Bluedit
+
+Bluedit, another Make School backend project, is available at `/bluedit/`.
+It provides session-based user accounts, rooms, posts, votes, and comments.
+It uses the same MongoDB connection as FlameWarz, but its accounts are separate.
+Set `BLUEDIT_SESSION_SECRET` in the environment before using Bluedit, and start
+the combined server with `npm start`.
+
 ## Technologies Used
 - Node.js
 - BCrypt.js

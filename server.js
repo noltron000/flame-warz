@@ -66,6 +66,7 @@ app.use(cookieParser());
 
 // use checkAuth custom middleware
 app.use(checkAuth);
+app.use('/bluedit', require('./app'));
 app.get(('/login', '/signup'), forceNoAuth);
 app.get(('/f/new', '/flares/new', '/flares/:flareId/embers'), forceAuth);
 
