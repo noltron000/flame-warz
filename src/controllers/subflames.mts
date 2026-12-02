@@ -50,7 +50,4 @@ export default (app: Express): void => {
 		if (!subflame) return res.status(404).send({error: 'subflame not found'})
 		res.redirect(`/f/${subflame.id}`)
 	})
-
-	// DELETE subflame
-	app.get('/f/:id', (req, res) => {})
 }

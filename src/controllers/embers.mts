@@ -14,35 +14,25 @@ export default (app: Express): void => {
 	})
 
 	// CREATE EMBER
-	app.post('/flares/:flareId/embers', async (req, res) => {
+	const creationPaths = ['/flares/:flareId/embers', '/flares/:flareId/embers/:emberId/replies']
+	app.post(creationPaths, async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const flare = await Flare.exists({_id: req.params.flareId})
+		const {flareId, emberId} = req.params
+		const flare = await Flare.exists({_id: flareId})
 		if (!flare) return res.status(404).send({error: 'flare not found'})
+		// Replies must reference an ember from the same flare.
+		if (emberId !== undefined) {
+			const parent = await Ember.exists({_id: emberId, flare: flareId})
+			if (!parent) return res.status(404).send({error: 'ember not found'})
+		}
 		const pyro = await Pyro.exists({_id: req.pyro._id})
 		if (!pyro) return res.status(404).send({error: 'pyro not found'})
 		await new Ember({
 			content: req.body.content,
 			author: req.pyro._id,
-			flare: req.params.flareId,
+			flare: flareId,
+			parent: emberId,
 		}).save()
-		res.redirect(`/flares/${req.params.flareId}`)
-	})
-
-	// CREATE NESTED EMBER
-	app.post('/flares/:flareId/embers/:emberId/replies', async (req, res) => {
-		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const flare = await Flare.exists({_id: req.params.flareId})
-		if (!flare) return res.status(404).send({error: 'flare not found'})
-		const parent = await Ember.exists({_id: req.params.emberId, flare: req.params.flareId})
-		if (!parent) return res.status(404).send({error: 'ember not found'})
-		const pyro = await Pyro.exists({_id: req.pyro._id})
-		if (!pyro) return res.status(404).send({error: 'pyro not found'})
-		await new Ember({
-			content: req.body.content,
-			author: req.pyro._id,
-			flare: req.params.flareId,
-			parent: req.params.emberId,
-		}).save()
-		res.redirect(`/flares/${req.params.flareId}`)
+		res.redirect(`/flares/${flareId}`)
 	})
 }

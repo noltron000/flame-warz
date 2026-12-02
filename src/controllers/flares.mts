@@ -54,16 +54,6 @@ export default (app: Express): void => {
 		res.render(join('flares', 'show.hbs'), {flare})
 	})
 
-	// EDIT flare form
-	// TODO
-	app.get('/flares/:id', (req, res) => {
-		res.render(join('flares', 'edit'))
-	})
-
-	// UPDATE flare
-	// TODO
-	app.get('/flares/:id', (req, res) => {})
-
 	app.post('/flares/:flareId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const flare = await Flare.findById(req.params.flareId)
@@ -72,8 +62,4 @@ export default (app: Express): void => {
 		await flare.save()
 		res.redirect(`/flares/${flare.id}`)
 	})
-
-	// DELETE flare
-	// TODO
-	app.get('/flares/:id', (req, res) => {})
 }
