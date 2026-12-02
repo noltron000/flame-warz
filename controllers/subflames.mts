@@ -16,6 +16,7 @@ export default (app: Express): void => {
 
 	// CREATE subflames
 	app.post('/f/new', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		// instantiate instance of subflame model
 		const subflame = new SubFlame(req.body)
 		// save instance of subflame model to db

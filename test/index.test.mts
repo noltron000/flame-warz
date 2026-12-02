@@ -3,9 +3,13 @@ import chaiHttp, {request} from 'chai-http'
 import jwt from 'jsonwebtoken'
 import {randomBytes} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
+import {mock} from 'node:test'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import server from '../server.mts'
+import Ember from '../models/ember.mts'
+import Flare from '../models/flare.mts'
+import SubFlame from '../models/subflame.mts'
 import {jwtSecret} from '../utilities/env.mts'
 
 chai.use(chaiHttp)
@@ -34,6 +38,60 @@ describe('site', () => {
 				.set('Cookie', `nToken=${token}`)
 			chai.expect(response).to.have.status(401)
 			chai.expect(response.headers['set-cookie'][0]).to.include('nToken=;')
+		}
+	})
+
+	it('rejects unauthenticated creation requests before saving', async () => {
+		const subflameSave = mock.method(
+			SubFlame.prototype,
+			'save',
+			async function (this: InstanceType<typeof SubFlame>) {
+				return this
+			},
+		)
+		const flareSave = mock.method(Flare.prototype, 'save', async () => {
+			throw new Error('Unexpected flare save')
+		})
+		const emberSave = mock.method(Ember.prototype, 'save', async () => {
+			throw new Error('Unexpected ember save')
+		})
+		const id = '507f1f77bcf86cd799439011'
+		const forged = jwt.sign({_id: id}, randomBytes(32).toString('hex'))
+		const paths = [
+			'/f/new',
+			'/flares/new',
+			`/flares/${id}/embers`,
+			`/flares/${id}/embers/${id}/replies`,
+		]
+
+		try {
+			for (const path of paths) {
+				const anonymous = await request.execute(server).post(path).send({})
+				chai.expect(anonymous).to.have.status(401)
+				const invalid = await request
+					.execute(server)
+					.post(path)
+					.set('Cookie', `nToken=${forged}`)
+					.send({})
+				chai.expect(invalid).to.have.status(401)
+			}
+			chai.expect(subflameSave.mock.callCount()).to.equal(0)
+			chai.expect(flareSave.mock.callCount()).to.equal(0)
+			chai.expect(emberSave.mock.callCount()).to.equal(0)
+
+			const valid = jwt.sign({_id: id}, jwtSecret)
+			const authenticated = await request
+				.execute(server)
+				.post('/f/new')
+				.set('Cookie', `nToken=${valid}`)
+				.send({title: 'Test', synopsis: 'Test'})
+				.redirects(0)
+			chai.expect(authenticated).to.have.status(302)
+			chai.expect(subflameSave.mock.callCount()).to.equal(1)
+		} finally {
+			subflameSave.mock.restore()
+			flareSave.mock.restore()
+			emberSave.mock.restore()
 		}
 	})
 

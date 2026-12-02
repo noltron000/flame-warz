@@ -150,6 +150,7 @@ describe('upgraded Mongoose integration', () => {
 			const response = await request
 				.execute(app)
 				.post('/f/new')
+				.set('x-test-auth', 'yes')
 				.type('form')
 				.send({title: 'New SubFlame', synopsis: 'Example'})
 				.redirects(0)
@@ -165,6 +166,10 @@ describe('upgraded Mongoose integration', () => {
 		const save = SubFlame.prototype.save
 		const testApp = express()
 		testApp.use(express.urlencoded({extended: false}))
+		testApp.use((req, res, next) => {
+			req.pyro = {_id: 'test-pyro'}
+			next()
+		})
 		subflames(testApp)
 		testApp.use(errorHandler)
 		SubFlame.prototype.save = () => Promise.reject(new Error('save failed'))

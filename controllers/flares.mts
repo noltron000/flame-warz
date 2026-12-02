@@ -28,9 +28,10 @@ export default (app: Express): void => {
 
 	// CREATE flares
 	app.post('/flares/new', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		// INSTANTIATE INSTANCE OF FLARE MODEL
 		const flare = new Flare(req.body)
-		flare.author = req.pyro!._id
+		flare.author = req.pyro._id
 		// SAVE INSTANCE OF EMBER MODEL TO DB
 		await flare.save()
 		const pyro = await Pyro.findById(flare.author)
