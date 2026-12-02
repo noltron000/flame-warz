@@ -1,9 +1,9 @@
 import type {Express} from 'express'
-import Ember from '../models/ember.mts'
-import Flare from '../models/flare.mts'
-import Pyro from '../models/pyro.mts'
+import {Ember} from '../models/ember.mts'
+import {Flare} from '../models/flare.mts'
+import {Pyro} from '../models/pyro.mts'
 
-export default (app: Express): void => {
+export const embers = (app: Express): void => {
 	app.post('/flares/:flareId/embers/:emberId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const ember = await Ember.findById(req.params.emberId)

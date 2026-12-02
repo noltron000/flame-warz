@@ -2,10 +2,10 @@ import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import mongoose from 'mongoose'
 import {join} from 'node:path'
-import Pyro from '../models/pyro.mts'
+import {Pyro} from '../models/pyro.mts'
 import {jwtSecret} from '../utils/env.mts'
 
-export default (app: Express): void => {
+export const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
 	const ensureIndexes = () => {
 		if (!indexesReady) {

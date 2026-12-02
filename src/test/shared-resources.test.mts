@@ -4,12 +4,12 @@ import express from 'express'
 import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
-import SubFlame from '../models/subflame.mts'
-import Flare from '../models/flare.mts'
-import Ember from '../models/ember.mts'
-import subflames from '../controllers/subflames.mts'
-import flares from '../controllers/flares.mts'
-import embers from '../controllers/embers.mts'
+import {SubFlame} from '../models/subflame.mts'
+import {Flare} from '../models/flare.mts'
+import {Ember} from '../models/ember.mts'
+import {subflames} from '../controllers/subflames.mts'
+import {flares} from '../controllers/flares.mts'
+import {embers} from '../controllers/embers.mts'
 
 chai.use(chaiHttp)
 

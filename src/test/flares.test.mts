@@ -4,9 +4,9 @@ import express from 'express'
 import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
-import Flare from '../models/flare.mts'
-import Pyro from '../models/pyro.mts'
-import flares from '../controllers/flares.mts'
+import {Flare} from '../models/flare.mts'
+import {Pyro} from '../models/pyro.mts'
+import {flares} from '../controllers/flares.mts'
 
 chai.use(chaiHttp)
 

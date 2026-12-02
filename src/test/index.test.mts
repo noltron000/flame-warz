@@ -7,9 +7,9 @@ import {mock} from 'node:test'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import server from '../server.mts'
-import Ember from '../models/ember.mts'
-import Flare from '../models/flare.mts'
-import SubFlame from '../models/subflame.mts'
+import {Ember} from '../models/ember.mts'
+import {Flare} from '../models/flare.mts'
+import {SubFlame} from '../models/subflame.mts'
 import {jwtSecret} from '../utils/env.mts'
 
 chai.use(chaiHttp)

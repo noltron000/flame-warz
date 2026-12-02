@@ -7,8 +7,8 @@ import mongoose from 'mongoose'
 import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
 import server from '../server.mts'
-import Pyro from '../models/pyro.mts'
-import auth from '../controllers/auth.mts'
+import {Pyro} from '../models/pyro.mts'
+import {auth} from '../controllers/auth.mts'
 import {jwtSecret} from '../utils/env.mts'
 
 chai.use(chaiHttp)

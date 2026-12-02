@@ -5,10 +5,10 @@ import type {ErrorRequestHandler} from 'express'
 import mongoose from 'mongoose'
 import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
-import Ember from '../models/ember.mts'
-import Flare from '../models/flare.mts'
-import Pyro from '../models/pyro.mts'
-import embers from '../controllers/embers.mts'
+import {Ember} from '../models/ember.mts'
+import {Flare} from '../models/flare.mts'
+import {Pyro} from '../models/pyro.mts'
+import {embers} from '../controllers/embers.mts'
 
 chai.use(chaiHttp)
 

@@ -1,11 +1,11 @@
 import type {Express} from 'express'
 import {isValidObjectId} from 'mongoose'
 import {join} from 'node:path'
-import SubFlame from '../models/subflame.mts'
-import Flare from '../models/flare.mts'
-import Pyro from '../models/pyro.mts'
+import {SubFlame} from '../models/subflame.mts'
+import {Flare} from '../models/flare.mts'
+import {Pyro} from '../models/pyro.mts'
 
-export default (app: Express): void => {
+export const flares = (app: Express): void => {
 	// INDEX all flares
 	app.get('/flares', async (req, res) => {
 		const flares = await Flare.find({}).populate('author').lean()

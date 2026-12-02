@@ -1,11 +1,11 @@
 import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
 import type {HydratedDocument, Model, Types} from 'mongoose'
-import Autopopulate from '../utils/autopopulate.mts'
+import {autopopulate} from '../utils/autopopulate.mts'
 import type {Ember} from './ember.mts'
 import type {Flare} from './flare.mts'
 const Schema = mongoose.Schema
-interface Pyro {
+export interface Pyro {
 	pyroname: string
 	email: string
 	password?: string
@@ -49,8 +49,8 @@ const PyroSchema = new Schema<Pyro, PyroModel, PyroMethods>({
 		type: Date,
 	},
 })
-	.pre('findOne', Autopopulate('embers'))
-	.pre('find', Autopopulate('embers'))
+	.pre('findOne', autopopulate('embers'))
+	.pre('find', autopopulate('embers'))
 
 PyroSchema.virtual('embers', {
 	ref: 'Ember',
@@ -80,4 +80,4 @@ PyroSchema.methods.comparePassword = function (password) {
 		: Promise.resolve(false)
 }
 
-export default mongoose.model<Pyro, PyroModel>('Pyro', PyroSchema)
+export const Pyro = mongoose.model<Pyro, PyroModel>('Pyro', PyroSchema)

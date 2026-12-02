@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 import type {HydratedDocument, Types} from 'mongoose'
-import Autopopulate from '../utils/autopopulate.mts'
+import {autopopulate} from '../utils/autopopulate.mts'
 import type {Ember} from './ember.mts'
 import './ember.mts'
 const Schema = mongoose.Schema
@@ -49,8 +49,8 @@ const FlareSchema = new Schema<Flare>({
 		},
 	],
 })
-	.pre('findOne', Autopopulate('embers'))
-	.pre('find', Autopopulate('embers'))
+	.pre('findOne', autopopulate('embers'))
+	.pre('find', autopopulate('embers'))
 
 FlareSchema.virtual('embers', {
 	ref: 'Ember',
@@ -70,4 +70,4 @@ FlareSchema.pre('save', function () {
 	}
 })
 
-export default mongoose.model<Flare>('Flare', FlareSchema)
+export const Flare = mongoose.model<Flare>('Flare', FlareSchema)

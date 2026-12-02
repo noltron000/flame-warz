@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 import type {HydratedDocument, Types} from 'mongoose'
-import Autopopulate from '../utils/autopopulate.mts'
+import {autopopulate} from '../utils/autopopulate.mts'
 const Schema = mongoose.Schema
 
 export interface Ember {
@@ -47,8 +47,8 @@ const EmberSchema = new Schema<Ember>({
 		},
 	],
 })
-	.pre('findOne', Autopopulate('embers'))
-	.pre('find', Autopopulate('embers'))
+	.pre('findOne', autopopulate('embers'))
+	.pre('find', autopopulate('embers'))
 
 EmberSchema.virtual('embers', {
 	ref: 'Ember',
@@ -57,4 +57,4 @@ EmberSchema.virtual('embers', {
 	options: {sort: {creation: -1, _id: -1}},
 })
 
-export default mongoose.model<Ember>('Ember', EmberSchema)
+export const Ember = mongoose.model<Ember>('Ember', EmberSchema)
