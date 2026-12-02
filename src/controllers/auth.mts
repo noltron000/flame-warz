@@ -1,0 +1,92 @@
+import jwt from 'jsonwebtoken'
+import type {Express} from 'express'
+import mongoose from 'mongoose'
+import {join} from 'node:path'
+import {Pyro} from '../models/pyro.mts'
+import {jwtSecret} from '../utils/env.mts'
+
+const auth = (app: Express): void => {
+	let indexesReady: Promise<void> | undefined
+	const ensureIndexes = () => {
+		if (!indexesReady) {
+			indexesReady = Pyro.createIndexes().catch((error: unknown) => {
+				indexesReady = undefined
+				throw error
+			})
+		}
+		return indexesReady
+	}
+
+	app.get('/pyros', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		const pyros = await Pyro.find({}, 'pyroname').lean()
+		res.render(join('pyros', 'index'), {pyros})
+	})
+
+	// SIGN UP FORM
+	app.get('/signup', (req, res) => {
+		res.render(join('pyros', 'signup.hbs'))
+	})
+
+	// SIGN UP POST
+	app.post('/signup', async (req, res) => {
+		if (!req.body || typeof req.body.password !== 'string' || req.body.password.length === 0) {
+			return res.status(400).send({error: 'Password is required'})
+		}
+		if (typeof req.body.password2 !== 'string' || req.body.password !== req.body.password2) {
+			return res.status(400).send({error: 'Passwords must match'})
+		}
+		await ensureIndexes()
+		// Create Pyro and JWT
+		const pyro = new Pyro(req.body)
+		try {
+			await pyro.save()
+			const token = jwt.sign({_id: pyro._id.toString()}, jwtSecret, {
+				expiresIn: '60 days',
+			})
+			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+			res.redirect('/')
+		} catch (err) {
+			if (
+				err instanceof mongoose.mongo.MongoServerError &&
+				err.code === 11000 &&
+				err.keyPattern?.pyroname === 1
+			) {
+				return res.status(409).send({error: 'Pyroname is already in use'})
+			}
+			console.log(err instanceof Error ? err.message : err)
+			return res.status(400).send({err})
+		}
+	})
+
+	// LOGIN FORM
+	app.get('/login', (req, res) => {
+		res.render(join('pyros', 'login.hbs'))
+	})
+
+	// LOGIN POST
+	app.post('/login', async (req, res) => {
+		await ensureIndexes()
+		const {pyroname, password} = req.body
+		// Find this pyro name
+		const pyro = await Pyro.findOne({pyroname}, 'pyroname password')
+		if (!pyro || typeof password !== 'string' || !(await pyro.comparePassword(password))) {
+			return res.status(401).send({
+				message: 'Wrong Pyroname or Password',
+			})
+		}
+		const token = jwt.sign({_id: pyro._id.toString(), pyroname: pyro.pyroname}, jwtSecret, {
+			expiresIn: '60 days',
+		})
+		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+		res.redirect('/')
+	})
+
+	// LOGOUT
+	app.get('/logout', (req, res) => {
+		res.clearCookie('nToken')
+		res.redirect('/')
+	})
+}
+
+export {auth}

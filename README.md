@@ -9,11 +9,19 @@ The project combines FlameWarz and Bluedit using the FlameWarz Pyro, SubFlame,
 Flare, and Ember resources. Existing Bluedit collections are not migrated.
 Flares and embers can receive jeers.
 Requires Node.js 22.23.5 or newer and a local MongoDB server. Install dependencies
-with `npm install`, then start the ES module server with `npm start`. The legacy integration
-tests use the local `flamewarz-db` database and can modify its data.
+with `npm install`. Copy `.env.example` to `.env` and set `SECRET` to a unique random
+value of at least 32 bytes, or set it in the process environment. For example, generate
+a value locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+Never commit or share the value. Process environment values take precedence over `.env`.
+Run `npm start` to compile the TypeScript server and start it. Rotating `SECRET` signs
+out existing users; update it in every running environment and restart the app.
+The build type-checks both the server and tests. Run `npm test` to compile and execute
+the integration tests. The integration tests use
+the local `flamewarz-db` database and can modify its data.
 
 ## Technologies Used
 - Node.js
+- TypeScript
 - BCrypt.js
 - Express.js
 - Express Handlebars
@@ -48,12 +56,12 @@ tests use the local `flamewarz-db` database and can modify its data.
 - [X] Complete `CRUD` of Flares
 	- [X] `index` *View* a list of all flares (on current `show` subflame)
 		- [X] Make the index route @ `/flares` go to the `flares-index` route
-		- [X] Render a flares-index template @ `/flares`
+		- [X] Render a flares/index template @ `/flares`
 		- [X] Loop over the flares object
 		- [X] See what subflame each flare is on
 	- [X] `new` *View* flare creation page
-		- [X] Make a flares#new route (/flares/new) and template (flares-new.hbs)
-		- [X] Add form to flares-new template
+		- [X] Make a flares#new route (/flares/new) and template (src/views/flares/new.hbs)
+		- [X] Add form to flares/new template
 		- [X] See each existing subflame, and choose one
 		- (**stretch**) Able to search for a subflame
 		- (**stretch**) If you create a flare from a subflame, it is automatically entered
@@ -98,12 +106,12 @@ tests use the local `flamewarz-db` database and can modify its data.
 
 ### Controllers Etc.
 - [X] Testing
-	- [X] Test suite for `auth.mjs` & pyros
-	- (**stretch**) Test suite for `subflames.mjs`
-	- (**stretch**) Test suite for `flares.mjs`
+	- [X] Test suite for `auth.test.mts` & pyros
+	- (**stretch**) Test suite for `subflames.mts`
+	- (**stretch**) Test suite for `flares.test.mts`
 		- (**stretch**) Test flares#create
 		- (**stretch**) Test inability to create flares if not logged in
-	- (**stretch**) Test suite for `embers.mjs`
+	- (**stretch**) Test suite for `embers.test.mts`
 - [X] Connect embers, flares, and subflames
 	- [X] Each subflame has one parent document
 	- [X] Each subflame has many flares

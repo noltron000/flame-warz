@@ -1,29 +1,37 @@
 import express from 'express'
+import type {RequestHandler} from 'express'
 import {engine} from 'express-handlebars'
-import 'dotenv/config'
 import jwt from 'jsonwebtoken'
 import cookieParser from 'cookie-parser'
-import subflames from './controllers/subflames.mjs'
-import flares from './controllers/flares.mjs'
-import embers from './controllers/embers.mjs'
-import auth from './controllers/auth.mjs'
-import './data/flamewarz-db.mjs'
+import {join} from 'node:path'
+import {subflames} from './controllers/subflames.mts'
+import {flares} from './controllers/flares.mts'
+import {embers} from './controllers/embers.mts'
+import {auth} from './controllers/auth.mts'
+import {jwtSecret} from './utils/env.mts'
+import './utils/flamewarz-db.mts'
 
-const checkAuth = (req, res, next) => {
-	// console.log('Checking authentication:');
-	// console.log(req.cookies);
+const checkAuth: RequestHandler = (req, res, next) => {
 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {
 		req.pyro = null
 	} else {
-		const token = req.cookies.nToken
-		const decodedToken = jwt.decode(token, {complete: true}) || {}
-		req.pyro = decodedToken.payload
+		try {
+			const payload = jwt.verify(req.cookies.nToken, jwtSecret, {algorithms: ['HS256']})
+			req.pyro =
+				typeof payload === 'object' && payload !== null && typeof payload._id === 'string'
+					? {...payload, _id: payload._id}
+					: null
+		} catch (error) {
+			if (!(error instanceof jwt.JsonWebTokenError)) return next(error)
+			req.pyro = null
+			res.clearCookie('nToken')
+		}
 	}
 	res.locals.authPyro = req.pyro
 	next()
 }
 
-const forceNoAuth = (req, res, next) => {
+const forceNoAuth: RequestHandler = (req, res, next) => {
 	if (res.locals.authPyro) {
 		return res.status(401).send({error: 'access denied'}) // UNAUTHORIZED
 	} else {
@@ -31,7 +39,7 @@ const forceNoAuth = (req, res, next) => {
 	}
 }
 
-const forceAuth = (req, res, next) => {
+const forceAuth: RequestHandler = (req, res, next) => {
 	if (!res.locals.authPyro) {
 		return res.status(401).send({error: 'access denied'}) // UNAUTHORIZED
 	} else {
@@ -45,11 +53,12 @@ const port = 3000
 /* all middleware must appear after express(); is initialized. */
 
 // serve static or public folder
-app.use(express.static('static'))
+app.use(express.static(join('src', 'static')))
 
 // set up handlebars
 app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
+app.set('views', join('src', 'views'))
 
 // use body parser
 app.use(express.json())
@@ -62,13 +71,10 @@ app.use(
 // use cookie parser for JWTs etc
 app.use(cookieParser())
 
-// // use method override - with POST having ?_method=DELETE or ?_method=PUT
-// app.use(methodOverride('_method'));
-
 // use checkAuth custom middleware
 app.use(checkAuth)
-app.get(('/login', '/signup'), forceNoAuth)
-app.get(('/f/new', '/flares/new', '/flares/:flareId/embers'), forceAuth)
+app.get(['/login', '/signup'], forceNoAuth)
+app.get(['/f/new', '/flares/new', '/flares/:flareId/embers'], forceAuth)
 
 subflames(app)
 flares(app)
