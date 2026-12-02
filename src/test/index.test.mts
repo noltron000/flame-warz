@@ -49,10 +49,12 @@ describe('site', () => {
 	})
 
 	it('rejects unauthenticated creation requests before saving', async () => {
+		let title: string | undefined
 		const subflameSave = mock.method(
 			SubFlame.prototype,
 			'save',
 			async function (this: InstanceType<typeof SubFlame>) {
+				title = this.title
 				return this
 			},
 		)
@@ -71,35 +73,31 @@ describe('site', () => {
 			`/flares/${id}/embers/${id}/replies`,
 		]
 
-		try {
-			for (const path of paths) {
-				const anonymous = await request.execute(server).post(path).send({})
-				chai.expect(anonymous).to.have.status(401)
-				const invalid = await request
-					.execute(server)
-					.post(path)
-					.set('Cookie', `nToken=${forged}`)
-					.send({})
-				chai.expect(invalid).to.have.status(401)
-			}
-			chai.expect(subflameSave.mock.callCount()).to.equal(0)
-			chai.expect(flareSave.mock.callCount()).to.equal(0)
-			chai.expect(emberSave.mock.callCount()).to.equal(0)
-
-			const valid = jwt.sign({_id: id}, jwtSecret)
-			const authenticated = await request
+		for (const path of paths) {
+			const anonymous = await request.execute(server).post(path).send({})
+			chai.expect(anonymous).to.have.status(401)
+			const invalid = await request
 				.execute(server)
-				.post('/f/new')
-				.set('Cookie', `nToken=${valid}`)
-				.send({title: 'Test', synopsis: 'Test'})
-				.redirects(0)
-			chai.expect(authenticated).to.have.status(302)
-			chai.expect(subflameSave.mock.callCount()).to.equal(1)
-		} finally {
-			subflameSave.mock.restore()
-			flareSave.mock.restore()
-			emberSave.mock.restore()
+				.post(path)
+				.set('Cookie', `nToken=${forged}`)
+				.send({})
+			chai.expect(invalid).to.have.status(401)
 		}
+		chai.expect(subflameSave.mock.callCount()).to.equal(0)
+		chai.expect(flareSave.mock.callCount()).to.equal(0)
+		chai.expect(emberSave.mock.callCount()).to.equal(0)
+
+		const valid = jwt.sign({_id: id}, jwtSecret)
+		const authenticated = await request
+			.execute(server)
+			.post('/f/new')
+			.set('Cookie', `nToken=${valid}`)
+			.send({title: 'Test', synopsis: 'Test'})
+			.redirects(0)
+		chai.expect(authenticated).to.have.status(302)
+		chai.expect(authenticated.headers.location).to.equal('/f')
+		chai.expect(subflameSave.mock.callCount()).to.equal(1)
+		chai.expect(title).to.equal('Test')
 	})
 
 	it('rejects missing and short secrets before startup', () => {

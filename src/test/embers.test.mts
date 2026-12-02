@@ -16,22 +16,18 @@ const pyroId = '507f1f77bcf86cd799439011'
 const flareId = '507f1f77bcf86cd799439012'
 const parentId = '507f1f77bcf86cd799439013'
 
-const createApp = () => {
-	const app = express()
-	app.use(express.urlencoded({extended: false}))
-	app.use((req, res, next) => {
-		req.pyro = {_id: pyroId}
-		next()
-	})
-	embers(app)
-	const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
-		res.status(500).send(err.message)
-	app.use(errorHandler)
-	return app
-}
-
+const app = express()
+app.use(express.urlencoded({extended: false}))
+app.use((req, res, next) => {
+	req.pyro = {_id: pyroId}
+	next()
+})
+embers(app)
+const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+	res.status(500).send(err.message)
+app.use(errorHandler)
 const createEmber = (path: string) =>
-	request.execute(createApp()).post(path).type('form').send({content: 'A spark'}).redirects(0)
+	request.execute(app).post(path).type('form').send({content: 'A spark'}).redirects(0)
 
 describe('Ember references', () => {
 	it('populates flare, nested replies, and author relationships', async function () {
@@ -88,6 +84,11 @@ describe('Ember references', () => {
 			const foundPyro = await PyroModel.findById(author).lean()
 			if (!foundPyro) throw new Error('Pyro was not found')
 			chai.expect(foundPyro.embers).to.have.lengthOf(3)
+
+			const [listed] = await FlareModel.find({_id: flare}).lean()
+			chai.expect(listed.embers).to.have.lengthOf(2)
+			if (!('content' in listed.embers[0])) throw new Error('Flare embers were not populated')
+			chai.expect(listed.embers[0].content).to.equal('newer')
 		} finally {
 			try {
 				for (const collection of created.reverse()) {
@@ -101,37 +102,28 @@ describe('Ember references', () => {
 })
 
 describe('Ember creation', () => {
-	let flareExists: boolean
 	let parentExists: boolean
-	let pyroExists: boolean
-	let saveError: Error | undefined
+	let failure: 'flare' | 'pyro' | 'save' | undefined
 	let saved: InstanceType<typeof Ember> | undefined
 	let parentFilter: {_id: string; flare: string} | undefined
-	let mocks: Array<{mock: {restore(): void}}>
 
 	beforeEach(() => {
-		flareExists = true
 		parentExists = true
-		pyroExists = true
-		saveError = undefined
+		failure = undefined
 		saved = undefined
 		parentFilter = undefined
-		mocks = [
-			mock.method(Flare, 'exists', async () => (flareExists ? {_id: flareId} : null)),
-			mock.method(Pyro, 'exists', async () => (pyroExists ? {_id: pyroId} : null)),
-			mock.method(Ember, 'exists', async (filter: {_id: string; flare: string}) => {
-				parentFilter = filter
-				return parentExists ? {_id: parentId} : null
-			}),
-			mock.method(Ember.prototype, 'save', async function (this: InstanceType<typeof Ember>) {
-				if (saveError) throw saveError
-				saved = this
-				return this
-			}),
-		]
+		mock.method(Flare, 'exists', async () => (failure === 'flare' ? null : {_id: flareId}))
+		mock.method(Pyro, 'exists', async () => (failure === 'pyro' ? null : {_id: pyroId}))
+		mock.method(Ember, 'exists', async (filter: {_id: string; flare: string}) => {
+			parentFilter = filter
+			return parentExists ? {_id: parentId} : null
+		})
+		mock.method(Ember.prototype, 'save', async function (this: InstanceType<typeof Ember>) {
+			if (failure === 'save') throw new Error('Ember save failed')
+			saved = this
+			return this
+		})
 	})
-
-	afterEach(() => mocks.forEach((method) => method.mock.restore()))
 
 	for (const [path, expectedParent] of [
 		[`/flares/${flareId}/embers`, null],
@@ -151,29 +143,19 @@ describe('Ember creation', () => {
 			}
 		})
 
-		it(`does not save when the flare is missing for ${path}`, async () => {
-			flareExists = false
-			const response = await createEmber(path)
-			chai.expect(response).to.have.status(404)
-			chai.expect(response.body.error).to.equal('flare not found')
-			chai.expect(saved).to.be.undefined
-		})
-
-		it(`does not save when the author is missing for ${path}`, async () => {
-			pyroExists = false
-			const response = await createEmber(path)
-			chai.expect(response).to.have.status(404)
-			chai.expect(response.body.error).to.equal('pyro not found')
-			chai.expect(saved).to.be.undefined
-		})
-
-		it(`reports a failed ember save for ${path}`, async () => {
-			saveError = new Error('Ember save failed')
-			const response = await createEmber(path)
-			chai.expect(response).to.have.status(500)
-			chai.expect(response.text).to.equal('Ember save failed')
-			chai.expect(saved).to.be.undefined
-		})
+		for (const [cause, status, message] of [
+			['flare', 404, 'flare not found'],
+			['pyro', 404, 'pyro not found'],
+			['save', 500, 'Ember save failed'],
+		] as const) {
+			it(`reports ${cause} failure without saving for ${path}`, async () => {
+				failure = cause
+				const response = await createEmber(path)
+				chai.expect(response).to.have.status(status)
+				chai.expect(status === 500 ? response.text : response.body.error).to.equal(message)
+				chai.expect(saved).to.be.undefined
+			})
+		}
 	}
 
 	it('does not save a reply when the parent is missing or belongs to another flare', async () => {
