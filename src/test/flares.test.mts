@@ -13,7 +13,7 @@ chai.use(chaiHttp)
 
 const createApp = () => {
 	const app = express()
-	app.set('views', fileURLToPath(new URL('../../views', import.meta.url)))
+	app.set('views', fileURLToPath(new URL('../../src/views', import.meta.url)))
 	app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 	app.set('view engine', 'hbs')
 	app.use(express.urlencoded({extended: false}))

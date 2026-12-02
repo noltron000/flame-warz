@@ -20,6 +20,13 @@ describe('site', () => {
 		chai.expect(response).to.have.status(200)
 	})
 
+	it('serves static assets', async () => {
+		for (const asset of ['/assets/f-logo.svg', '/assets/arrowdownred.png']) {
+			const response = await request.execute(server).get(asset)
+			chai.expect(response).to.have.status(200)
+		}
+	})
+
 	it('accepts a valid session and rejects rotated, expired, and malformed tokens', async () => {
 		const payload = {_id: '507f1f77bcf86cd799439011'}
 		const valid = jwt.sign(payload, jwtSecret)

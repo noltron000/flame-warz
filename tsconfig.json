@@ -4,7 +4,7 @@
 		"module": "NodeNext",
 		"moduleResolution": "NodeNext",
 		"rewriteRelativeImportExtensions": true,
-		"rootDir": ".",
+		"rootDir": "src",
 		"outDir": "dist",
 		"strict": true,
 		"esModuleInterop": true,
@@ -12,14 +12,5 @@
 		"forceConsistentCasingInFileNames": true,
 		"noEmitOnError": true
 	},
-	"include": [
-		"server.mts",
-		"controllers/**/*.mts",
-		"data/**/*.mts",
-		"models/**/*.mts",
-		"test/**/*.mts",
-		"types/**/*.mts",
-		"utilities/**/*.mts"
-	],
-	"exclude": ["node_modules", "dist", "static"]
+	"include": ["src/**/*.mts"]
 }

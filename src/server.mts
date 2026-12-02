@@ -3,6 +3,7 @@ import type {RequestHandler} from 'express'
 import {engine} from 'express-handlebars'
 import jwt from 'jsonwebtoken'
 import cookieParser from 'cookie-parser'
+import {join} from 'node:path'
 import subflames from './controllers/subflames.mts'
 import flares from './controllers/flares.mts'
 import embers from './controllers/embers.mts'
@@ -54,11 +55,12 @@ const port = 3000
 /* all middleware must appear after express(); is initialized. */
 
 // serve static or public folder
-app.use(express.static('static'))
+app.use(express.static(join('src', 'static')))
 
 // set up handlebars
 app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
+app.set('views', join('src', 'views'))
 
 // use body parser
 app.use(express.json())
