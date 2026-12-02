@@ -1,88 +1,108 @@
-console.log("hello world")
+import 'dotenv/config';
+import bodyParser from 'body-parser';
+import cookieParser from 'cookie-parser';
+import express, { RequestHandler } from 'express';
+import expressHandlebars from 'express-handlebars';
+import jwt from 'jsonwebtoken';
+import path from 'path';
+import './data/flamewarz-db';
+import registerAuthRoutes from './controllers/auth';
+import registerEmberRoutes from './controllers/embers';
+import registerFlareRoutes from './controllers/flares';
+import registerSubFlameRoutes from './controllers/subflames';
+import getJwtSecret from './utilities/jwt-secret';
 
-// const express = require('express');
-// const exprHBS = require('express-handlebars');
-// const exprVld = require('express-validator');
-// const bodyPrs = require('body-parser');
-// const bCrypt = require('bcryptjs')
-// const dotENV = require('dotenv').config();
-// const jwt = require('jsonwebtoken');
-// const cookieParser = require('cookie-parser');
+const app = express();
+const viewsDirectory = path.resolve(process.cwd(), 'views');
 
-// const checkAuth = (req, res, next) => {
-// 	// console.log('Checking authentication:');
-// 	// console.log(req.cookies);
-// 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {
-// 		req.pyro = null;
-// 	} else {
-// 		const token = req.cookies.nToken;
-// 		const decodedToken = jwt.decode(token, { complete: true }) || {};
-// 		req.pyro = decodedToken.payload;
-// 	}
-// 	res.locals.authPyro = req.pyro;
-// 	next();
-// };
+app.use(express.static(path.resolve(process.cwd(), 'static')));
+app.engine(
+	'.hbs',
+	expressHandlebars({
+		extname: '.hbs',
+		defaultLayout: 'main',
+		layoutsDir: path.join(viewsDirectory, 'layouts'),
+		partialsDir: path.join(viewsDirectory, 'partials')
+	})
+);
+app.set('view engine', '.hbs');
+app.set('views', viewsDirectory);
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(cookieParser());
 
-// const forceNoAuth = (req, res, next) => {
-// 	if (res.locals.authPyro) {
-// 		return res
-// 			.status(401)
-// 			.send({ error: 'access denied' }); // UNAUTHORIZED
-// 	} else { next() }
-// }
+const checkAuth: RequestHandler = (req, res, next) => {
+	const token = req.cookies.nToken as string | undefined;
+	req.pyro = null;
 
-// const forceAuth = (req, res, next) => {
-// 	if (!res.locals.authPyro) {
-// 		return res
-// 			.status(401)
-// 			.send({ error: 'access denied' }); // UNAUTHORIZED
-// 	} else { next() }
-// }
+	if (token) {
+		try {
+			const payload = jwt.verify(token, getJwtSecret());
+			if (typeof payload !== 'string' && typeof payload._id === 'string') {
+				req.pyro = {
+					_id: payload._id,
+					pyroname: typeof payload.pyroname === 'string' ? payload.pyroname : undefined
+				};
+			}
+		} catch (error) {
+			if (!(error instanceof jwt.JsonWebTokenError)) {
+				next(error);
+				return;
+			}
+			res.clearCookie('nToken');
+		}
+	}
 
-// const app = express();
-// const port = 3000;
+	res.locals.authPyro = req.pyro;
+	next();
+};
 
-// /* all middleware must appear after express(); is initialized. */
+const forceNoAuth: RequestHandler = (req, res, next) => {
+	if (req.pyro) {
+		res.status(401).send({ error: 'access denied' });
+		return;
+	}
+	next();
+};
 
-// // serve static or public folder
-// app.use(express.static('static'))
+const forceAuth: RequestHandler = (req, res, next) => {
+	if (!req.pyro) {
+		res.status(401).send({ error: 'access denied' });
+		return;
+	}
+	next();
+};
 
-// // set up handlebars
-// app.engine('.hbs', exprHBS({ extname: '.hbs', defaultLayout: 'main' }));
-// app.set('view engine', 'hbs');
+app.use(checkAuth);
+app.get(['/login', '/signup'], forceNoAuth);
+app.use(['/f/new', '/flares/new', '/flares/:flareId/embers'], forceAuth);
 
-// // use body parser
-// app.use(bodyPrs.json());
-// app.use(bodyPrs.urlencoded({
-// 	extended: false
-// }));
+registerSubFlameRoutes(app);
+registerFlareRoutes(app);
+registerEmberRoutes(app);
+registerAuthRoutes(app);
 
-// // use validator - adding after parser init!
-// app.use(exprVld());
+app.get('/', (_req, res) => {
+	res.render('home.hbs');
+});
 
-// // use cookie parser for JWTs etc
-// app.use(cookieParser());
+const port = Number(process.env.PORT) || 3000;
+if (require.main === module) {
+	app.listen(port, () => {
+		console.log(`FlameWarz listening on http://localhost:${port}/`);
+	});
+}
 
-// // // use method override - with POST having ?_method=DELETE or ?_method=PUT
-// // app.use(methodOverride('_method'));
+export default app;
 
-// // use checkAuth custom middleware
-// app.use(checkAuth);
-// app.get(('/login', '/signup'), forceNoAuth);
-// app.get(('/f/new', '/flares/new', '/flares/:flareId/embers'), forceAuth);
+declare global {
+	namespace Express {
+		interface Request {
+			pyro: { _id: string; pyroname?: string } | null;
+		}
 
-// // require other files
-// const subflames = require('./controllers/subflames.js')(app);
-// const flares = require('./controllers/flares.js')(app);
-// const embers = require('./controllers/embers.js')(app);
-// const auth = require('./controllers/auth.js')(app);
-// const data = require('./data/flamewarz-db.js');
-
-// // setting up basic routes
-// app.get('/', (req, res) => {
-// 	res.render('home.hbs')
-// })
-
-// app.listen(port, () => {
-// 	console.log(`Example app listening on http://localhost:${port}/ !`)
-// })
+		interface Locals {
+			authPyro: { _id: string; pyroname?: string } | null;
+		}
+	}
+}

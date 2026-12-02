@@ -3,12 +3,24 @@ Reddit Clone is a project in Make School's Backend 1-2. By utilizing relationshi
 
 See the tutorial: <a href='https://www.makeschool.com/academy/track/reddit-clone-in-node-js'>Make School</a>
 
+## TypeScript
+
+Install dependencies, compile the server and browser code, then start the server:
+
+```sh
+npm install
+npm run build
+npm start
+```
+
+The server reads `SECRET` and optionally `MONGODB_URI` from the environment. The MongoDB default is `mongodb://localhost/flamewarz-db`. Browser TypeScript in `static/client` compiles to `static/js` as part of the build. Run `npm test` to execute the test suite; the authentication integration tests require MongoDB.
+
 ## Technologies Used
+- TypeScript
 - Node.js
 - BCrypt.js
 - Express.js
 - Express Handlebars
-- Express Validator
 - Body Parser
 - Server Architecture:
 	- MongoDB
