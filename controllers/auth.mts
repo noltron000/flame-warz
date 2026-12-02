@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import Pyro from '../models/pyro.mts'
+import {jwtSecret} from '../utilities/env.mts'
 
 export default (app: Express): void => {
 	app.get('/pyros', async (req, res) => {
@@ -20,9 +21,7 @@ export default (app: Express): void => {
 		const pyro = new Pyro(req.body)
 		try {
 			await pyro.save()
-			const secret = process.env.SECRET
-			if (!secret) throw new Error('SECRET environment variable is required')
-			const token = jwt.sign({_id: pyro._id.toString()}, secret, {
+			const token = jwt.sign({_id: pyro._id.toString()}, jwtSecret, {
 				expiresIn: '60 days',
 			})
 			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
@@ -48,9 +47,7 @@ export default (app: Express): void => {
 				message: 'Wrong Pyroname or Password',
 			})
 		}
-		const secret = process.env.SECRET
-		if (!secret) throw new Error('SECRET environment variable is required')
-		const token = jwt.sign({_id: pyro._id.toString(), pyroname: pyro.pyroname}, secret, {
+		const token = jwt.sign({_id: pyro._id.toString(), pyroname: pyro.pyroname}, jwtSecret, {
 			expiresIn: '60 days',
 		})
 		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})

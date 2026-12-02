@@ -2,10 +2,13 @@ import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
 import type {ErrorRequestHandler} from 'express'
+import jwt from 'jsonwebtoken'
+import mongoose from 'mongoose'
 import {mock} from 'node:test'
 import server from '../server.mts'
 import Pyro from '../models/pyro.mts'
 import auth from '../controllers/auth.mts'
+import {jwtSecret} from '../utilities/env.mts'
 
 chai.use(chaiHttp)
 
@@ -66,6 +69,33 @@ describe('Pyro', () => {
 				.send({pyroname: 'testone', password: 'password'})
 			chai.expect(response).to.have.status(500)
 			chai.expect(response.text).to.equal('comparison failed')
+		} finally {
+			findPyro.mock.restore()
+		}
+	})
+
+	it('signs login sessions with the configured secret', async () => {
+		const app = express()
+		app.use(express.json())
+		auth(app)
+		const id = new mongoose.Types.ObjectId()
+		const findPyro = mock.method(Pyro, 'findOne', async () => ({
+			_id: id,
+			pyroname: 'test',
+			comparePassword: async () => true,
+		}))
+		try {
+			const response = await request
+				.execute(app)
+				.post('/login')
+				.send({pyroname: 'test', password: 'password'})
+				.redirects(0)
+			chai.expect(response).to.have.status(302)
+			const cookie = response.headers['set-cookie'][0]
+			const token = cookie.split(';')[0].slice('nToken='.length)
+			const payload = jwt.verify(token, jwtSecret)
+			if (typeof payload !== 'object') throw new Error('Invalid session payload')
+			chai.expect(payload._id).to.equal(id.toString())
 		} finally {
 			findPyro.mock.restore()
 		}

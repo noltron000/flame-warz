@@ -9,7 +9,12 @@ The project combines FlameWarz and Bluedit using the FlameWarz Pyro, SubFlame,
 Flare, and Ember resources. Existing Bluedit collections are not migrated.
 Flares and embers can receive jeers.
 Requires Node.js 22.23.5 or newer and a local MongoDB server. Install dependencies
-with `npm install`, then run `npm start` to compile the TypeScript server and start it.
+with `npm install`. Copy `.env.example` to `.env` and set `SECRET` to a unique random
+value of at least 32 bytes, or set it in the process environment. For example, generate
+a value locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+Never commit or share the value. Process environment values take precedence over `.env`.
+Run `npm start` to compile the TypeScript server and start it. Rotating `SECRET` signs
+out existing users; update it in every running environment and restart the app.
 The build type-checks both the server and tests. Run `npm test` to compile and execute
 the integration tests. The integration tests use
 the local `flamewarz-db` database and can modify its data.

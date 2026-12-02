@@ -1,14 +1,13 @@
 import express from 'express'
 import type {RequestHandler} from 'express'
 import {engine} from 'express-handlebars'
-import 'dotenv/config'
 import jwt from 'jsonwebtoken'
 import cookieParser from 'cookie-parser'
-import type {AuthenticatedPyro} from './types/auth.mts'
 import subflames from './controllers/subflames.mts'
 import flares from './controllers/flares.mts'
 import embers from './controllers/embers.mts'
 import auth from './controllers/auth.mts'
+import {jwtSecret} from './utilities/env.mts'
 import './data/flamewarz-db.mts'
 
 const checkAuth: RequestHandler = (req, res, next) => {
@@ -17,15 +16,17 @@ const checkAuth: RequestHandler = (req, res, next) => {
 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {
 		req.pyro = null
 	} else {
-		const token = req.cookies.nToken
-		const decodedToken = jwt.decode(token, {complete: true})
-		const payload = decodedToken?.payload
-		req.pyro =
-			payload &&
-			typeof payload === 'object' &&
-			typeof payload._id === 'string'
-				? (payload as AuthenticatedPyro)
-				: null
+		try {
+			const payload = jwt.verify(req.cookies.nToken, jwtSecret, {algorithms: ['HS256']})
+			req.pyro =
+				typeof payload === 'object' && payload !== null && typeof payload._id === 'string'
+					? {...payload, _id: payload._id}
+					: null
+		} catch (error) {
+			if (!(error instanceof jwt.JsonWebTokenError)) return next(error)
+			req.pyro = null
+			res.clearCookie('nToken')
+		}
 	}
 	res.locals.authPyro = req.pyro
 	next()
