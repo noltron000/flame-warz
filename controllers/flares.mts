@@ -1,4 +1,5 @@
 import type {Express} from 'express'
+import {isValidObjectId} from 'mongoose'
 import SubFlame from '../models/subflame.mts'
 import Flare from '../models/flare.mts'
 import Pyro from '../models/pyro.mts'
@@ -44,7 +45,11 @@ export default (app: Express): void => {
 	// SHOW single flare
 	app.get('/flares/:id', async (req, res) => {
 		// LOOK UP THE POST
+		if (!isValidObjectId(req.params.id)) {
+			return res.status(404).send({error: 'flare not found'})
+		}
 		const flare = await Flare.findById(req.params.id).populate('author').lean()
+		if (!flare) return res.status(404).send({error: 'flare not found'})
 		res.render('flares-show.hbs', {flare})
 	})
 
