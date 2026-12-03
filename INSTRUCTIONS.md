@@ -12,6 +12,7 @@ View and index rotues are public.
 | Pyro     | `POST` | `/login`                                  | Sign in                     | Current |
 | Pyro     | `GET`  | `/logout`                                 | Sign out                    | Current |
 | Pyro     | `GET`  | `/pyros`                                  | Pyro index                  | Current |
+| Pyro     | `GET`  | `/pyros/new`                              | Redirect                    | Planned |
 | Pyro     | `GET`  | `/pyros/:id`                              | View Pyro                   | Planned |
 | Pyro     | `GET`  | `/pyros/:id/edit`                         | Edit page                   | Planned |
 | Pyro     | `POST` | `/pyros/:id/edit`                         | Update Pyro                 | Planned |
@@ -41,3 +42,23 @@ Each Flame belongs to one Bonfire.
 Each Ember belongs to one Flame, and may also have another parent Ember.
 Each Ember has exactly one parent Flame and zero or one parent Ember (for replies).
 Pyros exist somewhat independently compared to the other resources, but each bonfire, flame, and ember have an author Pyro.
+
+## GET routes
+| Resource | Route                 | Access     |
+| -------- | --------------------- | ---------- |
+| General  | `/`                   | Public     |
+| Pyro     | `/signup`             | Signed out |
+| Pyro     | `/login`              | Signed out |
+| Pyro     | `/logout`             | Signed in  |
+| Pyro     | `/pyros`              | Signed in  |
+| Pyro     | `/pyros/new`          | Redirect   |
+| Pyro     | `/pyros/:id`          | Signed in  |
+| Pyro     | `/pyros/:id/edit`     | Signed in  |
+| Bonfire  | `/bonfires`           | Public     |
+| Bonfire  | `/bonfires/new`       | Signed in  |
+| Bonfire  | `/bonfires/:id`       | Public     |
+| Bonfire  | `/bonfires/:id/edit`  | Signed in  |
+| Flame    | `/flames`             | Public     |
+| Flame    | `/flames/new`         | Signed in  |
+| Flame    | `/flames/:id`         | Public     |
+| Flame    | `/flames/:id/edit`    | Signed in  |
