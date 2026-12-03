@@ -69,7 +69,7 @@ describe('Pyro', () => {
 			const hidden = await Pyro.findById(id)
 			if (!hidden) throw new Error('Pyro was not found')
 			chai.expect(hidden.isSelected('password')).to.equal(false)
-			hidden.flares.push(new mongoose.Types.ObjectId())
+			hidden.flames.push(new mongoose.Types.ObjectId())
 			await hidden.save()
 			for (const password of ['wrong', undefined]) {
 				const response = await agent.post('/login').send({pyroname, password})

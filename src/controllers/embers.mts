@@ -1,28 +1,28 @@
 import type {Express} from 'express'
 import {Ember} from '../models/ember.mts'
-import {Flare} from '../models/flare.mts'
+import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 
 const embers = (app: Express): void => {
-	app.post('/flares/:flareId/embers/:emberId/jeers', async (req, res) => {
+	app.post('/flames/:flameId/embers/:emberId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const ember = await Ember.findById(req.params.emberId)
 		if (!ember) return res.status(404).send({error: 'ember not found'})
 		ember.jeers.push(req.pyro._id)
 		await ember.save()
-		res.redirect(`/flares/${req.params.flareId}`)
+		res.redirect(`/flames/${req.params.flameId}`)
 	})
 
 	// CREATE EMBER
-	const creationPaths = ['/flares/:flareId/embers', '/flares/:flareId/embers/:emberId/replies']
+	const creationPaths = ['/flames/:flameId/embers', '/flames/:flameId/embers/:emberId/replies']
 	app.post(creationPaths, async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const {flareId, emberId} = req.params
-		const flare = await Flare.exists({_id: flareId})
-		if (!flare) return res.status(404).send({error: 'flare not found'})
-		// Replies must reference an ember from the same flare.
+		const {flameId, emberId} = req.params
+		const flame = await Flame.exists({_id: flameId})
+		if (!flame) return res.status(404).send({error: 'flame not found'})
+		// Replies must reference an ember from the same flame.
 		if (emberId !== undefined) {
-			const parent = await Ember.exists({_id: emberId, flare: flareId})
+			const parent = await Ember.exists({_id: emberId, flame: flameId})
 			if (!parent) return res.status(404).send({error: 'ember not found'})
 		}
 		const pyro = await Pyro.exists({_id: req.pyro._id})
@@ -30,10 +30,10 @@ const embers = (app: Express): void => {
 		await new Ember({
 			content: req.body.content,
 			author: req.pyro._id,
-			flare: flareId,
+			flame: flameId,
 			parent: emberId,
 		}).save()
-		res.redirect(`/flares/${flareId}`)
+		res.redirect(`/flames/${flameId}`)
 	})
 }
 

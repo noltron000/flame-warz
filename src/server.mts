@@ -4,8 +4,8 @@ import {engine} from 'express-handlebars'
 import jwt from 'jsonwebtoken'
 import cookieParser from 'cookie-parser'
 import {join} from 'node:path'
-import {subflames} from './controllers/subflames.mts'
-import {flares} from './controllers/flares.mts'
+import {bonfires} from './controllers/bonfires.mts'
+import {flames} from './controllers/flames.mts'
 import {embers} from './controllers/embers.mts'
 import {auth} from './controllers/auth.mts'
 import {jwtSecret} from './utils/env.mts'
@@ -74,10 +74,10 @@ app.use(cookieParser())
 // use checkAuth custom middleware
 app.use(checkAuth)
 app.get(['/login', '/signup'], forceNoAuth)
-app.get(['/f/new', '/flares/new', '/flares/:flareId/embers'], forceAuth)
+app.get(['/bonfires/new', '/flames/new', '/flames/:flameId/embers'], forceAuth)
 
-subflames(app)
-flares(app)
+bonfires(app)
+flames(app)
 embers(app)
 auth(app)
 

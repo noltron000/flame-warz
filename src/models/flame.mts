@@ -5,10 +5,10 @@ import type {Ember} from './ember.mts'
 import './ember.mts'
 const Schema = mongoose.Schema
 
-interface Flare {
+interface Flame {
 	title: string
-	subflame: string
-	synopsis: string
+	bonfire: string
+	body: string
 	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
 	author: Types.ObjectId | string
 	creation?: Date
@@ -16,16 +16,16 @@ interface Flare {
 	jeers: Array<Types.ObjectId | string>
 }
 
-const FlareSchema = new Schema<Flare>({
+const FlameSchema = new Schema<Flame>({
 	title: {
 		type: String,
 		required: true,
 	},
-	subflame: {
+	bonfire: {
 		type: String,
 		required: true,
 	},
-	synopsis: {
+	body: {
 		type: String,
 		required: true,
 	},
@@ -35,7 +35,7 @@ const FlareSchema = new Schema<Flare>({
 		required: true,
 	},
 	creation: {
-		// when the flare was originally created
+		// when the flame was originally created
 		type: Date,
 	},
 	updation: {
@@ -52,15 +52,15 @@ const FlareSchema = new Schema<Flare>({
 	.pre('findOne', autopopulate('embers'))
 	.pre('find', autopopulate('embers'))
 
-FlareSchema.virtual('embers', {
+FlameSchema.virtual('embers', {
 	ref: 'Ember',
 	localField: '_id',
-	foreignField: 'flare',
+	foreignField: 'flame',
 	match: {parent: null},
 	options: {sort: {creation: -1, _id: -1}},
 })
 
-FlareSchema.pre('save', function () {
+FlameSchema.pre('save', function () {
 	// SET createdAt AND updatedAt
 	const now = new Date()
 	this.updation = now
@@ -70,6 +70,6 @@ FlareSchema.pre('save', function () {
 	}
 })
 
-const Flare = mongoose.model<Flare>('Flare', FlareSchema)
+const Flame = mongoose.model<Flame>('Flame', FlameSchema)
 
-export {Flare}
+export {Flame}

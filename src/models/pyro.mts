@@ -3,13 +3,13 @@ import bcrypt from 'bcryptjs'
 import type {HydratedDocument, Model, Types} from 'mongoose'
 import {autopopulate} from '../utils/autopopulate.mts'
 import type {Ember} from './ember.mts'
-import type {Flare} from './flare.mts'
+import type {Flame} from './flame.mts'
 const Schema = mongoose.Schema
 interface Pyro {
 	pyroname: string
 	email: string
 	password?: string
-	flares: Array<Types.ObjectId | HydratedDocument<Flare>>
+	flames: Array<Types.ObjectId | HydratedDocument<Flame>>
 	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
 	creation?: Date
 	updation?: Date
@@ -36,10 +36,10 @@ const PyroSchema = new Schema<Pyro, PyroModel, PyroMethods>({
 		required: true,
 		select: false,
 	},
-	flares: [
+	flames: [
 		{
 			type: Schema.Types.ObjectId,
-			ref: 'Flare',
+			ref: 'Flame',
 		},
 	],
 	creation: {

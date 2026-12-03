@@ -6,14 +6,14 @@ import mongoose from 'mongoose'
 import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
 import {Ember} from '../models/ember.mts'
-import {Flare} from '../models/flare.mts'
+import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {embers} from '../controllers/embers.mts'
 
 chai.use(chaiHttp)
 
 const pyroId = '507f1f77bcf86cd799439011'
-const flareId = '507f1f77bcf86cd799439012'
+const flameId = '507f1f77bcf86cd799439012'
 const parentId = '507f1f77bcf86cd799439013'
 
 const app = express()
@@ -30,7 +30,7 @@ const createEmber = (path: string) =>
 	request.execute(app).post(path).type('form').send({content: 'A spark'}).redirects(0)
 
 describe('Ember references', () => {
-	it('populates flare, nested replies, and author relationships', async function () {
+	it('populates flame, nested replies, and author relationships', async function () {
 		this.timeout(10000)
 		const name = `flamewarz_embers_test_${randomBytes(16).toString('hex')}`
 		const connection = await mongoose
@@ -41,38 +41,38 @@ describe('Ember references', () => {
 			.asPromise()
 		const created: string[] = []
 		try {
-			for (const collection of ['embers', 'flares', 'pyros']) {
+			for (const collection of ['embers', 'flames', 'pyros']) {
 				await connection.createCollection(collection)
 				created.push(collection)
 			}
 			const EmberModel = connection.model('Ember', Ember.schema, 'embers')
-			const FlareModel = connection.model('Flare', Flare.schema, 'flares')
+			const FlameModel = connection.model('Flame', Flame.schema, 'flames')
 			const PyroModel = connection.model('Pyro', Pyro.schema, 'pyros')
 			const author = new mongoose.Types.ObjectId()
-			const flare = new mongoose.Types.ObjectId()
+			const flame = new mongoose.Types.ObjectId()
 			const root = new mongoose.Types.ObjectId()
 			const reply = new mongoose.Types.ObjectId()
 			const newer = new mongoose.Types.ObjectId()
 			await PyroModel.collection.insertOne({_id: author, pyroname: 'test', email: 'test'})
-			await FlareModel.collection.insertOne({
-				_id: flare,
+			await FlameModel.collection.insertOne({
+				_id: flame,
 				title: 'test',
-				synopsis: 'test',
-				subflame: 'test',
+				body: 'test',
+				bonfire: 'test',
 				author,
 			})
 			await EmberModel.collection.insertMany([
-				{_id: root, content: 'root', author, flare, parent: null, creation: new Date(1)},
-				{_id: reply, content: 'reply', author, flare, parent: root, creation: new Date(2)},
-				{_id: newer, content: 'newer', author, flare, parent: null, creation: new Date(3)},
+				{_id: root, content: 'root', author, flame, parent: null, creation: new Date(1)},
+				{_id: reply, content: 'reply', author, flame, parent: root, creation: new Date(2)},
+				{_id: newer, content: 'newer', author, flame, parent: null, creation: new Date(3)},
 			])
 
-			const foundFlare = await FlareModel.findById(flare).lean()
-			if (!foundFlare) throw new Error('Flare was not found')
-			chai.expect(foundFlare.embers).to.have.lengthOf(2)
-			const [newest, oldest] = foundFlare.embers
+			const foundFlame = await FlameModel.findById(flame).lean()
+			if (!foundFlame) throw new Error('Flame was not found')
+			chai.expect(foundFlame.embers).to.have.lengthOf(2)
+			const [newest, oldest] = foundFlame.embers
 			if (!('content' in newest) || !('content' in oldest)) {
-				throw new Error('Flare embers were not populated')
+				throw new Error('Flame embers were not populated')
 			}
 			chai.expect(newest.content).to.equal('newer')
 			chai.expect(oldest.content).to.equal('root')
@@ -85,9 +85,9 @@ describe('Ember references', () => {
 			if (!foundPyro) throw new Error('Pyro was not found')
 			chai.expect(foundPyro.embers).to.have.lengthOf(3)
 
-			const [listed] = await FlareModel.find({_id: flare}).lean()
+			const [listed] = await FlameModel.find({_id: flame}).lean()
 			chai.expect(listed.embers).to.have.lengthOf(2)
-			if (!('content' in listed.embers[0])) throw new Error('Flare embers were not populated')
+			if (!('content' in listed.embers[0])) throw new Error('Flame embers were not populated')
 			chai.expect(listed.embers[0].content).to.equal('newer')
 		} finally {
 			try {
@@ -103,18 +103,18 @@ describe('Ember references', () => {
 
 describe('Ember creation', () => {
 	let parentExists: boolean
-	let failure: 'flare' | 'pyro' | 'save' | undefined
+	let failure: 'flame' | 'pyro' | 'save' | undefined
 	let saved: InstanceType<typeof Ember> | undefined
-	let parentFilter: {_id: string; flare: string} | undefined
+	let parentFilter: {_id: string; flame: string} | undefined
 
 	beforeEach(() => {
 		parentExists = true
 		failure = undefined
 		saved = undefined
 		parentFilter = undefined
-		mock.method(Flare, 'exists', async () => (failure === 'flare' ? null : {_id: flareId}))
+		mock.method(Flame, 'exists', async () => (failure === 'flame' ? null : {_id: flameId}))
 		mock.method(Pyro, 'exists', async () => (failure === 'pyro' ? null : {_id: pyroId}))
-		mock.method(Ember, 'exists', async (filter: {_id: string; flare: string}) => {
+		mock.method(Ember, 'exists', async (filter: {_id: string; flame: string}) => {
 			parentFilter = filter
 			return parentExists ? {_id: parentId} : null
 		})
@@ -126,25 +126,25 @@ describe('Ember creation', () => {
 	})
 
 	for (const [path, expectedParent] of [
-		[`/flares/${flareId}/embers`, null],
-		[`/flares/${flareId}/embers/${parentId}/replies`, parentId],
+		[`/flames/${flameId}/embers`, null],
+		[`/flames/${flameId}/embers/${parentId}/replies`, parentId],
 	] as const) {
 		it(`creates one ember with parent references for ${path}`, async () => {
 			const response = await createEmber(path)
 			chai.expect(response).to.have.status(302)
-			chai.expect(response.headers.location).to.equal(`/flares/${flareId}`)
+			chai.expect(response.headers.location).to.equal(`/flames/${flameId}`)
 			if (!saved) throw new Error('Ember was not saved')
 			chai.expect(saved.content).to.equal('A spark')
 			chai.expect(String(saved.author)).to.equal(pyroId)
-			chai.expect(String(saved.flare)).to.equal(flareId)
+			chai.expect(String(saved.flame)).to.equal(flameId)
 			chai.expect(saved.parent === null ? null : String(saved.parent)).to.equal(expectedParent)
 			if (expectedParent) {
-				chai.expect(parentFilter).to.deep.equal({_id: parentId, flare: flareId})
+				chai.expect(parentFilter).to.deep.equal({_id: parentId, flame: flameId})
 			}
 		})
 
 		for (const [cause, status, message] of [
-			['flare', 404, 'flare not found'],
+			['flame', 404, 'flame not found'],
 			['pyro', 404, 'pyro not found'],
 			['save', 500, 'Ember save failed'],
 		] as const) {
@@ -158,12 +158,12 @@ describe('Ember creation', () => {
 		}
 	}
 
-	it('does not save a reply when the parent is missing or belongs to another flare', async () => {
+	it('does not save a reply when the parent is missing or belongs to another flame', async () => {
 		parentExists = false
-		const response = await createEmber(`/flares/${flareId}/embers/${parentId}/replies`)
+		const response = await createEmber(`/flames/${flameId}/embers/${parentId}/replies`)
 		chai.expect(response).to.have.status(404)
 		chai.expect(response.body.error).to.equal('ember not found')
-		chai.expect(parentFilter).to.deep.equal({_id: parentId, flare: flareId})
+		chai.expect(parentFilter).to.deep.equal({_id: parentId, flame: flameId})
 		chai.expect(saved).to.be.undefined
 	})
 })

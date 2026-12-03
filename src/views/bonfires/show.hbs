@@ -1,37 +1,37 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-10 col-sm-offset-1'>
 		<h2>
-			{{subflame.title}}
+			{{bonfire.title}}
 		</h2>
 		{{#if authPyro}}
-		<a href='/f/{{subflame._id}}/edit'>Edit SubFlame</a>
-		<a href='/flares/new?subflame={{subflame._id}}'>Make a Flare</a>
+		<a href='/bonfires/{{bonfire._id}}/edit'>Edit Bonfire</a>
+		<a href='/flames/new?bonfire={{bonfire._id}}'>Make a Flame</a>
 		{{/if}}
 
 		<ul class='ps-0'>
 
-			{{#each flare}}
+			{{#each flames}}
 			<div class='card mt-3 mb-3'>
 				<div class='card-body'>
 
 					<h3 class='card-title'>
-						<a href='/flares/{{this._id}}'>
+						<a href='/flames/{{this._id}}'>
 							{{this.title}}
 						</a>
 					</h3>
 
 					<h4 class='card-subtitle text-muted'>
-						<a href='/f/{{this.subflame}}' class='text-muted'>
-							{{this.subflame}}
+						<a href='/bonfires/{{this.bonfire}}' class='text-muted'>
+							{{this.bonfire}}
 						</a>
 					</h4>
 
 					<p class='card-text lead'>{{this.embers.length}} embers</p>
 
 					<p class='card-text'>
-						{{this.synopsis}}
+						{{this.body}}
 					</p>
-					{{> jeers flareId=this._id jeers=this.jeers}}
+					{{> jeers flameId=this._id jeers=this.jeers}}
 					{{#if this.embers}}
 					<ul>
 						{{#each this.embers}}

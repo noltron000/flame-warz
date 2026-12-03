@@ -1,23 +1,23 @@
 <div class="row justify-content-center">
 	<div class="col-sm-10 col-sm-offset-1">
 		<h2>
-			Flares Index
+			Flames Index
 		</h2>
 
 		<ul class="ps-0">
-			{{#each flares}}
+			{{#each flames}}
 			<div class="card mt-3 mb-3">
 				<div class="card-body">
 
 					<h3 class="card-title">
-						<a href="/flares/{{this._id}}">
+						<a href="/flames/{{this._id}}">
 							{{this.title}}
 						</a>
 					</h3>
 
 					<h4 class="card-subtitle text-muted">
-						<a href="/f/{{this.subflame}}" class="text-muted">
-							{{this.subflame}}
+						<a href="/bonfires/{{this.bonfire}}" class="text-muted">
+							{{this.bonfire}}
 						</a>
 					</h4>
 
@@ -26,7 +26,7 @@
 					</p>
 
 					<p class="card-text">
-						{{this.synopsis}}
+						{{this.body}}
 					</p>
 
 				</div>
