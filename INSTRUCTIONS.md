@@ -1,0 +1,95 @@
+
+## To Do:
+### Basic `CRUD`
+- [X] Start Templating
+	- [X] Add & connect Handlebars
+	- [X] Add Navbar
+		- [X] Add a logo that links to home
+		- [X] Add an h1 that links to home
+		- [X] Add a CTA button that links to new-flame
+	- (**stretch**) Recolor the theme to match FlameWarz' style
+- [X] Complete `CRUD` of Bonfires
+	- [X] `index` *View* a list of all bonfires
+		- [X] Navigate to view all the Flames of the same Bonfire
+	- [X] `new` *View* Bonfire creation page
+	- [X] `create` *Actionably* create a Bonfire
+		- [X] Add a bonfire attribute to our Flame resource
+		- (**stretch**) Make its ID a hyphen-deliminated string based on its title
+	- [X] `show` *View* a single Bonfire in detail
+	- (**stretch**) `edit` *View* Bonfire update-content page
+	- (**stretch**) `update` *Actionably* update a Bonfire
+	- (**stretch**) `destroy` *Actionably* delete a Bonfire
+- [X] Complete `CRUD` of Flames
+	- [X] `index` *View* a list of all Flames (on current `show` Bonfire)
+		- [X] Make the index route @ `/flames` go to the `flames-index` route
+		- [X] Render a flames/index template @ `/flames`
+		- [X] Loop over the flames object
+		- [X] See what Bonfire each Flame is on
+	- [X] `new` *View* Flame creation page
+		- [X] Make a flames#new route (/flames/new) and template (src/views/flames/new.hbs)
+		- [X] Add form to flames/new template
+		- [X] See each existing Bonfire, and choose one
+		- (**stretch**) Able to search for a Bonfire
+		- (**stretch**) If you create a Flame from a Bonfire, it is automatically entered
+	- [X] `create` *Actionably* create a Flame
+		- [X] Make create Flames route and check that form data is sending to new route
+		- [X] Add Flame model with mongoose
+		- [X] Confirm Flames are saving to database
+		- (**stretch**) Error Handling for missing fields
+	- [X] `show` *View* a single Flame in detail
+		- [X] Make route to `flames#show` route `/flames/:id`
+		- [X] display the Flame object
+		- [X] See & Link the Bonfire
+	- (**stretch**) `edit` *View* Flame update-content page
+	- (**stretch**) `update` *Actionably* update a Flame
+	- (**stretch**) `destroy` *Actionably* delete a Flame
+- [X] Complete `CRUD` of Embers
+	- [X] `index` *View* a list of all embers (on current `show` Flame)
+	- [X] `new` *View* ember creation box (on current `show` Flame)
+	- [X] `create` *Actionably* create a ember (on current `show` Flame)
+	- (**stretch**) `show` *View* a single ember in detail
+		- (**stretch**) Can you show one comment in detail?
+	- (**stretch**) `edit` *View* ember update-content box (on current `show` Flame)
+	- (**stretch**) `update` *Actionably* update a ember (on current `show` Flame)
+	- (**stretch**) `destroy` *Actionably* delete a ember (on current `show` Flame)
+- [X] Sign Up & Log In (`CRUD` of Pyros)
+	- (**stretch**) `index` *View* a list of all pyromancers
+	- [X] `new` *View* pyromancer creation page (*sign up*)
+	- [X] `create` *Actionably* create a pyromancer (*sign up*)
+		- [X] use bcrypt.js to encrypt passwords
+	- (**stretch**) `show` *View* a single pyromancer in detail
+		- Can you make an author's username a link that displays that users's profile at `/users/:username`?
+		- Can you make a `/profile` route that loads the current user and displays their posts and comments?
+	- (**stretch**) `edit` *View* pyromancer update-content page
+	- (**stretch**) `update` *Actionably* update a pyromancer
+	- (**stretch**) `destroy` *Actionably* delete a pyromancer
+	- [X] `sign in`
+		- (**stretch**) Require a password confirmation field.
+		- (**stretch**) Plan out how you would do a 'forget password' process.
+	- [X] `sign out`
+		- (**stretch**) Add a Remember Me checkbox
+			- What is the difference from when it is checked or not?
+
+### Controllers Etc.
+- [X] Testing
+	- [X] Test suite for `auth.test.mts` & pyros
+	- (**stretch**) Test suite for `bonfires.mts`
+	- (**stretch**) Test suite for `flames.test.mts`
+		- (**stretch**) Test flames#create
+		- (**stretch**) Test inability to create flames if not logged in
+	- (**stretch**) Test suite for `embers.test.mts`
+- [X] Connect embers, Flames, and Bonfires
+	- [X] Each Bonfire has one parent document
+	- [X] Each Bonfire has many Flames
+	- [X] Each Flame has one Bonfire
+	- [X] Each Flame has many embers
+	- [X] Each ember has one Flame
+	- (**stretch**) Each ember has many embers.
+- [X] Associate Flames, embers, and votes with their author
+	- [X] Each author has many embers
+	- [X] Each ember has one author
+	- [X] Each author has many Flames
+	- [X] Each Flame has one author
+- [ ] `update` Vote a Flame up or down
+- [ ] `update` Vote a ember up or down
+- (**stretch**) Search Functionality
