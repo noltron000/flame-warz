@@ -1,10 +1,14 @@
-<nav aria-label='Main navigation'>
-	<ul class='list-unstyled vstack gap-2'>
-		<li><a class='btn btn-primary' href='/flames'>See all Flames</a></li>
-		<li><a class='btn btn-primary' href='/bonfires'>See all Bonfires</a></li>
-		{{#if authPyro}}
-			<li><a class='btn btn-primary' href='/flames/new'>Make a Flame</a></li>
-			<li><a class='btn btn-primary' href='/bonfires/new'>Make a Bonfire</a></li>
-		{{/if}}
-	</ul>
-</nav>
+<section class='text-center my-auto' aria-labelledby='home-heading'>
+	<h1 id='home-heading'>Welcome to FlameWarz</h1>
+	<nav aria-label='Main navigation'>
+		<ul class='list-unstyled vstack gap-2 col-9 col-md-7 col-lg-5 mx-auto'>
+			{{#if authPyro}}
+				<li><a class='btn btn-primary w-100' href='/bonfires'>View Bonfires</a></li>
+				<li><a class='btn btn-primary w-100' href='/flames'>View Flames</a></li>
+			{{else}}
+				<li><a class='btn btn-outline-primary w-100' href='/login'>Log In</a></li>
+				<li><a class='btn btn-primary w-100' href='/signup'>Sign Up</a></li>
+			{{/if}}
+		</ul>
+	</nav>
+</section>
