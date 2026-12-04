@@ -1,0 +1,44 @@
+<article class='card card-body'>
+	<header>
+		<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+		<ul class='inline-list text-secondary small'>
+			<li>
+				<nav class='btn-group' role='group'>
+					<a
+						class='btn btn-light btn-sm fw-light py-0'
+						href='/bonfires/{{ this.bonfire }}'
+					>
+						<em>/bonfires/{{ this.bonfireTitle }}</em>
+					</a>
+
+					{{#if this.author.pyroname}}
+						<a
+							class='btn btn-outline-light btn-sm fw-light py-0 text-secondary'
+							href='/pyros/{{ this.author.pyroname }}'
+						>
+							<em>/pyros/{{ this.author.pyroname }}</em>
+						</a>
+					{{/if}}
+				</nav>
+			</li>
+			{{#if showDetails}}
+				<li>{{ this.embers.length }} Embers</li>
+				<li>{{ this.jeers.length }} Jeers</li>
+			{{/if}}
+		</ul>
+	</header>
+	<p>{{ this.body }}</p>
+	{{#if showDetails}}
+		{{> jeers
+			flameId=this._id
+			jeers=this.jeers
+		}}
+		{{#if this.embers}}
+			<ul>
+				{{#each this.embers}}
+					<li>{{ this.content }}</li>
+				{{/each}}
+			</ul>
+		{{/if}}
+	{{/if}}
+</article>

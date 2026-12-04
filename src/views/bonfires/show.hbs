@@ -31,25 +31,7 @@
 	<ul class='list-unstyled vstack gap-3'>
 		{{#each flames}}
 			<li>
-				<article class='card card-body'>
-					<header>
-						<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
-						<p><a href='/bonfires/{{ this.bonfire }}'>{{ this.bonfire }}</a></p>
-						<p>{{ this.embers.length }} embers</p>
-					</header>
-					<p>{{ this.body }}</p>
-					{{> jeers
-						flameId=this._id
-						jeers=this.jeers
-					}}
-					{{#if this.embers}}
-						<ul>
-							{{#each this.embers}}
-								<li>{{ this.content }}</li>
-							{{/each}}
-						</ul>
-					{{/if}}
-				</article>
+				{{> flame-card this showDetails=true bonfireTitle=@root.bonfire.title}}
 			</li>
 		{{/each}}
 	</ul>
