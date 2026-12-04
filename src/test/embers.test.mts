@@ -112,6 +112,18 @@ describe('Ember references', () => {
 			if (!('content' in listed.embers[0]))
 				throw new Error('Flame embers were not populated')
 			chai.expect(listed.embers[0].content).to.equal('newer')
+
+			const timestamped = await new EmberModel({
+				content: 'timestamped',
+				author,
+				flame,
+			}).save()
+			const creationTime = timestamped.creation.getTime()
+			chai.expect(timestamped.updation?.getTime()).to.equal(creationTime)
+			await new Promise((resolve) => setTimeout(resolve, 5))
+			timestamped.content = 'updated'
+			await timestamped.save()
+			chai.expect(timestamped.updation?.getTime()).to.be.greaterThan(creationTime)
 		} finally {
 			try {
 				for (const collection of created.reverse()) {

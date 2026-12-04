@@ -32,6 +32,22 @@
 				<a class='btn btn-light btn-sm py-0' href='/login'>Log in to Reply</a>
 			{{/if}}
 		</li>
+		{{#if this.creationDate}}
+			<li class='separated'>
+				Created
+				<time datetime='{{ this.creationDate.datetime }}'>
+					{{ this.creationDate.label }}
+				</time>
+			</li>
+		{{/if}}
+		{{#if this.updationDate}}
+			<li class='separated'>
+				Updated
+				<time datetime='{{ this.updationDate.datetime }}'>
+					{{ this.updationDate.label }}
+				</time>
+			</li>
+		{{/if}}
 	</ul>
 
 	<div

@@ -5,6 +5,7 @@ import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
 import {Bonfire} from '../models/bonfire.mts'
+import {Ember} from '../models/ember.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {flames} from '../controllers/flames.mts'
@@ -35,6 +36,25 @@ const createFlame = () =>
 			bonfire: 'test',
 		})
 		.redirects(0)
+
+it('requires creation and initializes optional update timestamps for Flames, Bonfires, and Embers', async () => {
+	const author = '507f1f77bcf86cd799439011'
+	const flame = new Flame({title: 'A flame', body: 'A body', bonfire: 'test', author})
+	const bonfire = new Bonfire({title: 'A bonfire', description: 'A description', author})
+	const ember = new Ember({content: 'An ember', flame: author, author})
+
+	await Promise.all([flame.validate(), bonfire.validate(), ember.validate()])
+
+	chai.expect(Flame.schema.path('creation')?.options.required).to.equal(true)
+	chai.expect(Flame.schema.path('updation')?.options.required).to.be.undefined
+	chai.expect(Bonfire.schema.path('creation')?.options.required).to.equal(true)
+	chai.expect(Bonfire.schema.path('updation')?.options.required).to.be.undefined
+	chai.expect(Ember.schema.path('creation')?.options.required).to.equal(true)
+	chai.expect(Ember.schema.path('updation')?.options.required).to.be.undefined
+	for (const doc of [flame, bonfire, ember]) {
+		chai.expect(doc.creation.getTime()).to.equal(doc.updation?.getTime())
+	}
+})
 
 it('shows bonfire names in the flame index and handles missing bonfires', async () => {
 	const bonfireId = '507f1f77bcf86cd799439011'
@@ -99,13 +119,18 @@ describe('Flame detail', () => {
 				embers: [
 					{
 						_id: 'ember1',
+						content: 'Parent ember',
 						author: {pyroname: 'ember-author'},
+						creation: new Date('2024-01-04T00:00:00.000Z'),
+						updation: new Date('2024-01-05T00:00:00.000Z'),
 						jeers: [],
 						embers: [
 							{
 								_id: 'ember2',
 								author: {pyroname: 'nested-ember-author'},
 								content: 'Nested reply',
+								creation: new Date('2024-01-06T00:00:00.000Z'),
+								updation: new Date('2024-01-06T00:00:00.000Z'),
 								jeers: [],
 								embers: [],
 							},
@@ -126,6 +151,10 @@ describe('Flame detail', () => {
 		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Updated')
 		chai.expect(response.text).to.include('Jan 3, 2024')
+		chai.expect(response.text).to.include('Jan 4, 2024')
+		chai.expect(response.text).to.include('Jan 5, 2024')
+		chai.expect(response.text).to.include('Jan 6, 2024')
+		chai.expect(response.text).not.to.include('Updated Jan 6, 2024')
 		chai.expect(response.text).to.include("href='/pyros/ember-author'")
 		chai.expect(response.text).to.include("href='/pyros/nested-ember-author'")
 		chai.expect(response.text).not.to.include('Log in to Reply')
@@ -145,7 +174,7 @@ describe('Flame detail', () => {
 
 		updation = creation
 		const unchanged = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
-		chai.expect(unchanged.text).not.to.include('Updated')
+		chai.expect(unchanged.text).not.to.include('Updated Jan 3, 2024')
 	})
 })
 

@@ -1,15 +1,7 @@
 import {isValidObjectId} from 'mongoose'
 import {Bonfire} from '../../models/bonfire.mts'
-
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
-	dateStyle: 'medium',
-	timeZone: 'UTC',
-})
-
-const formatDate = (date: Date) => ({
-	datetime: date.toISOString(),
-	label: dateFormatter.format(date),
-})
+import {formatEmberDates} from '../../models/ember.mts'
+import {getDateMetadata} from '../../utils/dateFormatting.mts'
 
 const loadFlameData = async <
 	T extends {
@@ -17,6 +9,7 @@ const loadFlameData = async <
 		jeers?: unknown[]
 		creation?: Date
 		updation?: Date
+		embers?: unknown[]
 	},
 >(
 	flames: T[],
@@ -40,21 +33,15 @@ const loadFlameData = async <
 		const bonfireTitle = titles.get(flame.bonfire.toLowerCase())
 		const jeerCount = flame.jeers?.length ?? 0
 		const emberCount = 0 // TODO: Count all embers, including replies.
-		const creationDate = flame.creation ? formatDate(flame.creation) : undefined
-		const updationDate =
-			flame.creation &&
-			flame.updation &&
-			flame.creation.getTime() !== flame.updation.getTime()
-				? formatDate(flame.updation)
-				: undefined
+		const embers = flame.embers?.map(formatEmberDates)
 
 		return {
 			...flame,
 			bonfireTitle,
 			emberCount,
 			jeerCount,
-			creationDate,
-			updationDate,
+			...getDateMetadata(flame.creation, flame.updation),
+			embers,
 		}
 	})
 }
