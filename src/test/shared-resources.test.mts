@@ -71,6 +71,7 @@ describe('consolidated FlameWarz features', () => {
 				_id: 'flame1',
 				title: 'A flame',
 				bonfire: 'bonfire1',
+				author: {pyroname: 'test-pyro'},
 				jeers: [],
 				embers: [{content: 'A spark'}],
 			}]),
@@ -109,6 +110,7 @@ describe('consolidated FlameWarz features', () => {
 			.get('/bonfires/bonfire1')
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
+		chai.expect(page.text).to.include('/pyros/test-pyro')
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')

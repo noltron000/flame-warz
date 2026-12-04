@@ -21,24 +21,20 @@
 					{{/if}}
 				</nav>
 			</li>
-			{{#if showDetails}}
-				<li>{{ this.embers.length }} Embers</li>
-				<li>{{ this.jeers.length }} Jeers</li>
-			{{/if}}
+			<li>{{ this.embers.length }} Embers</li>
+			<li>{{ this.jeers.length }} Jeers</li>
 		</ul>
 	</header>
 	<p>{{ this.body }}</p>
-	{{#if showDetails}}
-		{{> jeers
-			flameId=this._id
-			jeers=this.jeers
-		}}
-		{{#if this.embers}}
-			<ul>
-				{{#each this.embers}}
-					<li>{{ this.content }}</li>
-				{{/each}}
-			</ul>
-		{{/if}}
+	{{> jeers
+		flameId=this._id
+		jeers=this.jeers
+	}}
+	{{#if this.embers}}
+		<ul>
+			{{#each this.embers}}
+				<li>{{ this.content }}</li>
+			{{/each}}
+		</ul>
 	{{/if}}
 </article>

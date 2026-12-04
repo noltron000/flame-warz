@@ -4,40 +4,14 @@ import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
+import {loadFlameCardData} from './utils/flame-cards.mts'
 
 const flames = (app: Express): void => {
 	app.get('/flames', async (req, res) => {
 		// Obtain all flames from the database.
 		const flames = await Flame.find({}).populate('author').lean()
 
-		// Obtain unique bonfire ids used in these flames, and filter out invalid ones.
-		let bonfireIds = flames.map((flame) => (flame.bonfire))
-		bonfireIds = [...new Set(bonfireIds)].filter(isValidObjectId)
-
-		// Obtain used bonfires from the database.
-		const bonfires = await Bonfire.find({_id: {$in: bonfireIds}}, 'title').lean()
-
-		// Obtain a map of bonfire titles by their id.
-		const titles = new Map()
-		bonfires.forEach((bonfire) => {
-			const id = String(bonfire._id)
-			const title = bonfire.title
-			titles.set(id, title)
-		})
-
-		const flameCards = flames.map((flame) => {
-			const bonfireTitle = titles.get(flame.bonfire.toLowerCase())
-			const jeerCount = flame.jeers?.length ?? 0
-			const emberCount = 0  // TODO: Count all embers, including replies.
-
-			return {
-				...flame,
-				bonfireTitle,
-				emberCount,
-				jeerCount,
-			}
-		})
-
+		const flameCards = await loadFlameCardData(flames)
 		res.render(join('flames', 'index'), {flames: flameCards})
 	})
 

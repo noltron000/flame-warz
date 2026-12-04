@@ -2,6 +2,7 @@ import type {Express} from 'express'
 import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
+import {loadFlameCardData} from './utils/flame-cards.mts'
 
 const bonfires = (app: Express): void => {
 	app.get('/bonfires', async (req, res) => {
@@ -36,8 +37,9 @@ const bonfires = (app: Express): void => {
 
 	app.get('/bonfires/:id', async (req, res) => {
 		const bonfire = await Bonfire.findById(req.params.id).lean()
-		const flames = await Flame.find({bonfire: req.params.id}).lean()
-		res.render(join('bonfires', 'show'), {bonfire, flames})
+		const flames = await Flame.find({bonfire: req.params.id}).populate('author').lean()
+		const flameCards = await loadFlameCardData(flames)
+		res.render(join('bonfires', 'show'), {bonfire, flames: flameCards})
 	})
 
 	app.get('/bonfires/:id/edit', async (req, res) => {
