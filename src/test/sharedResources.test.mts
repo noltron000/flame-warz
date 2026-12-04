@@ -67,14 +67,16 @@ describe('consolidated FlameWarz features', () => {
 		)
 		mock.method(Flame, 'findById', async () => flame)
 		mock.method(Flame, 'find', () =>
-			query([{
-				_id: 'flame1',
-				title: 'A flame',
-				bonfire: 'bonfire1',
-				author: {pyroname: 'test-pyro'},
-				jeers: [],
-				embers: [{content: 'A spark'}],
-			}]),
+			query([
+				{
+					_id: 'flame1',
+					title: 'A flame',
+					bonfire: 'bonfire1',
+					author: {pyroname: 'test-pyro'},
+					jeers: [],
+					embers: [{content: 'A spark'}],
+				},
+			]),
 		)
 		mock.method(Ember, 'findById', async () => ember)
 	})

@@ -91,11 +91,13 @@ describe('Flame detail', () => {
 				body: 'Example',
 				bonfire: '507f1f77bcf86cd799439011',
 				author: {pyroname: 'test'},
-				embers: [{
-					_id: 'ember1',
-					jeers: [],
-					embers: [{_id: 'ember2', jeers: [], embers: []}],
-				}],
+				embers: [
+					{
+						_id: 'ember1',
+						jeers: [],
+						embers: [{_id: 'ember2', jeers: [], embers: []}],
+					},
+				],
 				jeers: [],
 			}),
 		}))
@@ -106,7 +108,9 @@ describe('Flame detail', () => {
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
 		chai.expect(response.text).to.include('/bonfires/The bonfire')
-		chai.expect(response.text).to.include("action='/flames/507f1f77bcf86cd799439012/embers'")
+		chai
+			.expect(response.text)
+			.to.include("action='/flames/507f1f77bcf86cd799439012/embers'")
 		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
 			chai.expect(response.text).to.include(`/flames/507f1f77bcf86cd799439012${path}`)
 		}

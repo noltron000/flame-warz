@@ -155,15 +155,12 @@ describe('Pyro', () => {
 				keyPattern: {pyroname: 1},
 			})
 		})
-		const response = await request
-			.execute(app)
-			.post('/signup')
-			.send({
-				pyroname: 'test',
-				email: 'test',
-				password: 'password',
-				password2: 'password',
-			})
+		const response = await request.execute(app).post('/signup').send({
+			pyroname: 'test',
+			email: 'test',
+			password: 'password',
+			password2: 'password',
+		})
 		chai.expect(response).to.have.status(409)
 		chai.expect(response.body.error).to.equal('Pyroname is already in use')
 		chai.expect(response.headers['set-cookie']).to.be.undefined
