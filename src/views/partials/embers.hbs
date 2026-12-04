@@ -1,5 +1,5 @@
-<article class='card card-body'>
-	<p>{{ this.content }}</p>
+<article class='card card-body vstack gap-2'>
+	<p class='m-0'>{{ this.content }}</p>
 	<ul class='inline-list'>
 		<li>
 		{{> jeers
@@ -22,23 +22,15 @@
 		</li>
 	</ul>
 
-	<form
+	<div
 		id='reply-form-{{ this._id }}'
-		class='collapse vstack gap-2 mt-2'
-		action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
-		method='post'
+		class='collapse'
 	>
-		<textarea
-			class='form-control'
-			rows='1'
-			name='content'
-			placeholder='Spark up an ember!'
-			aria-label='Reply to this ember'
-		></textarea>
-		<button class='btn btn-primary btn-sm py-0 align-self-start' type='submit'>
-			Save
-		</button>
-	</form>
+		{{> ember-form
+			flame=@root.flame
+			parentEmber=this
+		}}
+	</div>
 
 	{{#if this.embers}}
 		<ul class='list-unstyled vstack gap-2 mt-2'>

@@ -1,0 +1,24 @@
+<form
+	{{#if parentEmber}}
+		action='/flames/{{ flame._id }}/embers/{{ parentEmber._id }}/replies'
+	{{else}}
+		action='/flames/{{ flame._id }}/embers'
+	{{/if}}
+	class='vstack gap-2'
+	method='post'
+>
+	<textarea
+		class='form-control'
+		rows='1'
+		name='content'
+		placeholder='Spark up an ember!'
+		aria-label='{{#if parentEmber}}Reply to an ember{{else}}Add an ember{{/if}}'
+	></textarea>
+
+	<button
+		class='btn btn-primary btn-sm py-0 align-self-start'
+		type='submit'
+	>
+		Save
+	</button>
+</form>

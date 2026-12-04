@@ -37,11 +37,18 @@
 		jeers=this.jeers
 	}}
 	{{#if showFull}}
+
 		<hr />
-		<section aria-labelledby='embers-heading'>
+
+		<section class='vstack gap-2' aria-labelledby='embers-heading'>
 			<h3 id='embers-heading'>Embers</h3>
+			{{!-- Embers form, always visible on flame --}}
+			{{> ember-form
+				flame=this
+			}}
+			{{!-- Show all related Embers --}}
 			{{#if this.embers}}
-				<ul class='list-unstyled vstack gap-3'>
+				<ul class='list-unstyled vstack gap-2'>
 					{{#each this.embers}}
 						<li>{{> embers}}</li>
 					{{/each}}
@@ -50,16 +57,6 @@
 				<p><em>No embers to display.</em></p>
 			{{/if}}
 		</section>
-		<form class='vstack gap-2' action='/flames/{{ this._id }}/embers' method='post'>
-			<textarea
-				class='form-control'
-				rows='1'
-				name='content'
-				placeholder='Spark up an ember!'
-				aria-label='Add an ember'
-			></textarea>
-			<button class='btn btn-primary align-self-start' type='submit'>Save</button>
-		</form>
 	{{else if this.embers}}
 		<ul>
 			{{#each this.embers}}
