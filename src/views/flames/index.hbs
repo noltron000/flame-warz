@@ -29,8 +29,21 @@
 				<article class='card card-body'>
 					<header>
 						<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
-						<p><a href='/bonfires/{{ this.bonfire }}'>{{ this.bonfire }}</a></p>
-						<p>{{ this.author.pyroname }} - {{ this.embers.length }} embers</p>
+						<nav class='btn-group' role='group'>
+							<a
+								class='btn btn-light btn-sm fw-light py-0'
+								href='/bonfires/{{ this.bonfire }}'
+							>
+								<em>/bonfires/{{ this.bonfireTitle }}</em>
+							</a>
+
+							<a
+								class='btn btn-outline-light btn-sm fw-light py-0 text-secondary'
+								href='/pyros/{{ this.author.pyroname }}'
+							>
+								<em>/pyros/{{ this.author.pyroname }}</em>
+							</a>
+						</nav>
 					</header>
 					<p>{{ this.body }}</p>
 				</article>
