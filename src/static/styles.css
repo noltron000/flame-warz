@@ -7,7 +7,7 @@
 	list-style: none;
 }
 
-.inline-list > li + li::before {
+.inline-list > li.separated::before {
 	content: '\2013';
 	margin-inline-end: 0.5rem;
 }
