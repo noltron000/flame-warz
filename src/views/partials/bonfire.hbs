@@ -1,0 +1,25 @@
+<article class='card card-body'>
+	<header>
+		<h3><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
+		<ul class='inline-list text-secondary small'>
+			<li>
+				<a
+					class='btn btn-outline-light btn-sm fw-light py-0 text-secondary'
+					href='/pyros/{{ this.author.pyroname }}'
+				><em>/pyros/{{ this.author.pyroname }}</em></a>
+			</li>
+			<li>{{ this.flameCount }} Flames</li>
+		</ul>
+	</header>
+	<p>{{ this.description }}</p>
+	{{#if this.flames}}
+		<h4>Recent flames</h4>
+		<ul>
+			{{#each this.flames}}
+				<li><a href='/flames/{{ this._id }}'>{{ this.title }}</a></li>
+			{{/each}}
+		</ul>
+	{{else}}
+		<p>No flames yet.</p>
+	{{/if}}
+</article>

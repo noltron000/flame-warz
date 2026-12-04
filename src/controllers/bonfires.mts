@@ -2,6 +2,7 @@ import type {Express} from 'express'
 import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
+import {Pyro} from '../models/pyro.mts'
 import {loadFlameData} from './utils/flameData.mts'
 
 const bonfires = (app: Express): void => {
@@ -20,6 +21,41 @@ const bonfires = (app: Express): void => {
 					as: 'flames',
 				},
 			},
+			{
+				$lookup: {
+					from: Flame.collection.name,
+					let: {bonfireId: {$toString: '$_id'}},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$bonfire', '$$bonfireId']}}},
+						{$count: 'count'},
+					],
+					as: 'flameCount',
+				},
+			},
+			{
+				$set: {
+					flameCount: {
+						$ifNull: [{$arrayElemAt: ['$flameCount.count', 0]}, 0],
+					},
+				},
+			},
+			{
+				$lookup: {
+					from: Pyro.collection.name,
+					let: {authorId: '$author'},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$_id', '$$authorId']}}},
+						{$project: {pyroname: 1}},
+					],
+					as: 'author',
+				},
+			},
+			{
+				$unwind: {
+					path: '$author',
+					preserveNullAndEmptyArrays: true,
+				},
+			},
 		])
 		res.render(join('bonfires', 'index'), {bonfires})
 	})
@@ -31,6 +67,7 @@ const bonfires = (app: Express): void => {
 	app.post('/bonfires/new', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const bonfire = new Bonfire(req.body)
+		bonfire.author = req.pyro._id
 		await bonfire.save()
 		res.redirect('/bonfires')
 	})

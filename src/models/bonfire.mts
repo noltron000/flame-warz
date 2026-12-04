@@ -1,9 +1,11 @@
 import mongoose from 'mongoose'
+import type {Types} from 'mongoose'
 const Schema = mongoose.Schema
 
 interface Bonfire {
 	title: string
 	description: string
+	author: Types.ObjectId | string
 	creation?: Date
 	updation?: Date
 }
@@ -16,6 +18,11 @@ const BonfireSchema = new Schema<Bonfire>({
 	},
 	description: {
 		type: String,
+		required: true,
+	},
+	author: {
+		type: Schema.Types.ObjectId,
+		ref: 'Pyro',
 		required: true,
 	},
 	creation: {
