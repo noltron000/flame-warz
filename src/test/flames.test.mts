@@ -154,6 +154,8 @@ describe('Flame detail', () => {
 		chai.expect(response.text).to.include('Jan 4, 2024')
 		chai.expect(response.text).to.include('Jan 5, 2024')
 		chai.expect(response.text).to.include('Jan 6, 2024')
+		chai.expect(response.text).to.match(/\b1\s+Embers\b/)
+		chai.expect(response.text).to.match(/\b0\s+Embers\b/)
 		chai.expect(response.text).not.to.include('Updated Jan 6, 2024')
 		chai.expect(response.text).to.include("href='/pyros/ember-author'")
 		chai.expect(response.text).to.include("href='/pyros/nested-ember-author'")

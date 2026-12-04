@@ -33,15 +33,13 @@
 					jeers=this.jeers
 				}}
 			</li>
-			<li class='separated'>{{ this.embers.length }} Embers</li>
-			{{#if this.creationDate}}
-				<li class='separated'>
-					Created
-					<time datetime='{{ this.creationDate.datetime }}'>
-						{{ this.creationDate.label }}
-					</time>
-				</li>
-			{{/if}}
+			<li class='separated'>{{ this.embers.length }} Embers Sparked</li>
+			<li class='separated'>
+				Created
+				<time datetime='{{ this.creationDate.datetime }}'>
+					{{ this.creationDate.label }}
+				</time>
+			</li>
 			{{#if this.updationDate}}
 				<li class='separated'>
 					Updated

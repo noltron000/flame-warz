@@ -1,11 +1,22 @@
 <article class='card card-body vstack gap-2'>
 	<header>
-		<a
-			class='btn btn-light btn-sm py-0'
-			href='/pyros/{{ this.author.pyroname }}'
-		>
-			<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
-		</a>
+		<ul class='inline-list text-secondary small'>
+			<li>
+				<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
+					<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em> </a>
+			</li>
+			<li class='separated'>{{ this.embers.length }} Embers Sparked</li>
+			<li class='separated'>
+				Created
+				<time datetime='{{ this.creationDate.datetime }}'> {{ this.creationDate.label }} </time>
+			</li>
+			{{#if this.updationDate}}
+				<li class='separated'>
+					Updated
+					<time datetime='{{ this.updationDate.datetime }}'> {{ this.updationDate.label }} </time>
+				</li>
+			{{/if}}
+		</ul>
 	</header>
 	<p class='m-0'>{{ this.content }}</p>
 	<ul class='inline-list'>
@@ -25,35 +36,14 @@
 					data-bs-target='#reply-form-{{ this._id }}'
 					aria-expanded='false'
 					aria-controls='reply-form-{{ this._id }}'
-				>
-					Reply
-				</button>
+				> Reply </button>
 			{{else}}
 				<a class='btn btn-light btn-sm py-0' href='/login'>Log in to Reply</a>
 			{{/if}}
 		</li>
-		{{#if this.creationDate}}
-			<li class='separated'>
-				Created
-				<time datetime='{{ this.creationDate.datetime }}'>
-					{{ this.creationDate.label }}
-				</time>
-			</li>
-		{{/if}}
-		{{#if this.updationDate}}
-			<li class='separated'>
-				Updated
-				<time datetime='{{ this.updationDate.datetime }}'>
-					{{ this.updationDate.label }}
-				</time>
-			</li>
-		{{/if}}
 	</ul>
 
-	<div
-		id='reply-form-{{ this._id }}'
-		class='collapse'
-	>
+	<div id='reply-form-{{ this._id }}' class='collapse'>
 		{{> ember-form
 			flame=@root.flame
 			parentEmber=this
