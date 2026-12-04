@@ -4,46 +4,48 @@
 			{{bonfire.title}}
 		</h2>
 		{{#if authPyro}}
-		<a href='/bonfires/{{bonfire._id}}/edit'>Edit Bonfire</a>
-		<a href='/flames/new?bonfire={{bonfire._id}}'>Make a Flame</a>
+			<a href='/bonfires/{{bonfire._id}}/edit'>
+				Edit Bonfire
+			</a>
+			<a href='/flames/new?bonfire={{bonfire._id}}'>
+				Make a Flame
+			</a>
 		{{/if}}
 
 		<ul class='ps-0'>
-
 			{{#each flames}}
-			<div class='card mt-3 mb-3'>
-				<div class='card-body'>
+				<div class='card mt-3 mb-3'>
+					<div class='card-body'>
+						<h3 class='card-title'>
+							<a href='/flames/{{this._id}}'>
+								{{this.title}}
+							</a>
+						</h3>
 
-					<h3 class='card-title'>
-						<a href='/flames/{{this._id}}'>
-							{{this.title}}
-						</a>
-					</h3>
+						<h4 class='card-subtitle text-muted'>
+							<a href='/bonfires/{{this.bonfire}}' class='text-muted'>
+								{{this.bonfire}}
+							</a>
+						</h4>
 
-					<h4 class='card-subtitle text-muted'>
-						<a href='/bonfires/{{this.bonfire}}' class='text-muted'>
-							{{this.bonfire}}
-						</a>
-					</h4>
+						<p class='card-text lead'>
+							{{this.embers.length}} embers
+						</p>
 
-					<p class='card-text lead'>{{this.embers.length}} embers</p>
-
-					<p class='card-text'>
-						{{this.body}}
-					</p>
-					{{> jeers flameId=this._id jeers=this.jeers}}
-					{{#if this.embers}}
-					<ul>
-						{{#each this.embers}}
-						<li>{{this.content}}</li>
-						{{/each}}
-					</ul>
-					{{/if}}
-
+						<p class='card-text'>
+							{{this.body}}
+						</p>
+						{{> jeers flameId=this._id jeers=this.jeers}}
+						{{#if this.embers}}
+							<ul>
+								{{#each this.embers}}
+									<li>{{this.content}}</li>
+								{{/each}}
+							</ul>
+						{{/if}}
+					</div>
 				</div>
-			</div>
 			{{/each}}
-
 		</ul>
 	</div>
 </div>

@@ -1,6 +1,12 @@
 {{#if @root.authPyro}}
-<form action='/flames/{{flameId}}{{#if emberId}}/embers/{{emberId}}{{/if}}/jeers' method='post' class='me-4'>
-	<button type='submit' class='btn btn-danger'>&#128078;</button>
-	<span>{{jeers.length}}</span>
-</form>
+	<form
+		action='/flames/{{flameId}}{{#if emberId}}/embers/{{emberId}}{{/if}}/jeers'
+		method='post'
+		class='me-4'
+	>
+		<button type='submit' class='btn btn-danger'>
+			&#128078;
+		</button>
+		<span>{{jeers.length}}</span>
+	</form>
 {{/if}}

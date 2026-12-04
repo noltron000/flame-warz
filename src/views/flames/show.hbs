@@ -32,15 +32,24 @@
 					Embers
 				</h3>
 
-				{{#if flame.embers}}{{#each flame.embers}}
-				{{> embers}}
-				{{/each}}{{else}}
-				<h4 class='text-muted fst-italic'>No embers to display.</h4>
+				{{#if flame.embers}}
+					{{#each flame.embers}}
+						{{> embers}}
+					{{/each}}
+				{{else}}
+					<h4 class='text-muted fst-italic'>
+						No embers to display.
+					</h4>
 				{{/if}}
 
 				<form action='/flames/{{flame._id}}/embers' method='post' class='d-flex'>
-					<div class="flex-grow-1 mt-3 mb-3 pe-4">
-						<textarea class='form-control' rows='1' name='content' placeholder='Spark up an ember!'></textarea>
+					<div class='flex-grow-1 mt-3 mb-3 pe-4'>
+						<textarea
+							class='form-control'
+							rows='1'
+							name='content'
+							placeholder='Spark up an ember!'
+						></textarea>
 					</div>
 					<div class='text-end mt-3 mb-3'>
 						<button type='submit' class='btn btn-primary' style='width: 80px'>Save</button>

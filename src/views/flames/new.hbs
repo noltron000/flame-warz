@@ -1,17 +1,27 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-8 col-sm-offset-2'>
-
 		<form action='/flames/new' method='post'>
-
-			<legend>New Flame</legend>
+			<legend>
+				New Flame
+			</legend>
 
 			<div class='mb-3'>
-				<label for='flame-title'>Title</label>
-				<input type='text' name='title' class='form-control' id='flame-title' placeholder='Title'>
+				<label for='flame-title'>
+					Title
+				</label>
+				<input
+					type='text'
+					name='title'
+					class='form-control'
+					id='flame-title'
+					placeholder='Title'
+				/>
 			</div>
 
 			<div class='mb-3'>
-				<label for='flame-url'>Bonfire</label>
+				<label for='flame-url'>
+					Bonfire
+				</label>
 				<select name='bonfire' class='form-select' id='flame-url'>
 					<option value='' {{#unless selectedBonfire}}selected{{/unless}} disabled hidden>Choose a Bonfire!</option>
 					{{#each bonfires}}
@@ -20,16 +30,23 @@
 				</select>
 			</div>
 
-			<div class=' mb-3'>
-				<label for='flame-body'>Body</label>
-				<textarea name='body' class='form-control' id='flame-body' placeholder='Title'></textarea>
+			<div class='mb-3'>
+				<label for='flame-body'>
+					Body
+				</label>
+				<textarea
+					name='body'
+					class='form-control'
+					id='flame-body'
+					placeholder='Title'
+				></textarea>
 			</div>
 
 			<div class='text-end'>
-				<button type='submit' class='btn btn-primary'>Flame Up</button>
+				<button type='submit' class='btn btn-primary'>
+					Flame Up
+				</button>
 			</div>
-
 		</form>
-
 	</div>
 </div>
