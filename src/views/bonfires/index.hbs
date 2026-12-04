@@ -1,11 +1,44 @@
 <section aria-labelledby='bonfires-heading'>
-	<h2 id='bonfires-heading'>Bonfires</h2>
+	<header
+		class='
+			d-flex
+			flex-column
+			flex-sm-row
+			align-items-start
+			align-items-sm-center
+			justify-content-between
+			gap-2
+			mb-3
+		'
+	>
+		<h2 id='bonfires-heading' class='mb-0'>Bonfires</h2>
+		{{#if authPyro}}
+			<a class='btn btn-primary' href='/bonfires/new'>
+				Create Bonfire
+			</a>
+		{{else}}
+			<a class='btn btn-outline-primary' href='/login'>
+				Log In to Create a Bonfire
+			</a>
+		{{/if}}
+	</header>
+
 	<ul class='list-unstyled vstack gap-3'>
 		{{#each bonfires}}
 			<li>
 				<article class='card card-body'>
 					<h3><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
 					<p>{{ this.description }}</p>
+					{{#if this.flames}}
+						<h4>Recent flames</h4>
+						<ul>
+							{{#each this.flames}}
+								<li><a href='/flames/{{ this._id }}'>{{ this.title }}</a></li>
+							{{/each}}
+						</ul>
+					{{else}}
+						<p>No flames yet.</p>
+					{{/if}}
 				</article>
 			</li>
 		{{/each}}

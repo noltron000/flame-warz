@@ -48,6 +48,15 @@ describe('consolidated FlameWarz features', () => {
 				{_id: 'bonfire2', title: 'Another'},
 			]),
 		)
+		mock.method(Bonfire, 'aggregate', async () => [
+			{
+				_id: 'bonfire1',
+				title: 'Original',
+				description: 'Description',
+				flames: [{_id: 'flame1', title: 'A flame'}],
+			},
+			{_id: 'bonfire2', title: 'Another', description: 'Empty', flames: []},
+		])
 		mock.method(
 			Bonfire,
 			'findByIdAndUpdate',
@@ -58,13 +67,16 @@ describe('consolidated FlameWarz features', () => {
 		)
 		mock.method(Flame, 'findById', async () => flame)
 		mock.method(Flame, 'find', () =>
-			query([{
-				_id: 'flame1',
-				title: 'A flame',
-				bonfire: 'bonfire1',
-				jeers: [],
-				embers: [{content: 'A spark'}],
-			}]),
+			query([
+				{
+					_id: 'flame1',
+					title: 'A flame',
+					bonfire: 'bonfire1',
+					author: {pyroname: 'test-pyro'},
+					jeers: [],
+					embers: [{content: 'A spark'}],
+				},
+			]),
 		)
 		mock.method(Ember, 'findById', async () => ember)
 	})
@@ -100,8 +112,7 @@ describe('consolidated FlameWarz features', () => {
 			.get('/bonfires/bonfire1')
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
-		const newFlame = await request.execute(app).get('/flames/new?bonfire=bonfire1')
-		chai.expect(newFlame.text).to.include("<option value='bonfire1' selected>")
+		chai.expect(page.text).to.include('/pyros/test-pyro')
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')
@@ -118,6 +129,27 @@ describe('consolidated FlameWarz features', () => {
 		chai.expect(response).to.redirectTo('/bonfires/bonfire1')
 		chai.expect(bonfire.title).to.equal('Updated')
 		chai.expect(bonfire.description).to.equal('Updated description')
+	})
+
+	it('shows each bonfire description and its recent flame links', async () => {
+		const response = await request.execute(app).get('/bonfires')
+		chai.expect(response).to.have.status(200)
+		chai.expect(response.text).to.include("href='/bonfires/bonfire1'")
+		chai.expect(response.text).to.include('Description')
+		chai.expect(response.text).to.include("href='/flames/flame1'>A flame</a>")
+		chai.expect(response.text).to.include('No flames yet.')
+	})
+
+	it('links from a bonfire to a preselected flame creation form', async () => {
+		const signedIn = await request
+			.execute(app)
+			.get('/bonfires/bonfire1')
+			.set('x-test-auth', 'yes')
+		const flameUrl = signedIn.text.match(/href='(\/flames\/new\?bonfire=[^']+)'/)?.[1]
+		chai.expect(flameUrl).to.equal('/flames/new?bonfire=bonfire1')
+		if (!flameUrl) throw new Error('Missing flame creation link')
+		const form = await request.execute(app).get(flameUrl).set('x-test-auth', 'yes')
+		chai.expect(form.text).to.match(/<option\s+value='bonfire1'\s+selected\s*>/)
 	})
 
 	it('records jeers on flames and embers', async () => {

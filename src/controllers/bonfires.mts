@@ -2,10 +2,25 @@ import type {Express} from 'express'
 import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
+import {loadFlameData} from './utils/flameData.mts'
 
 const bonfires = (app: Express): void => {
 	app.get('/bonfires', async (req, res) => {
-		const bonfires = await Bonfire.find({}).lean()
+		const bonfires = await Bonfire.aggregate([
+			{
+				$lookup: {
+					from: Flame.collection.name,
+					let: {bonfireId: {$toString: '$_id'}},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$bonfire', '$$bonfireId']}}},
+						{$sort: {creation: -1, _id: -1}},
+						{$limit: 3},
+						{$project: {title: 1}},
+					],
+					as: 'flames',
+				},
+			},
+		])
 		res.render(join('bonfires', 'index'), {bonfires})
 	})
 
@@ -22,8 +37,9 @@ const bonfires = (app: Express): void => {
 
 	app.get('/bonfires/:id', async (req, res) => {
 		const bonfire = await Bonfire.findById(req.params.id).lean()
-		const flames = await Flame.find({bonfire: req.params.id}).lean()
-		res.render(join('bonfires', 'show'), {bonfire, flames})
+		const flames = await Flame.find({bonfire: req.params.id}).populate('author').lean()
+		const flameCards = await loadFlameData(flames)
+		res.render(join('bonfires', 'show'), {bonfire, flames: flameCards})
 	})
 
 	app.get('/bonfires/:id/edit', async (req, res) => {

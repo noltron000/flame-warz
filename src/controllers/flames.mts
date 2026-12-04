@@ -4,11 +4,15 @@ import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
+import {loadFlameData} from './utils/flameData.mts'
 
 const flames = (app: Express): void => {
 	app.get('/flames', async (req, res) => {
+		// Obtain all flames from the database.
 		const flames = await Flame.find({}).populate('author').lean()
-		res.render(join('flames', 'index'), {flames})
+
+		const flameCards = await loadFlameData(flames)
+		res.render(join('flames', 'index'), {flames: flameCards})
 	})
 
 	app.get('/flames/new', async (req, res) => {
@@ -44,7 +48,8 @@ const flames = (app: Express): void => {
 		}
 		const flame = await Flame.findById(req.params.id).populate('author').lean()
 		if (!flame) return res.status(404).send({error: 'flame not found'})
-		res.render(join('flames', 'show.hbs'), {flame})
+		const [flameCard] = await loadFlameData([flame])
+		res.render(join('flames', 'show.hbs'), {flame: flameCard})
 	})
 
 	app.post('/flames/:flameId/jeers', async (req, res) => {

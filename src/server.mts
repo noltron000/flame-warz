@@ -9,7 +9,7 @@ import {flames} from './controllers/flames.mts'
 import {embers} from './controllers/embers.mts'
 import {auth} from './controllers/auth.mts'
 import {jwtSecret} from './utils/env.mts'
-import './utils/flamewarz-db.mts'
+import './utils/flamewarzDb.mts'
 
 const checkAuth: RequestHandler = (req, res, next) => {
 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {

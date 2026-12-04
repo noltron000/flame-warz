@@ -4,6 +4,7 @@ import express from 'express'
 import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
+import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {flames} from '../controllers/flames.mts'
@@ -34,6 +35,32 @@ const createFlame = () =>
 		})
 		.redirects(0)
 
+it('shows bonfire names in the flame index and handles missing bonfires', async () => {
+	const bonfireId = '507f1f77bcf86cd799439011'
+	const missingId = '507f1f77bcf86cd799439012'
+	mock.method(Flame, 'find', () => ({
+		populate: () => ({
+			lean: async () => [
+				{_id: 'flame1', bonfire: bonfireId, jeers: ['a', 'b']},
+				{_id: 'flame2', bonfire: missingId, jeers: []},
+			],
+		}),
+	}))
+	mock.method(Bonfire, 'find', (filter: {_id: {$in: string[]}}) => ({
+		lean: async () =>
+			filter._id.$in.includes(bonfireId) ? [{_id: bonfireId, title: 'The bonfire'}] : [],
+	}))
+
+	const response = await request.execute(app).get('/flames')
+	chai.expect(response).to.have.status(200)
+	chai.expect(response.text).to.include(`href='/bonfires/${bonfireId}'`)
+	chai.expect(response.text).to.include('The bonfire')
+	chai.expect(response.text).to.include('Bonfire unavailable')
+	chai.expect(response.text).not.to.include(`href='/bonfires/${missingId}'`)
+	chai.expect(response.text).to.match(/\b2\s+jeers\b/i)
+	chai.expect(response.text).to.match(/\b0\s+jeers\b/i)
+})
+
 describe('Flame detail', () => {
 	it('returns 404 for invalid or missing flames', async () => {
 		const find = mock.method(Flame, 'findById', () => ({
@@ -62,19 +89,28 @@ describe('Flame detail', () => {
 				_id: '507f1f77bcf86cd799439012',
 				title: 'Existing flame',
 				body: 'Example',
-				bonfire: 'test',
+				bonfire: '507f1f77bcf86cd799439011',
 				author: {pyroname: 'test'},
-				embers: [{
-					_id: 'ember1',
-					jeers: [],
-					embers: [{_id: 'ember2', jeers: [], embers: []}],
-				}],
+				embers: [
+					{
+						_id: 'ember1',
+						jeers: [],
+						embers: [{_id: 'ember2', jeers: [], embers: []}],
+					},
+				],
 				jeers: [],
 			}),
+		}))
+		mock.method(Bonfire, 'find', () => ({
+			lean: async () => [{_id: '507f1f77bcf86cd799439011', title: 'The bonfire'}],
 		}))
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
+		chai.expect(response.text).to.include('/bonfires/The bonfire')
+		chai
+			.expect(response.text)
+			.to.include("action='/flames/507f1f77bcf86cd799439012/embers'")
 		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
 			chai.expect(response.text).to.include(`/flames/507f1f77bcf86cd799439012${path}`)
 		}
