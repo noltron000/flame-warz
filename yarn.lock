@@ -26,6 +26,13 @@
   dependencies:
     "@noble/hashes" "^1.1.5"
 
+"@poliklot/prettier-plugin-handlebars@0.4.2":
+  version "0.4.2"
+  resolved "https://registry.yarnpkg.com/@poliklot/prettier-plugin-handlebars/-/prettier-plugin-handlebars-0.4.2.tgz#279cb9df9bdda1190668e8841689a20b20cb358b"
+  integrity sha512-pKsfS0cn6LEZKeiMArHdIc6iyjX1IuR51WnpL7VOSpAkmVi10ifwsx2nJGsDZSlsa/4BKa2g7WdyyYcgraERTQ==
+  dependencies:
+    template-format-core "^0.2.1"
+
 "@standard-schema/spec@^1.1.0":
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/@standard-schema/spec/-/spec-1.1.0.tgz#a79b55dbaf8604812f52d140b2c9ab41bc150bb8"
@@ -1134,6 +1141,11 @@ picoquery@^2.0.0:
   resolved "https://registry.yarnpkg.com/picoquery/-/picoquery-2.5.0.tgz#1bd2e5df85706f92bc54fd55b5075764c1101f91"
   integrity sha512-j1kgOFxtaCyoFCkpoYG2Oj3OdGakadO7HZ7o5CqyRazlmBekKhbDoUnNnXASE07xSY4nDImWZkrZv7toSxMi/g==
 
+prettier@3.7.4:
+  version "3.7.4"
+  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.7.4.tgz#d2f8335d4b1cec47e1c8098645411b0c9dff9c0f"
+  integrity sha512-v6UNi1+3hSlVvv8fSaoUbggEM5VErKmmpGA7Pl3HF8V6uKY7rvClBOJlH6yNwQtfTueNkGVpOv/mtWL9L4bgRA==
+
 proxy-addr@^2.0.8:
   version "2.0.8"
   resolved "https://registry.yarnpkg.com/proxy-addr/-/proxy-addr-2.0.8.tgz#624e760fd8ab06b1b8320c2f8506d4422cf8e932"
@@ -1361,6 +1373,11 @@ supports-color@^8.1.1:
   integrity sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q==
   dependencies:
     has-flag "^4.0.0"
+
+template-format-core@^0.2.1:
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/template-format-core/-/template-format-core-0.2.1.tgz#3bc1f4b0b467c8f59ce473f29ca591713c616713"
+  integrity sha512-6lPdEsZ+xRf7e2eumREeapvvKt2hpqbJpXJqfwPZMUzcD0A2+jy2zf9a3FN2bpTX+2x95AP5VJVyaGLsn8W67w==
 
 time-span@^5.1.0:
   version "5.1.0"

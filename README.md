@@ -18,6 +18,7 @@ out existing users; update it in every running environment and restart the app.
 The build type-checks both the server and tests. Run `yarn test` to compile and execute
 the integration tests. The integration tests use
 the local `flamewarz-db` database and can modify its data.
+Run `yarn format` to format the project, including Handlebars templates, with Prettier.
 
 ## Technologies Used
 - Node.js

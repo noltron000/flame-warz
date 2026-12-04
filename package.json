@@ -21,6 +21,7 @@
 	"packageManager": "yarn@1.22.22",
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
+		"format": "prettier --write .",
 		"prestart": "yarn build",
 		"start": "node dist/server.mjs",
 		"test": "yarn build && mocha --file dist/test/setup.mjs \"dist/test/**/*.test.mjs\""
@@ -38,6 +39,7 @@
 		"mongoose": "^9.13.1"
 	},
 	"devDependencies": {
+		"@poliklot/prettier-plugin-handlebars": "0.4.2",
 		"@types/chai": "^5.2.3",
 		"@types/cookie-parser": "^1.4.10",
 		"@types/express": "^5.0.3",
@@ -48,6 +50,7 @@
 		"chai-http": "^5.2.1",
 		"mocha": "^12.0.3",
 		"nodemon": "^3.1.14",
+		"prettier": "3.7.4",
 		"typescript": "^5.9.3"
 	}
 }
