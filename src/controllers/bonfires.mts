@@ -2,7 +2,7 @@ import type {Express} from 'express'
 import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
-import {loadFlameData} from './utils/flame-data.mts'
+import {loadFlameData} from './utils/flameData.mts'
 
 const bonfires = (app: Express): void => {
 	app.get('/bonfires', async (req, res) => {
