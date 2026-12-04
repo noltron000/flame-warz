@@ -43,7 +43,9 @@ describe('Pyro', () => {
 		let created = false
 		try {
 			for (const credentials of [{pyroname}, {email: 'wrong@wrong.com'}]) {
-				const unknown = await agent.post('/login').send({...credentials, password: 'nope'})
+				const unknown = await agent
+					.post('/login')
+					.send({...credentials, password: 'nope'})
 				chai.expect(unknown).to.have.status(401)
 			}
 			const signup = await agent
@@ -61,7 +63,8 @@ describe('Pyro', () => {
 			chai.expect(signup.headers.location).to.equal('/')
 			chai.expect(agent).to.have.cookie('nToken')
 			const stored = await Pyro.findOne({pyroname}).select('+password')
-			if (!stored || typeof stored.password !== 'string') throw new Error('Password was not saved')
+			if (!stored || typeof stored.password !== 'string')
+				throw new Error('Password was not saved')
 			chai.expect(stored.password).not.to.equal('password')
 			const hash = stored.password
 			await stored.save()
@@ -78,7 +81,10 @@ describe('Pyro', () => {
 			const logout = await agent.get('/logout').redirects(0)
 			chai.expect(logout).to.have.status(302)
 			chai.expect(agent).not.to.have.cookie('nToken')
-			const login = await agent.post('/login').send({pyroname, password: 'password'}).redirects(0)
+			const login = await agent
+				.post('/login')
+				.send({pyroname, password: 'password'})
+				.redirects(0)
 			chai.expect(login).to.have.status(302)
 			chai.expect(login.headers.location).to.equal('/')
 			chai.expect(agent).to.have.cookie('nToken')
@@ -130,7 +136,10 @@ describe('Pyro', () => {
 		for (const password of [undefined, null, '']) {
 			const pyro = new Pyro({pyroname: 'test', email: 'test', password})
 			const [result] = await Promise.allSettled([pyro.validate()])
-			if (result.status !== 'rejected' || !(result.reason instanceof mongoose.Error.ValidationError)) {
+			if (
+				result.status !== 'rejected' ||
+				!(result.reason instanceof mongoose.Error.ValidationError)
+			) {
 				throw new Error('Expected password validation to fail')
 			}
 			chai.expect(result.reason.errors.password?.kind).to.equal('required')
@@ -149,7 +158,12 @@ describe('Pyro', () => {
 		const response = await request
 			.execute(app)
 			.post('/signup')
-			.send({pyroname: 'test', email: 'test', password: 'password', password2: 'password'})
+			.send({
+				pyroname: 'test',
+				email: 'test',
+				password: 'password',
+				password2: 'password',
+			})
 		chai.expect(response).to.have.status(409)
 		chai.expect(response.body.error).to.equal('Pyroname is already in use')
 		chai.expect(response.headers['set-cookie']).to.be.undefined
@@ -187,9 +201,12 @@ describe('Pyro', () => {
 				model.collection.insertOne({pyroname: 'same'}),
 				model.collection.insertOne({pyroname: 'same'}),
 			])
-			chai.expect(results.filter((result) => result.status === 'fulfilled')).to.have.lengthOf(1)
+			chai
+				.expect(results.filter((result) => result.status === 'fulfilled'))
+				.to.have.lengthOf(1)
 			const rejected = results.find((result) => result.status === 'rejected')
-			if (!rejected || rejected.status !== 'rejected') throw new Error('Expected a duplicate key')
+			if (!rejected || rejected.status !== 'rejected')
+				throw new Error('Expected a duplicate key')
 			chai.expect(rejected.reason).to.be.instanceOf(mongoose.mongo.MongoServerError)
 			chai.expect(rejected.reason.code).to.equal(11000)
 			chai.expect(rejected.reason.keyPattern.pyroname).to.equal(1)

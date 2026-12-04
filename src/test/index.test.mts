@@ -107,7 +107,10 @@ describe('site', () => {
 		for (const secret of [undefined, '', 'short']) {
 			const env: NodeJS.ProcessEnv = {
 				...process.env,
-				DOTENV_CONFIG_PATH: join(tmpdir(), `missing-env-${randomBytes(16).toString('hex')}`),
+				DOTENV_CONFIG_PATH: join(
+					tmpdir(),
+					`missing-env-${randomBytes(16).toString('hex')}`,
+				),
 			}
 			if (secret === undefined) delete env.SECRET
 			else env.SECRET = secret

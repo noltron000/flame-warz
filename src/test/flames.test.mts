@@ -47,9 +47,7 @@ describe('Flame detail', () => {
 		chai.expect(invalid.body.error).to.equal('flame not found')
 		chai.expect(find.mock.callCount()).to.equal(0)
 
-		const missing = await request
-			.execute(app)
-			.get('/flames/507f1f77bcf86cd799439012')
+		const missing = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(missing).to.have.status(404)
 		chai.expect(missing.body.error).to.equal('flame not found')
 		chai.expect(find.mock.callCount()).to.equal(1)
@@ -74,9 +72,7 @@ describe('Flame detail', () => {
 				jeers: [],
 			}),
 		}))
-		const response = await request
-			.execute(app)
-			.get('/flames/507f1f77bcf86cd799439012')
+		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
 		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
@@ -87,9 +83,13 @@ describe('Flame detail', () => {
 
 describe('Flame creation', () => {
 	beforeEach(() => {
-		mock.method(Flame.prototype, 'save', async function (this: InstanceType<typeof Flame>) {
-			return this
-		})
+		mock.method(
+			Flame.prototype,
+			'save',
+			async function (this: InstanceType<typeof Flame>) {
+				return this
+			},
+		)
 	})
 
 	it('saves a flame and associates it with its Pyro', async () => {

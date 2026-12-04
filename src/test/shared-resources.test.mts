@@ -48,10 +48,14 @@ describe('consolidated FlameWarz features', () => {
 				{_id: 'bonfire2', title: 'Another'},
 			]),
 		)
-		mock.method(Bonfire, 'findByIdAndUpdate', (id: string, fields: Partial<typeof bonfire>) => {
-			Object.assign(bonfire, fields)
-			return Promise.resolve(bonfire)
-		})
+		mock.method(
+			Bonfire,
+			'findByIdAndUpdate',
+			(id: string, fields: Partial<typeof bonfire>) => {
+				Object.assign(bonfire, fields)
+				return Promise.resolve(bonfire)
+			},
+		)
 		mock.method(Flame, 'findById', async () => flame)
 		mock.method(Flame, 'find', () =>
 			query([{
@@ -72,18 +76,36 @@ describe('consolidated FlameWarz features', () => {
 			title: 'Original',
 			description: 'Description',
 		}
-		flame = {id: 'flame1', jeers: [], async save() { return this }}
-		ember = {id: 'ember1', jeers: [], async save() { return this }}
+		flame = {
+			id: 'flame1',
+			jeers: [],
+			async save() {
+				return this
+			},
+		}
+		ember = {
+			id: 'ember1',
+			jeers: [],
+			async save() {
+				return this
+			},
+		}
 	})
 
 	it('edits the existing Bonfire resource', async () => {
 		const index = await request.execute(app).get('/bonfires')
 		chai.expect(index.text).to.include('/bonfires/bonfire1')
-		const page = await request.execute(app).get('/bonfires/bonfire1').set('x-test-auth', 'yes')
+		const page = await request
+			.execute(app)
+			.get('/bonfires/bonfire1')
+			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
 		const newFlame = await request.execute(app).get('/flames/new?bonfire=bonfire1')
 		chai.expect(newFlame.text).to.include("<option value='bonfire1' selected>")
-		const form = await request.execute(app).get('/bonfires/bonfire1/edit').set('x-test-auth', 'yes')
+		const form = await request
+			.execute(app)
+			.get('/bonfires/bonfire1/edit')
+			.set('x-test-auth', 'yes')
 		chai.expect(form.text).to.include("action='/bonfires/bonfire1/edit'")
 		chai.expect(form.text).to.include('Original')
 		const response = await request
@@ -112,5 +134,4 @@ describe('consolidated FlameWarz features', () => {
 		chai.expect(flame.jeers).to.deep.equal(['test-pyro'])
 		chai.expect(ember.jeers).to.deep.equal(['test-pyro'])
 	})
-
 })

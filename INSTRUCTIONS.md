@@ -44,21 +44,21 @@ Each Ember has exactly one parent Flame and zero or one parent Ember (for replie
 Pyros exist somewhat independently compared to the other resources, but each bonfire, flame, and ember have an author Pyro.
 
 ## GET routes
-| Resource | Route                 | Access     |
-| -------- | --------------------- | ---------- |
-| General  | `/`                   | Public     |
-| Pyro     | `/signup`             | Signed out |
-| Pyro     | `/login`              | Signed out |
-| Pyro     | `/logout`             | Signed in  |
-| Pyro     | `/pyros`              | Signed in  |
-| Pyro     | `/pyros/new`          | Redirect   |
-| Pyro     | `/pyros/:id`          | Signed in  |
-| Pyro     | `/pyros/:id/edit`     | Signed in  |
-| Bonfire  | `/bonfires`           | Public     |
-| Bonfire  | `/bonfires/new`       | Signed in  |
-| Bonfire  | `/bonfires/:id`       | Public     |
-| Bonfire  | `/bonfires/:id/edit`  | Signed in  |
-| Flame    | `/flames`             | Public     |
-| Flame    | `/flames/new`         | Signed in  |
-| Flame    | `/flames/:id`         | Public     |
-| Flame    | `/flames/:id/edit`    | Signed in  |
+| Resource | Route                | Access     |
+| -------- | -------------------- | ---------- |
+| General  | `/`                  | Public     |
+| Pyro     | `/signup`            | Signed out |
+| Pyro     | `/login`             | Signed out |
+| Pyro     | `/logout`            | Signed in  |
+| Pyro     | `/pyros`             | Signed in  |
+| Pyro     | `/pyros/new`         | Redirect   |
+| Pyro     | `/pyros/:id`         | Signed in  |
+| Pyro     | `/pyros/:id/edit`    | Signed in  |
+| Bonfire  | `/bonfires`          | Public     |
+| Bonfire  | `/bonfires/new`      | Signed in  |
+| Bonfire  | `/bonfires/:id`      | Public     |
+| Bonfire  | `/bonfires/:id/edit` | Signed in  |
+| Flame    | `/flames`            | Public     |
+| Flame    | `/flames/new`        | Signed in  |
+| Flame    | `/flames/:id`        | Public     |
+| Flame    | `/flames/:id/edit`   | Signed in  |

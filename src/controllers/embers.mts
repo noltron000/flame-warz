@@ -14,7 +14,10 @@ const embers = (app: Express): void => {
 	})
 
 	// CREATE EMBER
-	const creationPaths = ['/flames/:flameId/embers', '/flames/:flameId/embers/:emberId/replies']
+	const creationPaths = [
+		'/flames/:flameId/embers',
+		'/flames/:flameId/embers/:emberId/replies',
+	]
 	app.post(creationPaths, async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const {flameId, emberId} = req.params

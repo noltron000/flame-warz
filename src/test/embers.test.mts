@@ -63,8 +63,22 @@ describe('Ember references', () => {
 			})
 			await EmberModel.collection.insertMany([
 				{_id: root, content: 'root', author, flame, parent: null, creation: new Date(1)},
-				{_id: reply, content: 'reply', author, flame, parent: root, creation: new Date(2)},
-				{_id: newer, content: 'newer', author, flame, parent: null, creation: new Date(3)},
+				{
+					_id: reply,
+					content: 'reply',
+					author,
+					flame,
+					parent: root,
+					creation: new Date(2),
+				},
+				{
+					_id: newer,
+					content: 'newer',
+					author,
+					flame,
+					parent: null,
+					creation: new Date(3),
+				},
 			])
 
 			const foundFlame = await FlameModel.findById(flame).lean()
@@ -87,7 +101,8 @@ describe('Ember references', () => {
 
 			const [listed] = await FlameModel.find({_id: flame}).lean()
 			chai.expect(listed.embers).to.have.lengthOf(2)
-			if (!('content' in listed.embers[0])) throw new Error('Flame embers were not populated')
+			if (!('content' in listed.embers[0]))
+				throw new Error('Flame embers were not populated')
 			chai.expect(listed.embers[0].content).to.equal('newer')
 		} finally {
 			try {
@@ -112,17 +127,23 @@ describe('Ember creation', () => {
 		failure = undefined
 		saved = undefined
 		parentFilter = undefined
-		mock.method(Flame, 'exists', async () => (failure === 'flame' ? null : {_id: flameId}))
+		mock.method(Flame, 'exists', async () =>
+			failure === 'flame' ? null : {_id: flameId},
+		)
 		mock.method(Pyro, 'exists', async () => (failure === 'pyro' ? null : {_id: pyroId}))
 		mock.method(Ember, 'exists', async (filter: {_id: string; flame: string}) => {
 			parentFilter = filter
 			return parentExists ? {_id: parentId} : null
 		})
-		mock.method(Ember.prototype, 'save', async function (this: InstanceType<typeof Ember>) {
-			if (failure === 'save') throw new Error('Ember save failed')
-			saved = this
-			return this
-		})
+		mock.method(
+			Ember.prototype,
+			'save',
+			async function (this: InstanceType<typeof Ember>) {
+				if (failure === 'save') throw new Error('Ember save failed')
+				saved = this
+				return this
+			},
+		)
 	})
 
 	for (const [path, expectedParent] of [
@@ -137,7 +158,9 @@ describe('Ember creation', () => {
 			chai.expect(saved.content).to.equal('A spark')
 			chai.expect(String(saved.author)).to.equal(pyroId)
 			chai.expect(String(saved.flame)).to.equal(flameId)
-			chai.expect(saved.parent === null ? null : String(saved.parent)).to.equal(expectedParent)
+			chai
+				.expect(saved.parent === null ? null : String(saved.parent))
+				.to.equal(expectedParent)
 			if (expectedParent) {
 				chai.expect(parentFilter).to.deep.equal({_id: parentId, flame: flameId})
 			}
@@ -152,7 +175,9 @@ describe('Ember creation', () => {
 				failure = cause
 				const response = await createEmber(path)
 				chai.expect(response).to.have.status(status)
-				chai.expect(status === 500 ? response.text : response.body.error).to.equal(message)
+				chai
+					.expect(status === 500 ? response.text : response.body.error)
+					.to.equal(message)
 				chai.expect(saved).to.be.undefined
 			})
 		}
