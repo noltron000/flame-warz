@@ -1,6 +1,10 @@
-<article class='card card-body'>
+<article {{#unless showFull}}class='card card-body'{{/unless}}>
 	<header>
-		<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+		{{#if showFull}}
+			<h2 id='flame-heading'>{{ this.title }}</h2>
+		{{else}}
+			<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+		{{/if}}
 		<ul class='inline-list text-secondary small'>
 			<li>
 				<nav class='btn-group' role='group'>
@@ -30,7 +34,31 @@
 		flameId=this._id
 		jeers=this.jeers
 	}}
-	{{#if this.embers}}
+	{{#if showFull}}
+		<hr />
+		<section aria-labelledby='embers-heading'>
+			<h3 id='embers-heading'>Embers</h3>
+			{{#if this.embers}}
+				<ul class='list-unstyled vstack gap-3'>
+					{{#each this.embers}}
+						{{> embers}}
+					{{/each}}
+				</ul>
+			{{else}}
+				<p><em>No embers to display.</em></p>
+			{{/if}}
+		</section>
+		<form class='vstack gap-2' action='/flames/{{ this._id }}/embers' method='post'>
+			<textarea
+				class='form-control'
+				rows='1'
+				name='content'
+				placeholder='Spark up an ember!'
+				aria-label='Add an ember'
+			></textarea>
+			<button class='btn btn-primary align-self-start' type='submit'>Save</button>
+		</form>
+	{{else if this.embers}}
 		<ul>
 			{{#each this.embers}}
 				<li>{{ this.content }}</li>

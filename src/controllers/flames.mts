@@ -48,7 +48,8 @@ const flames = (app: Express): void => {
 		}
 		const flame = await Flame.findById(req.params.id).populate('author').lean()
 		if (!flame) return res.status(404).send({error: 'flame not found'})
-		res.render(join('flames', 'show.hbs'), {flame})
+		const [flameCard] = await loadFlameCardData([flame])
+		res.render(join('flames', 'show.hbs'), {flame: flameCard})
 	})
 
 	app.post('/flames/:flameId/jeers', async (req, res) => {

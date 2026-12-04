@@ -89,7 +89,7 @@ describe('Flame detail', () => {
 				_id: '507f1f77bcf86cd799439012',
 				title: 'Existing flame',
 				body: 'Example',
-				bonfire: 'test',
+				bonfire: '507f1f77bcf86cd799439011',
 				author: {pyroname: 'test'},
 				embers: [{
 					_id: 'ember1',
@@ -99,9 +99,14 @@ describe('Flame detail', () => {
 				jeers: [],
 			}),
 		}))
+		mock.method(Bonfire, 'find', () => ({
+			lean: async () => [{_id: '507f1f77bcf86cd799439011', title: 'The bonfire'}],
+		}))
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
+		chai.expect(response.text).to.include('/bonfires/The bonfire')
+		chai.expect(response.text).to.include("action='/flames/507f1f77bcf86cd799439012/embers'")
 		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
 			chai.expect(response.text).to.include(`/flames/507f1f77bcf86cd799439012${path}`)
 		}
