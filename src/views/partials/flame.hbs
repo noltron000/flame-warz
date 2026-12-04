@@ -13,20 +13,18 @@
 			<li>
 				<nav class='btn-group' role='group'>
 					<a
-						class='btn btn-light btn-sm fw-light py-0'
+						class='btn btn-light btn-sm py-0'
 						href='/bonfires/{{ this.bonfire }}'
 					>
-						<em>/bonfires/{{ this.bonfireTitle }}</em>
+						<em class='fw-light'>/bonfires/{{ this.bonfireTitle }}</em>
 					</a>
 
-					{{#if this.author.pyroname}}
-						<a
-							class='btn btn-outline-light btn-sm fw-light py-0 text-secondary'
-							href='/pyros/{{ this.author.pyroname }}'
-						>
-							<em>/pyros/{{ this.author.pyroname }}</em>
-						</a>
-					{{/if}}
+					<a
+						class='btn btn-outline-light btn-sm py-0 text-secondary'
+						href='/pyros/{{ this.author.pyroname }}'
+					>
+						<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
+					</a>
 				</nav>
 			</li>
 			<li>{{ this.embers.length }} Embers</li>
@@ -45,7 +43,7 @@
 			{{#if this.embers}}
 				<ul class='list-unstyled vstack gap-3'>
 					{{#each this.embers}}
-						{{> embers}}
+						<li>{{> embers}}</li>
 					{{/each}}
 				</ul>
 			{{else}}
