@@ -1,43 +1,33 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-8 col-sm-offset-2'>
 		<form action='/login' method='post'>
-			<legend>
-				Account Login
-			</legend>
+			<legend>Account Login</legend>
 
 			<div class='mb-3'>
-				<label for='pyro-name'>
-					Pyroname
-				</label>
+				<label for='pyro-name'> Pyroname </label>
 				<input
+					id='pyro-name'
+					class='form-control'
 					type='text'
 					name='pyroname'
-					class='form-control'
-					id='pyro-name'
 					placeholder='Pyroname'
 				/>
 			</div>
 
 			<div class='mb-3'>
-				<label for='pyro-password'>
-					Password
-				</label>
+				<label for='pyro-password'> Password </label>
 				<input
+					id='pyro-password'
+					class='form-control'
 					type='password'
 					name='password'
-					class='form-control'
-					id='pyro-password'
 					placeholder='Password'
 				/>
 			</div>
 
 			<div class='text-end'>
-				<button type='submit' class='btn btn-primary' action='/login'>
-					Bring on
-					<em>
-						The Burn!
-					</em>
-				</button>
+				<button class='btn btn-primary' type='submit' action='/login'> Bring on
+					<em> The Burn! </em> </button>
 			</div>
 		</form>
 	</div>

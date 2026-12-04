@@ -4,45 +4,39 @@
 
 			<div class='card-body'>
 				<div class='d-flex'>
-					{{> jeers flameId=flame._id jeers=flame.jeers}}
+					{{> jeers
+						flameId=flame._id
+						jeers=flame.jeers
+					}}
 					<div>
-						<h2 class='card-title'>
-							{{flame.title}}
-						</h2>
+						<h2 class='card-title'>{{ flame.title }}</h2>
 
 						<h3 class='card-subtitle text-muted'>
-							<a href='/bonfires/{{flame.bonfire}}' class='text-muted'>
-								{{flame.bonfire}}
-							</a>
+							<a class='text-muted' href='/bonfires/{{ flame.bonfire }}'>
+								{{ flame.bonfire }} </a>
 						</h3>
 
 						<p class='card-text lead'>
-							{{flame.author.pyroname}} - {{flame.embers.length}} embers
+							{{ flame.author.pyroname }} - {{ flame.embers.length }} embers
 						</p>
 					</div>
 				</div>
 
-				<p class='card-text'>
-					{{flame.body}}
-				</p>
+				<p class='card-text'>{{ flame.body }}</p>
 
 				<hr />
 
-				<h3>
-					Embers
-				</h3>
+				<h3>Embers</h3>
 
 				{{#if flame.embers}}
 					{{#each flame.embers}}
 						{{> embers}}
 					{{/each}}
 				{{else}}
-					<h4 class='text-muted fst-italic'>
-						No embers to display.
-					</h4>
+					<h4 class='text-muted fst-italic'>No embers to display.</h4>
 				{{/if}}
 
-				<form action='/flames/{{flame._id}}/embers' method='post' class='d-flex'>
+				<form class='d-flex' action='/flames/{{ flame._id }}/embers' method='post'>
 					<div class='flex-grow-1 mt-3 mb-3 pe-4'>
 						<textarea
 							class='form-control'
@@ -52,7 +46,8 @@
 						></textarea>
 					</div>
 					<div class='text-end mt-3 mb-3'>
-						<button type='submit' class='btn btn-primary' style='width: 80px'>Save</button>
+						<button class='btn btn-primary' type='submit' style='width: 80px'
+						>Save</button>
 					</div>
 				</form>
 			</div>
