@@ -90,10 +90,18 @@ describe('Ember references', () => {
 			}
 			chai.expect(newest.content).to.equal('newer')
 			chai.expect(oldest.content).to.equal('root')
+			if (typeof oldest.author !== 'object' || !('pyroname' in oldest.author)) {
+				throw new Error('Ember author was not populated')
+			}
+			chai.expect(oldest.author.pyroname).to.equal('test')
 			chai.expect(oldest.embers).to.have.lengthOf(1)
 			const nested = oldest.embers[0]
 			if (!('content' in nested)) throw new Error('Reply was not populated')
 			chai.expect(nested.content).to.equal('reply')
+			if (typeof nested.author !== 'object' || !('pyroname' in nested.author)) {
+				throw new Error('Nested ember author was not populated')
+			}
+			chai.expect(nested.author.pyroname).to.equal('test')
 
 			const foundPyro = await PyroModel.findById(author).lean()
 			if (!foundPyro) throw new Error('Pyro was not found')

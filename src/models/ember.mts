@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import type {HydratedDocument, Types} from 'mongoose'
+import type {HydratedDocument, Query, Types} from 'mongoose'
 import {autopopulate} from '../utils/autopopulate.mts'
 const Schema = mongoose.Schema
 
@@ -11,6 +11,13 @@ interface Ember {
 	author: Types.ObjectId | string
 	creation: Date
 	jeers: Array<Types.ObjectId | string>
+}
+
+const autopopulateAuthor = function (this: Query<unknown, unknown>): void {
+	// Keep Pyro.embers' foreign key intact and prevent author lookups from
+	// recursively loading embers.
+	if ('author' in this.getFilter()) return
+	this.populate({path: 'author', options: {middleware: {pre: false}}})
 }
 
 const EmberSchema = new Schema<Ember>({
@@ -49,6 +56,8 @@ const EmberSchema = new Schema<Ember>({
 })
 	.pre('findOne', autopopulate('embers'))
 	.pre('find', autopopulate('embers'))
+	.pre('findOne', autopopulateAuthor)
+	.pre('find', autopopulateAuthor)
 
 EmberSchema.virtual('embers', {
 	ref: 'Ember',

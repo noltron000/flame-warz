@@ -17,7 +17,8 @@ app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
 app.use((req, res, next) => {
-	req.pyro = {_id: '507f1f77bcf86cd799439011'}
+	req.pyro =
+		req.get('x-test-auth') === 'anonymous' ? null : {_id: '507f1f77bcf86cd799439011'}
 	res.locals.authPyro = req.pyro
 	next()
 })
@@ -94,8 +95,17 @@ describe('Flame detail', () => {
 				embers: [
 					{
 						_id: 'ember1',
+						author: {pyroname: 'ember-author'},
 						jeers: [],
-						embers: [{_id: 'ember2', content: 'Nested reply', jeers: [], embers: []}],
+						embers: [
+							{
+								_id: 'ember2',
+								author: {pyroname: 'nested-ember-author'},
+								content: 'Nested reply',
+								jeers: [],
+								embers: [],
+							},
+						],
 					},
 				],
 				jeers: [],
@@ -108,6 +118,22 @@ describe('Flame detail', () => {
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
 		chai.expect(response.text).to.include('Nested reply')
+		chai.expect(response.text).to.include("href='/pyros/ember-author'")
+		chai.expect(response.text).to.include("href='/pyros/nested-ember-author'")
+		chai.expect(response.text).not.to.include('Log in to Reply')
+		chai.expect(response.text).not.to.match(/<button[^>]*\bdisabled\b/)
+		chai.expect(response.text).to.include('Save')
+		chai.expect(response.text).not.to.match(/<textarea[^>]*\bdisabled\b/)
+
+		const anonymous = await request
+			.execute(app)
+			.get('/flames/507f1f77bcf86cd799439012')
+			.set('x-test-auth', 'anonymous')
+		chai.expect(anonymous).to.have.status(200)
+		chai.expect(anonymous.text).to.include("href='/login'>Log in to Reply</a>")
+		chai.expect(anonymous.text).to.match(/<button[^>]*\bdisabled\b/)
+		chai.expect(anonymous.text).to.match(/<textarea[^>]*\bdisabled\b/)
+		chai.expect(anonymous.text).not.to.include('Save')
 	})
 })
 
