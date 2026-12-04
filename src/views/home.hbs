@@ -1,27 +1,10 @@
-<div>
-	<div>
-		<a class='btn btn-primary mb-2' href='/flames'>
-			<h2 class='fs-6 m-0'>See all Flames</h2>
-		</a>
-
-		<br />
-
-		<a class='btn btn-primary mb-2' href='/bonfires'>
-			<h2 class='fs-6 m-0'>See all Bonfires</h2>
-		</a>
-
+<nav aria-label='Main navigation'>
+	<ul class='list-unstyled vstack gap-2'>
+		<li><a class='btn btn-primary' href='/flames'>See all Flames</a></li>
+		<li><a class='btn btn-primary' href='/bonfires'>See all Bonfires</a></li>
 		{{#if authPyro}}
-			<hr />
-
-			<a class='btn btn-primary mb-2' href='/flames/new'>
-				<h2 class='fs-6 m-0'>Make a Flame</h2>
-			</a>
-
-			<br />
-
-			<a class='btn btn-primary mb-2' href='/bonfires/new'>
-				<h2 class='fs-6 m-0'>Make a Bonfire</h2>
-			</a>
+			<li><a class='btn btn-primary' href='/flames/new'>Make a Flame</a></li>
+			<li><a class='btn btn-primary' href='/bonfires/new'>Make a Bonfire</a></li>
 		{{/if}}
-	</div>
-</div>
+	</ul>
+</nav>

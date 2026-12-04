@@ -1,38 +1,35 @@
-<div>
-	<div>
-		<h2>{{ bonfire.title }}</h2>
-		{{#if authPyro}}
-			<a href='/bonfires/{{ bonfire._id }}/edit'> Edit Bonfire </a>
-			<a href='/flames/new?bonfire={{ bonfire._id }}'> Make a Flame </a>
-		{{/if}}
+<section aria-labelledby='bonfire-heading'>
+	<h2 id='bonfire-heading'>{{ bonfire.title }}</h2>
+	{{#if authPyro}}
+		<nav aria-label='Bonfire actions'>
+			<a href='/bonfires/{{ bonfire._id }}/edit'>Edit Bonfire</a>
+			<a href='/flames/new?bonfire={{ bonfire._id }}'>Make a Flame</a>
+		</nav>
+	{{/if}}
 
-		<ul class='list-unstyled vstack gap-3'>
-			{{#each flames}}
-				<li>
-					<div class='card'>
-						<div class='card-body'>
-							<h3><a href='/flames/{{ this._id }}'> {{ this.title }} </a></h3>
-
-							<h4><a href='/bonfires/{{ this.bonfire }}'> {{ this.bonfire }} </a></h4>
-
-							<p>{{ this.embers.length }} embers</p>
-
-							<p>{{ this.body }}</p>
-							{{> jeers
-								flameId=this._id
-								jeers=this.jeers
-							}}
-							{{#if this.embers}}
-								<ul>
-									{{#each this.embers}}
-										<li>{{ this.content }}</li>
-									{{/each}}
-								</ul>
-							{{/if}}
-						</div>
-					</div>
-				</li>
-			{{/each}}
-		</ul>
-	</div>
-</div>
+	<ul class='list-unstyled vstack gap-3'>
+		{{#each flames}}
+			<li>
+				<article class='card card-body'>
+					<header>
+						<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+						<p><a href='/bonfires/{{ this.bonfire }}'>{{ this.bonfire }}</a></p>
+						<p>{{ this.embers.length }} embers</p>
+					</header>
+					<p>{{ this.body }}</p>
+					{{> jeers
+						flameId=this._id
+						jeers=this.jeers
+					}}
+					{{#if this.embers}}
+						<ul>
+							{{#each this.embers}}
+								<li>{{ this.content }}</li>
+							{{/each}}
+						</ul>
+					{{/if}}
+				</article>
+			</li>
+		{{/each}}
+	</ul>
+</section>

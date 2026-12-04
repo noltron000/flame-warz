@@ -1,17 +1,13 @@
-<div>
-	<div>
-		<h2>Bonfires</h2>
-		<ul class='list-unstyled vstack gap-3'>
-			{{#each bonfires}}
-				<li>
-					<div class='card'>
-						<div class='card-body'>
-							<h3><a href='/bonfires/{{ this._id }}'> {{ this.title }} </a></h3>
-							<p>{{ this.description }}</p>
-						</div>
-					</div>
-				</li>
-			{{/each}}
-		</ul>
-	</div>
-</div>
+<section aria-labelledby='bonfires-heading'>
+	<h2 id='bonfires-heading'>Bonfires</h2>
+	<ul class='list-unstyled vstack gap-3'>
+		{{#each bonfires}}
+			<li>
+				<article class='card card-body'>
+					<h3><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
+					<p>{{ this.description }}</p>
+				</article>
+			</li>
+		{{/each}}
+	</ul>
+</section>

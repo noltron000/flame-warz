@@ -1,29 +1,25 @@
-<div>
-	<div>
-		<form action='/bonfires/new' method='post'>
-			<fieldset class='vstack gap-3'>
-				<legend>New Bonfire</legend>
-				<div>
-					<label for='bonfire-title'> Title </label>
-					<input
-						id='bonfire-title'
-						class='form-control'
-						type='text'
-						name='title'
-						placeholder='Title'
-					/>
-				</div>
-				<div>
-					<label for='bonfire-description'> Description </label>
-					<textarea
-						id='bonfire-description'
-						class='form-control'
-						name='description'
-						placeholder='Title'
-					></textarea>
-				</div>
-				<div><button class='btn btn-primary' type='submit'> Burn It! </button></div>
-			</fieldset>
-		</form>
-	</div>
-</div>
+<form action='/bonfires/new' method='post'>
+	<fieldset class='vstack gap-3'>
+		<legend>New Bonfire</legend>
+		<label for='bonfire-title'>
+			Title
+			<input
+				id='bonfire-title'
+				class='form-control'
+				type='text'
+				name='title'
+				placeholder='Title'
+			/>
+		</label>
+		<label for='bonfire-description'>
+			Description
+			<textarea
+				id='bonfire-description'
+				class='form-control'
+				name='description'
+				placeholder='Title'
+			></textarea>
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'>Burn It!</button>
+	</fieldset>
+</form>

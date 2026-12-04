@@ -1,36 +1,33 @@
-<div>
-	<div>
-		<div class='card'>
-			<div class='card-body'>
-				<div>
-					{{> jeers
-						flameId=@root.flame._id
-						emberId=this._id
-						jeers=this.jeers
-					}}
-					<p>{{ this.content }}</p>
-				</div>
-
+<li>
+	<article class='card card-body'>
+		<header>
+			{{> jeers
+				flameId=@root.flame._id
+				emberId=this._id
+				jeers=this.jeers
+			}}
+			<p>{{ this.content }}</p>
+		</header>
+		{{#if this.embers}}
+			<ul class='list-unstyled vstack gap-3'>
 				{{#each this.embers}}
 					{{> embers}}
 				{{/each}}
-
-				<form
-					class='vstack gap-2'
-					action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
-					method='post'
-				>
-					<div>
-						<textarea
-							class='form-control'
-							rows='1'
-							name='content'
-							placeholder='Spark up an ember!'
-						></textarea>
-					</div>
-					<div><button class='btn btn-secondary' type='submit'>Save</button></div>
-				</form>
-			</div>
-		</div>
-	</div>
-</div>
+			</ul>
+		{{/if}}
+		<form
+			class='vstack gap-2'
+			action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
+			method='post'
+		>
+			<textarea
+				class='form-control'
+				rows='1'
+				name='content'
+				placeholder='Spark up an ember!'
+				aria-label='Reply to this ember'
+			></textarea>
+			<button class='btn btn-secondary align-self-start' type='submit'>Save</button>
+		</form>
+	</article>
+</li>

@@ -1,32 +1,28 @@
-<div>
-	<div>
-		<form action='/bonfires/{{ bonfire._id }}/edit' method='post'>
-			<fieldset class='vstack gap-3'>
-				<legend>Edit Bonfire</legend>
-				<div>
-					<label for='bonfire-title'> Title </label>
-					<input
-						id='bonfire-title'
-						class='form-control'
-						type='text'
-						name='title'
-						value='{{ bonfire.title }}'
-						required
-					/>
-				</div>
-				<div>
-					<label for='bonfire-description'> Description </label>
-					<textarea
-						id='bonfire-description'
-						class='form-control'
-						name='description'
-						required
-					>
-					{{bonfire.description}}
-				</textarea>
-				</div>
-				<button class='btn btn-primary' type='submit'> Save </button>
-			</fieldset>
-		</form>
-	</div>
-</div>
+<form action='/bonfires/{{ bonfire._id }}/edit' method='post'>
+	<fieldset class='vstack gap-3'>
+		<legend>Edit Bonfire</legend>
+		<label for='bonfire-title'>
+			Title
+			<input
+				id='bonfire-title'
+				class='form-control'
+				type='text'
+				name='title'
+				value='{{ bonfire.title }}'
+				required
+			/>
+		</label>
+		<label for='bonfire-description'>
+			Description
+			<textarea
+				id='bonfire-description'
+				class='form-control'
+				name='description'
+				required
+			>
+				{{bonfire.description}}
+			</textarea>
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'>Save</button>
+	</fieldset>
+</form>

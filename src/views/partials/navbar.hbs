@@ -1,24 +1,18 @@
-<nav class='navbar bg-light px-3'>
-	<!-- Just an image -->
-	<nav>
+<nav class='navbar bg-light px-3' aria-label='Primary navigation'>
+	<h1 class='h4 m-0'>
 		<a class='navbar-brand' href='/'>
 			<img src='/assets/f-logo.svg' width='30' height='30' alt='' />
+			FlameWarz
 		</a>
-	</nav>
-
-	<a class='navbar-brand' href='/'>
-		<h1>FlameWarz</h1>
-	</a>
-	<div>
-		<ul class='nav'>
-			{{#if authPyro}}
-				<li><a class='nav-link' href='/pyros'> Pyros </a></li>
-				<li><a class='nav-link' href='/logout'> Logout </a></li>
-				<li><a class='btn btn-primary' href='/flames/new'> Make a Flame </a></li>
-			{{else}}
-				<li><a class='nav-link' href='/login'> Login </a></li>
-				<li><a class='btn btn-primary' href='/signup'> Sign Up </a></li>
-			{{/if}}
-		</ul>
-	</div>
+	</h1>
+	<ul class='nav'>
+		{{#if authPyro}}
+			<li><a class='nav-link' href='/pyros'>Pyros</a></li>
+			<li><a class='nav-link' href='/logout'>Logout</a></li>
+			<li><a class='btn btn-primary' href='/flames/new'>Make a Flame</a></li>
+		{{else}}
+			<li><a class='nav-link' href='/login'>Login</a></li>
+			<li><a class='btn btn-primary' href='/signup'>Sign Up</a></li>
+		{{/if}}
+	</ul>
 </nav>

@@ -1,23 +1,17 @@
-<div>
-	<div>
-		<h2>Flames Index</h2>
-
-		<ul class='list-unstyled vstack gap-3'>
-			{{#each flames}}
-				<li>
-					<div class='card'>
-						<div class='card-body'>
-							<h3><a href='/flames/{{ this._id }}'> {{ this.title }} </a></h3>
-
-							<h4><a href='/bonfires/{{ this.bonfire }}'> {{ this.bonfire }} </a></h4>
-
-							<p>{{ this.author.pyroname }} - {{ this.embers.length }} embers</p>
-
-							<p>{{ this.body }}</p>
-						</div>
-					</div>
-				</li>
-			{{/each}}
-		</ul>
-	</div>
-</div>
+<section aria-labelledby='flames-heading'>
+	<h2 id='flames-heading'>Flames</h2>
+	<ul class='list-unstyled vstack gap-3'>
+		{{#each flames}}
+			<li>
+				<article class='card card-body'>
+					<header>
+						<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+						<p><a href='/bonfires/{{ this.bonfire }}'>{{ this.bonfire }}</a></p>
+						<p>{{ this.author.pyroname }} - {{ this.embers.length }} embers</p>
+					</header>
+					<p>{{ this.body }}</p>
+				</article>
+			</li>
+		{{/each}}
+	</ul>
+</section>

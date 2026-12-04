@@ -1,36 +1,27 @@
-<div>
-	<div>
-		<form action='/login' method='post'>
-			<fieldset class='vstack gap-3'>
-				<legend>Account Login</legend>
-
-				<div>
-					<label for='pyro-name'> Pyroname </label>
-					<input
-						id='pyro-name'
-						class='form-control'
-						type='text'
-						name='pyroname'
-						placeholder='Pyroname'
-					/>
-				</div>
-
-				<div>
-					<label for='pyro-password'> Password </label>
-					<input
-						id='pyro-password'
-						class='form-control'
-						type='password'
-						name='password'
-						placeholder='Password'
-					/>
-				</div>
-
-				<div>
-					<button class='btn btn-primary' type='submit' action='/login'> Bring on
-						<em> The Burn! </em> </button>
-				</div>
-			</fieldset>
-		</form>
-	</div>
-</div>
+<form action='/login' method='post'>
+	<fieldset class='vstack gap-3'>
+		<legend>Account Login</legend>
+		<label for='pyro-name'>
+			Pyroname
+			<input
+				id='pyro-name'
+				class='form-control'
+				type='text'
+				name='pyroname'
+				placeholder='Pyroname'
+			/>
+		</label>
+		<label for='pyro-password'>
+			Password
+			<input
+				id='pyro-password'
+				class='form-control'
+				type='password'
+				name='password'
+				placeholder='Password'
+			/>
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'>Bring on
+			<em>The Burn!</em></button>
+	</fieldset>
+</form>

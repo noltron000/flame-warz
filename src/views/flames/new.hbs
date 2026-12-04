@@ -1,54 +1,50 @@
-<div>
-	<div>
-		<form action='/flames/new' method='post'>
-			<fieldset class='vstack gap-3'>
-				<legend>New Flame</legend>
-
-				<div>
-					<label for='flame-title'> Title </label>
-					<input
-						id='flame-title'
-						class='form-control'
-						type='text'
-						name='title'
-						placeholder='Title'
-					/>
-				</div>
-
-				<div>
-					<label for='flame-url'> Bonfire </label>
-					<select id='flame-url' class='form-select' name='bonfire'>
-						<option
-							value=''
-							{{#unless selectedBonfire}}
-								selected
-							{{/unless}}
-							disabled
-							hidden
-						>
-							Choose a Bonfire!
-						</option>
-						{{#each bonfires}}
-							<option
-								value='{{ this._id }}'
-								{{#if this.selected}}
-									selected
-								{{/if}}
-							>
-								{{ this.title }}
-							</option>
-						{{/each}}
-					</select>
-				</div>
-
-				<div>
-					<label for='flame-body'> Body </label>
-					<textarea id='flame-body' class='form-control' name='body' placeholder='Title'
-					></textarea>
-				</div>
-
-				<div><button class='btn btn-primary' type='submit'> Flame Up </button></div>
-			</fieldset>
-		</form>
-	</div>
-</div>
+<form action='/flames/new' method='post'>
+	<fieldset class='vstack gap-3'>
+		<legend>New Flame</legend>
+		<label for='flame-title'>
+			Title
+			<input
+				id='flame-title'
+				class='form-control'
+				type='text'
+				name='title'
+				placeholder='Title'
+			/>
+		</label>
+		<label for='flame-url'>
+			Bonfire
+			<select id='flame-url' class='form-select' name='bonfire'>
+				<option
+					value=''
+					{{#unless selectedBonfire}}
+						selected
+					{{/unless}}
+					disabled
+					hidden
+				>
+					Choose a Bonfire!
+				</option>
+				{{#each bonfires}}
+					<option
+						value='{{ this._id }}'
+						{{#if this.selected}}
+							selected
+						{{/if}}
+					>
+						{{ this.title }}
+					</option>
+				{{/each}}
+			</select>
+		</label>
+		<label for='flame-body'>
+			Body
+			<textarea
+				id='flame-body'
+				class='form-control'
+				name='body'
+				placeholder='Title'
+			></textarea>
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'>Flame Up</button>
+	</fieldset>
+</form>
