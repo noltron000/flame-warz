@@ -82,6 +82,8 @@ describe('Flame detail', () => {
 	})
 
 	it('renders an existing flame and its nested replies', async () => {
+		const creation = new Date('2024-01-02T00:00:00.000Z')
+		let updation = new Date('2024-01-03T00:00:00.000Z')
 		mock.method(Flame, 'findById', () => ({
 			populate() {
 				return this
@@ -91,6 +93,8 @@ describe('Flame detail', () => {
 				title: 'Existing flame',
 				body: 'Example',
 				bonfire: '507f1f77bcf86cd799439011',
+				creation,
+				updation,
 				author: {pyroname: 'test'},
 				embers: [
 					{
@@ -118,6 +122,10 @@ describe('Flame detail', () => {
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
 		chai.expect(response.text).to.include('Nested reply')
+		chai.expect(response.text).to.include('Created')
+		chai.expect(response.text).to.include('Jan 2, 2024')
+		chai.expect(response.text).to.include('Updated')
+		chai.expect(response.text).to.include('Jan 3, 2024')
 		chai.expect(response.text).to.include("href='/pyros/ember-author'")
 		chai.expect(response.text).to.include("href='/pyros/nested-ember-author'")
 		chai.expect(response.text).not.to.include('Log in to Reply')
@@ -134,6 +142,10 @@ describe('Flame detail', () => {
 		chai.expect(anonymous.text).to.match(/<button[^>]*\bdisabled\b/)
 		chai.expect(anonymous.text).to.match(/<textarea[^>]*\bdisabled\b/)
 		chai.expect(anonymous.text).not.to.include('Save')
+
+		updation = creation
+		const unchanged = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
+		chai.expect(unchanged.text).not.to.include('Updated')
 	})
 })
 

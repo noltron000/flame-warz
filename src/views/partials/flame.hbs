@@ -27,17 +27,33 @@
 					</a>
 				</nav>
 			</li>
+			<li class='separated'>
+				{{> jeers
+					flameId=this._id
+					jeers=this.jeers
+				}}
+			</li>
 			<li class='separated'>{{ this.embers.length }} Embers</li>
-			<li class='separated'>{{ this.jeers.length }} Jeers</li>
+			{{#if this.creationDate}}
+				<li class='separated'>
+					Created
+					<time datetime='{{ this.creationDate.datetime }}'>
+						{{ this.creationDate.label }}
+					</time>
+				</li>
+			{{/if}}
+			{{#if this.updationDate}}
+				<li class='separated'>
+					Updated
+					<time datetime='{{ this.updationDate.datetime }}'>
+						{{ this.updationDate.label }}
+					</time>
+				</li>
+			{{/if}}
 		</ul>
 	</header>
 	<p>{{ this.body }}</p>
-	{{> jeers
-		flameId=this._id
-		jeers=this.jeers
-	}}
 	{{#if showFull}}
-
 		<hr />
 
 		<section class='vstack gap-2' aria-labelledby='embers-heading'>
