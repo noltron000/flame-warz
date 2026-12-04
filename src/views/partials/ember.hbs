@@ -17,16 +17,20 @@
 		}}
 		</li>
 		<li>
-			<button
-				class='btn btn-primary btn-sm py-0'
-				type='button'
-				data-bs-toggle='collapse'
-				data-bs-target='#reply-form-{{ this._id }}'
-				aria-expanded='false'
-				aria-controls='reply-form-{{ this._id }}'
-			>
-				Reply
-			</button>
+			{{#if @root.authPyro}}
+				<button
+					class='btn btn-primary btn-sm py-0'
+					type='button'
+					data-bs-toggle='collapse'
+					data-bs-target='#reply-form-{{ this._id }}'
+					aria-expanded='false'
+					aria-controls='reply-form-{{ this._id }}'
+				>
+					Reply
+				</button>
+			{{else}}
+				<a class='btn btn-light btn-sm py-0' href='/login'>Log in to Reply</a>
+			{{/if}}
 		</li>
 	</ul>
 

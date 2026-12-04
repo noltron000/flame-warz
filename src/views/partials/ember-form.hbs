@@ -8,6 +8,7 @@
 	method='post'
 >
 	<textarea
+		{{#unless @root.authPyro}}disabled{{/unless}}
 		class='form-control'
 		rows='1'
 		name='content'
@@ -15,10 +16,14 @@
 		aria-label='{{#if parentEmber}}Reply to an ember{{else}}Add an ember{{/if}}'
 	></textarea>
 
-	<button
-		class='btn btn-primary btn-sm py-0 align-self-start'
-		type='submit'
-	>
-		Save
-	</button>
+	{{#if @root.authPyro}}
+		<button
+			class='btn btn-primary btn-sm py-0 align-self-start'
+			type='submit'
+		>
+			Save
+		</button>
+	{{else}}
+		<a class='btn btn-light btn-sm py-0 align-self-start' href='/login'>Log in to Reply</a>
+	{{/if}}
 </form>
