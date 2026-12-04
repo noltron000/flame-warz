@@ -22,6 +22,7 @@ describe('site', () => {
 
 	it('serves static assets', async () => {
 		for (const asset of [
+			'/styles.css',
 			'/assets/f-logo.svg',
 			'/assets/arrowdownred.png',
 			'/vendor/bootstrap/css/bootstrap.min.css',
