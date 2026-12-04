@@ -48,6 +48,15 @@ describe('consolidated FlameWarz features', () => {
 				{_id: 'bonfire2', title: 'Another'},
 			]),
 		)
+		mock.method(Bonfire, 'aggregate', async () => [
+			{
+				_id: 'bonfire1',
+				title: 'Original',
+				description: 'Description',
+				flames: [{_id: 'flame1', title: 'A flame'}],
+			},
+			{_id: 'bonfire2', title: 'Another', description: 'Empty', flames: []},
+		])
 		mock.method(
 			Bonfire,
 			'findByIdAndUpdate',
@@ -118,6 +127,15 @@ describe('consolidated FlameWarz features', () => {
 		chai.expect(response).to.redirectTo('/bonfires/bonfire1')
 		chai.expect(bonfire.title).to.equal('Updated')
 		chai.expect(bonfire.description).to.equal('Updated description')
+	})
+
+	it('shows each bonfire description and its recent flame links', async () => {
+		const response = await request.execute(app).get('/bonfires')
+		chai.expect(response).to.have.status(200)
+		chai.expect(response.text).to.include("href='/bonfires/bonfire1'")
+		chai.expect(response.text).to.include('Description')
+		chai.expect(response.text).to.include("href='/flames/flame1'>A flame</a>")
+		chai.expect(response.text).to.include('No flames yet.')
 	})
 
 	it('records jeers on flames and embers', async () => {

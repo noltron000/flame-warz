@@ -6,6 +6,16 @@
 				<article class='card card-body'>
 					<h3><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
 					<p>{{ this.description }}</p>
+					{{#if this.flames}}
+						<h4>Recent flames</h4>
+						<ul>
+							{{#each this.flames}}
+								<li><a href='/flames/{{ this._id }}'>{{ this.title }}</a></li>
+							{{/each}}
+						</ul>
+					{{else}}
+						<p>No flames yet.</p>
+					{{/if}}
 				</article>
 			</li>
 		{{/each}}

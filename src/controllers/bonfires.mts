@@ -5,7 +5,21 @@ import {Flame} from '../models/flame.mts'
 
 const bonfires = (app: Express): void => {
 	app.get('/bonfires', async (req, res) => {
-		const bonfires = await Bonfire.find({}).lean()
+		const bonfires = await Bonfire.aggregate([
+			{
+				$lookup: {
+					from: Flame.collection.name,
+					let: {bonfireId: {$toString: '$_id'}},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$bonfire', '$$bonfireId']}}},
+						{$sort: {creation: -1, _id: -1}},
+						{$limit: 3},
+						{$project: {title: 1}},
+					],
+					as: 'flames',
+				},
+			},
+		])
 		res.render(join('bonfires', 'index'), {bonfires})
 	})
 
