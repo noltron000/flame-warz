@@ -1,14 +1,14 @@
-<div class='row justify-content-left mt-3 mb-3'>
-	<div class='col-sm-12'>
+<div>
+	<div>
 		<div class='card'>
 			<div class='card-body'>
-				<div class='d-flex'>
+				<div>
 					{{> jeers
 						flameId=@root.flame._id
 						emberId=this._id
 						jeers=this.jeers
 					}}
-					<p class='card-text'>{{ this.content }}</p>
+					<p>{{ this.content }}</p>
 				</div>
 
 				{{#each this.embers}}
@@ -16,11 +16,11 @@
 				{{/each}}
 
 				<form
-					class='d-flex'
+					class='vstack gap-2'
 					action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
 					method='post'
 				>
-					<div class='flex-grow-1 mt-3 mb-3 pe-4'>
+					<div>
 						<textarea
 							class='form-control'
 							rows='1'
@@ -28,10 +28,7 @@
 							placeholder='Spark up an ember!'
 						></textarea>
 					</div>
-					<div class='text-end mt-3 mb-3'>
-						<button class='btn btn-secondary' type='submit' style='width: 80px'
-						>Save</button>
-					</div>
+					<div><button class='btn btn-secondary' type='submit'>Save</button></div>
 				</form>
 			</div>
 		</div>

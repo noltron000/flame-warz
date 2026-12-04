@@ -1,28 +1,23 @@
-<div class='row justify-content-center'>
-	<div class='col-sm-10 col-sm-offset-1'>
+<div>
+	<div>
 		<h2>{{ bonfire.title }}</h2>
 		{{#if authPyro}}
 			<a href='/bonfires/{{ bonfire._id }}/edit'> Edit Bonfire </a>
 			<a href='/flames/new?bonfire={{ bonfire._id }}'> Make a Flame </a>
 		{{/if}}
 
-		<ul class='list-unstyled'>
+		<ul class='list-unstyled vstack gap-3'>
 			{{#each flames}}
 				<li>
-					<div class='card mt-3 mb-3'>
+					<div class='card'>
 						<div class='card-body'>
-							<h3 class='card-title'>
-								<a href='/flames/{{ this._id }}'> {{ this.title }} </a>
-							</h3>
+							<h3><a href='/flames/{{ this._id }}'> {{ this.title }} </a></h3>
 
-							<h4 class='card-subtitle text-muted'>
-								<a class='text-muted' href='/bonfires/{{ this.bonfire }}'>
-									{{ this.bonfire }} </a>
-							</h4>
+							<h4><a href='/bonfires/{{ this.bonfire }}'> {{ this.bonfire }} </a></h4>
 
-							<p class='card-text lead'>{{ this.embers.length }} embers</p>
+							<p>{{ this.embers.length }} embers</p>
 
-							<p class='card-text'>{{ this.body }}</p>
+							<p>{{ this.body }}</p>
 							{{> jeers
 								flameId=this._id
 								jeers=this.jeers

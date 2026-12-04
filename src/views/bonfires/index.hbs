@@ -1,15 +1,13 @@
-<div class='row justify-content-center'>
-	<div class='col-sm-8 col-sm-offset-8'>
+<div>
+	<div>
 		<h2>Bonfires</h2>
-		<ul class='list-unstyled'>
+		<ul class='list-unstyled vstack gap-3'>
 			{{#each bonfires}}
 				<li>
-					<div class='card mt-3 mb-3'>
+					<div class='card'>
 						<div class='card-body'>
-							<h3 class='card-title'>
-								<a href='/bonfires/{{ this._id }}'> {{ this.title }} </a>
-							</h3>
-							<p class='card-text'>{{ this.description }}</p>
+							<h3><a href='/bonfires/{{ this._id }}'> {{ this.title }} </a></h3>
+							<p>{{ this.description }}</p>
 						</div>
 					</div>
 				</li>
