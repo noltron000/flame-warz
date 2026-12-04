@@ -4,9 +4,9 @@ import express from 'express'
 import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
-import {Flare} from '../models/flare.mts'
+import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
-import {flares} from '../controllers/flares.mts'
+import {flames} from '../controllers/flames.mts'
 
 chai.use(chaiHttp)
 
@@ -20,47 +20,49 @@ app.use((req, res, next) => {
 	res.locals.authPyro = req.pyro
 	next()
 })
-flares(app)
+flames(app)
 
-const createFlare = () =>
+const createFlame = () =>
 	request
 		.execute(app)
-		.post('/flares/new')
+		.post('/flames/new')
 		.type('form')
-		.send({title: 'A flare', synopsis: 'A synopsis', subflame: 'test'})
+		.send({
+			title: 'A flame',
+			body: 'A body',
+			bonfire: 'test',
+		})
 		.redirects(0)
 
-describe('Flare detail', () => {
-	it('returns 404 for invalid or missing flares', async () => {
-		const find = mock.method(Flare, 'findById', () => ({
+describe('Flame detail', () => {
+	it('returns 404 for invalid or missing flames', async () => {
+		const find = mock.method(Flame, 'findById', () => ({
 			populate() {
 				return this
 			},
 			lean: async () => null,
 		}))
-		const invalid = await request.execute(app).get('/flares/not-an-object-id')
+		const invalid = await request.execute(app).get('/flames/not-an-object-id')
 		chai.expect(invalid).to.have.status(404)
-		chai.expect(invalid.body.error).to.equal('flare not found')
+		chai.expect(invalid.body.error).to.equal('flame not found')
 		chai.expect(find.mock.callCount()).to.equal(0)
 
-		const missing = await request
-			.execute(app)
-			.get('/flares/507f1f77bcf86cd799439012')
+		const missing = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(missing).to.have.status(404)
-		chai.expect(missing.body.error).to.equal('flare not found')
+		chai.expect(missing.body.error).to.equal('flame not found')
 		chai.expect(find.mock.callCount()).to.equal(1)
 	})
 
-	it('renders an existing flare', async () => {
-		mock.method(Flare, 'findById', () => ({
+	it('renders an existing flame', async () => {
+		mock.method(Flame, 'findById', () => ({
 			populate() {
 				return this
 			},
 			lean: async () => ({
 				_id: '507f1f77bcf86cd799439012',
-				title: 'Existing flare',
-				synopsis: 'Example',
-				subflame: 'test',
+				title: 'Existing flame',
+				body: 'Example',
+				bonfire: 'test',
 				author: {pyroname: 'test'},
 				embers: [{
 					_id: 'ember1',
@@ -70,34 +72,36 @@ describe('Flare detail', () => {
 				jeers: [],
 			}),
 		}))
-		const response = await request
-			.execute(app)
-			.get('/flares/507f1f77bcf86cd799439012')
+		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
-		chai.expect(response.text).to.include('Existing flare')
+		chai.expect(response.text).to.include('Existing flame')
 		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
-			chai.expect(response.text).to.include(`/flares/507f1f77bcf86cd799439012${path}`)
+			chai.expect(response.text).to.include(`/flames/507f1f77bcf86cd799439012${path}`)
 		}
 	})
 })
 
-describe('Flare creation', () => {
+describe('Flame creation', () => {
 	beforeEach(() => {
-		mock.method(Flare.prototype, 'save', async function (this: InstanceType<typeof Flare>) {
-			return this
-		})
+		mock.method(
+			Flame.prototype,
+			'save',
+			async function (this: InstanceType<typeof Flame>) {
+				return this
+			},
+		)
 	})
 
-	it('saves a flare and associates it with its Pyro', async () => {
+	it('saves a flame and associates it with its Pyro', async () => {
 		const pyro = {
-			flares: [] as Array<InstanceType<typeof Flare>>,
+			flames: [] as Array<InstanceType<typeof Flame>>,
 			save: () => Promise.resolve(),
 		}
 		mock.method(Pyro, 'findById', () => Promise.resolve(pyro))
-		const response = await createFlare()
+		const response = await createFlame()
 		chai.expect(response).to.have.status(302)
-		chai.expect(pyro.flares).to.have.lengthOf(1)
-		chai.expect(pyro.flares[0].title).to.equal('A flare')
-		chai.expect(response.headers.location).to.equal('/flares/' + pyro.flares[0]._id)
+		chai.expect(pyro.flames).to.have.lengthOf(1)
+		chai.expect(pyro.flames[0].title).to.equal('A flame')
+		chai.expect(response.headers.location).to.equal('/flames/' + pyro.flames[0]._id)
 	})
 })

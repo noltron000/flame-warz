@@ -2,22 +2,35 @@
 	<div class='col-sm-12'>
 		<div class='card'>
 			<div class='card-body'>
-
-				<div class="d-flex">
-					{{> jeers flareId=@root.flare._id emberId=this._id jeers=this.jeers}}
+				<div class='d-flex'>
+					{{> jeers
+						flameId=@root.flame._id
+						emberId=this._id
+						jeers=this.jeers
+					}}
 					<p class='card-text'>{{ this.content }}</p>
 				</div>
 
 				{{#each this.embers}}
-				{{> embers}}
+					{{> embers}}
 				{{/each}}
 
-				<form action='/flares/{{ @root.flare._id }}/embers/{{ this._id }}/replies' method='post' class='d-flex'>
-					<div class="flex-grow-1 mt-3 mb-3 pe-4">
-						<textarea class='form-control' rows='1' name='content' placeholder='Spark up an ember!'></textarea>
+				<form
+					class='d-flex'
+					action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
+					method='post'
+				>
+					<div class='flex-grow-1 mt-3 mb-3 pe-4'>
+						<textarea
+							class='form-control'
+							rows='1'
+							name='content'
+							placeholder='Spark up an ember!'
+						></textarea>
 					</div>
 					<div class='text-end mt-3 mb-3'>
-						<button type='submit' class='btn btn-secondary' style='width: 80px'>Save</button>
+						<button class='btn btn-secondary' type='submit' style='width: 80px'
+						>Save</button>
 					</div>
 				</form>
 			</div>

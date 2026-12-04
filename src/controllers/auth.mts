@@ -30,10 +30,17 @@ const auth = (app: Express): void => {
 
 	// SIGN UP POST
 	app.post('/signup', async (req, res) => {
-		if (!req.body || typeof req.body.password !== 'string' || req.body.password.length === 0) {
+		if (
+			!req.body ||
+			typeof req.body.password !== 'string' ||
+			req.body.password.length === 0
+		) {
 			return res.status(400).send({error: 'Password is required'})
 		}
-		if (typeof req.body.password2 !== 'string' || req.body.password !== req.body.password2) {
+		if (
+			typeof req.body.password2 !== 'string' ||
+			req.body.password !== req.body.password2
+		) {
 			return res.status(400).send({error: 'Passwords must match'})
 		}
 		await ensureIndexes()
@@ -70,14 +77,20 @@ const auth = (app: Express): void => {
 		const {pyroname, password} = req.body
 		// Find this pyro name
 		const pyro = await Pyro.findOne({pyroname}, 'pyroname password')
-		if (!pyro || typeof password !== 'string' || !(await pyro.comparePassword(password))) {
+		if (
+			!pyro ||
+			typeof password !== 'string' ||
+			!(await pyro.comparePassword(password))
+		) {
 			return res.status(401).send({
 				message: 'Wrong Pyroname or Password',
 			})
 		}
-		const token = jwt.sign({_id: pyro._id.toString(), pyroname: pyro.pyroname}, jwtSecret, {
-			expiresIn: '60 days',
-		})
+		const token = jwt.sign(
+			{_id: pyro._id.toString(), pyroname: pyro.pyroname},
+			jwtSecret,
+			{expiresIn: '60 days'},
+		)
 		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
 		res.redirect('/')
 	})

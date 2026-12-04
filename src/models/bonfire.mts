@@ -1,26 +1,25 @@
 import mongoose from 'mongoose'
 const Schema = mongoose.Schema
 
-interface SubFlame {
+interface Bonfire {
 	title: string
-	synopsis: string
+	description: string
 	creation?: Date
 	updation?: Date
 }
 
-const SubFlameSchema = new Schema<SubFlame>({
+const BonfireSchema = new Schema<Bonfire>({
 	title: {
-		// title of subflame
+		// title of bonfire
 		type: String,
 		required: true,
 	},
-	synopsis: {
-		// synopsis implies a short body text
+	description: {
 		type: String,
 		required: true,
 	},
 	creation: {
-		// when the subflame was originally created
+		// when the bonfire was originally created
 		type: Date,
 	},
 	updation: {
@@ -29,7 +28,7 @@ const SubFlameSchema = new Schema<SubFlame>({
 	},
 })
 
-SubFlameSchema.pre('save', function () {
+BonfireSchema.pre('save', function () {
 	// SET creation AND updation
 	const now = new Date()
 	this.updation = now
@@ -41,6 +40,6 @@ SubFlameSchema.pre('save', function () {
 
 // TODO: Generate a URL-friendly title.
 
-const SubFlame = mongoose.model<SubFlame>('SubFlame', SubFlameSchema)
+const Bonfire = mongoose.model<Bonfire>('Bonfire', BonfireSchema)
 
-export {SubFlame}
+export {Bonfire}

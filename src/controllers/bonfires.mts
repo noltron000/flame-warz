@@ -1,0 +1,48 @@
+import type {Express} from 'express'
+import {join} from 'node:path'
+import {Bonfire} from '../models/bonfire.mts'
+import {Flame} from '../models/flame.mts'
+
+const bonfires = (app: Express): void => {
+	app.get('/bonfires', async (req, res) => {
+		const bonfires = await Bonfire.find({}).lean()
+		res.render(join('bonfires', 'index'), {bonfires})
+	})
+
+	app.get('/bonfires/new', (req, res) => {
+		res.render(join('bonfires', 'new'))
+	})
+
+	app.post('/bonfires/new', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		const bonfire = new Bonfire(req.body)
+		await bonfire.save()
+		res.redirect('/bonfires')
+	})
+
+	app.get('/bonfires/:id', async (req, res) => {
+		const bonfire = await Bonfire.findById(req.params.id).lean()
+		const flames = await Flame.find({bonfire: req.params.id}).lean()
+		res.render(join('bonfires', 'show'), {bonfire, flames})
+	})
+
+	app.get('/bonfires/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		const bonfire = await Bonfire.findById(req.params.id).lean()
+		if (!bonfire) return res.status(404).send({error: 'bonfire not found'})
+		res.render(join('bonfires', 'edit'), {bonfire})
+	})
+
+	app.post('/bonfires/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		const bonfire = await Bonfire.findByIdAndUpdate(
+			req.params.id,
+			{title: req.body.title, description: req.body.description},
+			{runValidators: true},
+		)
+		if (!bonfire) return res.status(404).send({error: 'bonfire not found'})
+		res.redirect(`/bonfires/${bonfire.id}`)
+	})
+}
+
+export {bonfires}

@@ -1,38 +1,58 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-8 col-sm-offset-2'>
-
 		<form action='/signup' method='post'>
-
 			<legend>New Account</legend>
 
 			<div class='mb-3'>
-				<label for='pyro-name'>Pyroname</label>
-				<input type='text' name='pyroname' class='form-control' id='pyro-name' placeholder='Pyroname'>
+				<label for='pyro-name'> Pyroname </label>
+				<input
+					id='pyro-name'
+					class='form-control'
+					type='text'
+					name='pyroname'
+					placeholder='Pyroname'
+				/>
 			</div>
 
-
 			<div class='mb-3'>
-				<label for='pyro-email'>Email</label>
-				<input type='text' name='email' class='form-control' id='pyro-email' placeholder='email@email.com'>
+				<label for='pyro-email'> Email </label>
+				<input
+					id='pyro-email'
+					class='form-control'
+					type='text'
+					name='email'
+					placeholder='email@email.com'
+				/>
 			</div>
 
-
 			<div class='mb-3'>
-				<label for='pyro-password'>Password</label>
-				<input type='password' name='password' class='form-control' id='pyro-password' placeholder='Password' required>
+				<label for='pyro-password'> Password </label>
+				<input
+					id='pyro-password'
+					class='form-control'
+					type='password'
+					name='password'
+					placeholder='Password'
+					required
+				/>
 			</div>
 
-
 			<div class='mb-3'>
-				<label for='pyro-confirm-pw'>Confirm Password</label>
-				<input type='password' name='password2' class='form-control' id='pyro-confirm-pw' placeholder='Password' required>
+				<label for='pyro-confirm-pw'> Confirm Password </label>
+				<input
+					id='pyro-confirm-pw'
+					class='form-control'
+					type='password'
+					name='password2'
+					placeholder='Password'
+					required
+				/>
 			</div>
 
 			<div class='text-end'>
-				<button type='submit' class='btn btn-primary' action='/signup'>Become a Pyromancer</button>
+				<button class='btn btn-primary' type='submit' action='/signup'>
+					Become a Pyromancer </button>
 			</div>
-
 		</form>
-
 	</div>
 </div>

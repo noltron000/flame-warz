@@ -2,34 +2,24 @@
 	<!-- Just an image -->
 	<nav class='navbar navbar-light bg-light'>
 		<a class='navbar-brand' href='/'>
-			<img src='/assets/f-logo.svg' width='30' height='30' alt=''>
+			<img src='/assets/f-logo.svg' width='30' height='30' alt='' />
 		</a>
 	</nav>
 
 	<a class='navbar-brand' href='/'>
-		<h1>
-			FlameWarz
-		</h1>
+		<h1>FlameWarz</h1>
 	</a>
 	<div class='navbar-collapse collapse w-100 order-3 dual-collapse2'>
 		<ul class='navbar-nav ms-auto'>
 			{{#if authPyro}}
-			<li class='nav-item'>
-				<a class='btn' href='/pyros'>Pyros</a>
-			</li>
-			<li class='nav-item'>
-				<a class='btn' href='/logout'>Logout</a>
-			</li>
-			<li class='nav-item'>
-				<a class='btn btn-primary' href='/flares/new'>Make a Flare</a>
-			</li>
+				<li class='nav-item'><a class='btn' href='/pyros'> Pyros </a></li>
+				<li class='nav-item'><a class='btn' href='/logout'> Logout </a></li>
+				<li class='nav-item'>
+					<a class='btn btn-primary' href='/flames/new'> Make a Flame </a>
+				</li>
 			{{else}}
-			<li class='nav-item'>
-				<a class='btn' href='/login'>Login</a>
-			</li>
-			<li class='nav-item'>
-				<a class='btn btn-primary' href='/signup'>Sign Up</a>
-			</li>
+				<li class='nav-item'><a class='btn' href='/login'> Login </a></li>
+				<li class='nav-item'><a class='btn btn-primary' href='/signup'> Sign Up </a></li>
 			{{/if}}
 		</ul>
 	</div>

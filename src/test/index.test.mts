@@ -8,8 +8,8 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import server from '../server.mts'
 import {Ember} from '../models/ember.mts'
-import {Flare} from '../models/flare.mts'
-import {SubFlame} from '../models/subflame.mts'
+import {Bonfire} from '../models/bonfire.mts'
+import {Flame} from '../models/flame.mts'
 import {jwtSecret} from '../utils/env.mts'
 
 chai.use(chaiHttp)
@@ -36,12 +36,15 @@ describe('site', () => {
 			'not-a-token',
 		]
 
-		const accepted = await request.execute(server).get('/f/new').set('Cookie', `nToken=${valid}`)
+		const accepted = await request
+			.execute(server)
+			.get('/bonfires/new')
+			.set('Cookie', `nToken=${valid}`)
 		chai.expect(accepted).to.have.status(200)
 		for (const token of invalid) {
 			const response = await request
 				.execute(server)
-				.get('/f/new')
+				.get('/bonfires/new')
 				.set('Cookie', `nToken=${token}`)
 			chai.expect(response).to.have.status(401)
 			chai.expect(response.headers['set-cookie'][0]).to.include('nToken=;')
@@ -50,16 +53,16 @@ describe('site', () => {
 
 	it('rejects unauthenticated creation requests before saving', async () => {
 		let title: string | undefined
-		const subflameSave = mock.method(
-			SubFlame.prototype,
+		const bonfireSave = mock.method(
+			Bonfire.prototype,
 			'save',
-			async function (this: InstanceType<typeof SubFlame>) {
+			async function (this: InstanceType<typeof Bonfire>) {
 				title = this.title
 				return this
 			},
 		)
-		const flareSave = mock.method(Flare.prototype, 'save', async () => {
-			throw new Error('Unexpected flare save')
+		const flameSave = mock.method(Flame.prototype, 'save', async () => {
+			throw new Error('Unexpected flame save')
 		})
 		const emberSave = mock.method(Ember.prototype, 'save', async () => {
 			throw new Error('Unexpected ember save')
@@ -67,10 +70,10 @@ describe('site', () => {
 		const id = '507f1f77bcf86cd799439011'
 		const forged = jwt.sign({_id: id}, randomBytes(32).toString('hex'))
 		const paths = [
-			'/f/new',
-			'/flares/new',
-			`/flares/${id}/embers`,
-			`/flares/${id}/embers/${id}/replies`,
+			'/bonfires/new',
+			'/flames/new',
+			`/flames/${id}/embers`,
+			`/flames/${id}/embers/${id}/replies`,
 		]
 
 		for (const path of paths) {
@@ -83,20 +86,20 @@ describe('site', () => {
 				.send({})
 			chai.expect(invalid).to.have.status(401)
 		}
-		chai.expect(subflameSave.mock.callCount()).to.equal(0)
-		chai.expect(flareSave.mock.callCount()).to.equal(0)
+		chai.expect(bonfireSave.mock.callCount()).to.equal(0)
+		chai.expect(flameSave.mock.callCount()).to.equal(0)
 		chai.expect(emberSave.mock.callCount()).to.equal(0)
 
 		const valid = jwt.sign({_id: id}, jwtSecret)
 		const authenticated = await request
 			.execute(server)
-			.post('/f/new')
+			.post('/bonfires/new')
 			.set('Cookie', `nToken=${valid}`)
-			.send({title: 'Test', synopsis: 'Test'})
+			.send({title: 'Test', description: 'Test'})
 			.redirects(0)
 		chai.expect(authenticated).to.have.status(302)
-		chai.expect(authenticated.headers.location).to.equal('/f')
-		chai.expect(subflameSave.mock.callCount()).to.equal(1)
+		chai.expect(authenticated.headers.location).to.equal('/bonfires')
+		chai.expect(bonfireSave.mock.callCount()).to.equal(1)
 		chai.expect(title).to.equal('Test')
 	})
 
@@ -104,7 +107,10 @@ describe('site', () => {
 		for (const secret of [undefined, '', 'short']) {
 			const env: NodeJS.ProcessEnv = {
 				...process.env,
-				DOTENV_CONFIG_PATH: join(tmpdir(), `missing-env-${randomBytes(16).toString('hex')}`),
+				DOTENV_CONFIG_PATH: join(
+					tmpdir(),
+					`missing-env-${randomBytes(16).toString('hex')}`,
+				),
 			}
 			if (secret === undefined) delete env.SECRET
 			else env.SECRET = secret

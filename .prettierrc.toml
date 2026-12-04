@@ -1,4 +1,5 @@
 # Formatting
+plugins = ['@poliklot/prettier-plugin-handlebars']
 useTabs = true
 tabWidth = 2
 printWidth = 90
@@ -23,3 +24,9 @@ htmlWhitespaceSensitivity = 'ignore'
 # Embedded languages & prose
 embeddedLanguageFormatting = 'auto'
 proseWrap = 'preserve'
+
+[[overrides]]
+files = ['*.hbs', '*.handlebars']
+
+[overrides.options]
+parser = 'handlebars'

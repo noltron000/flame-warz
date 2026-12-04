@@ -6,7 +6,7 @@ const Schema = mongoose.Schema
 interface Ember {
 	content: string
 	embers: Array<Types.ObjectId | HydratedDocument<Ember>>
-	flare: Types.ObjectId | string
+	flame: Types.ObjectId | string
 	parent?: Types.ObjectId | string | null
 	author: Types.ObjectId | string
 	creation: Date
@@ -18,9 +18,9 @@ const EmberSchema = new Schema<Ember>({
 		type: String,
 		required: true,
 	},
-	flare: {
+	flame: {
 		type: Schema.Types.ObjectId,
-		ref: 'Flare',
+		ref: 'Flame',
 		required: true,
 		index: true,
 	},
