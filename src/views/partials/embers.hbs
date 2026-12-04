@@ -1,33 +1,50 @@
-<li>
-	<article class='card card-body'>
-		<header>
-			{{> jeers
-				flameId=@root.flame._id
-				emberId=this._id
-				jeers=this.jeers
-			}}
-			<p>{{ this.content }}</p>
-		</header>
-		{{#if this.embers}}
-			<ul class='list-unstyled vstack gap-3'>
-				{{#each this.embers}}
-					{{> embers}}
-				{{/each}}
-			</ul>
-		{{/if}}
-		<form
-			class='vstack gap-2'
-			action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
-			method='post'
-		>
-			<textarea
-				class='form-control'
-				rows='1'
-				name='content'
-				placeholder='Spark up an ember!'
-				aria-label='Reply to this ember'
-			></textarea>
-			<button class='btn btn-secondary align-self-start' type='submit'>Save</button>
-		</form>
-	</article>
-</li>
+<article class='card card-body'>
+	<p>{{ this.content }}</p>
+	<ul class='inline-list'>
+		<li>
+		{{> jeers
+			flameId=@root.flame._id
+			emberId=this._id
+			jeers=this.jeers
+		}}
+		</li>
+		<li>
+			<button
+				class='btn btn-primary btn-sm py-0'
+				type='button'
+				data-bs-toggle='collapse'
+				data-bs-target='#reply-form-{{ this._id }}'
+				aria-expanded='false'
+				aria-controls='reply-form-{{ this._id }}'
+			>
+				Reply
+			</button>
+		</li>
+	</ul>
+
+	<form
+		id='reply-form-{{ this._id }}'
+		class='collapse vstack gap-2 mt-2'
+		action='/flames/{{ @root.flame._id }}/embers/{{ this._id }}/replies'
+		method='post'
+	>
+		<textarea
+			class='form-control'
+			rows='1'
+			name='content'
+			placeholder='Spark up an ember!'
+			aria-label='Reply to this ember'
+		></textarea>
+		<button class='btn btn-primary btn-sm py-0 align-self-start' type='submit'>
+			Save
+		</button>
+	</form>
+
+	{{#if this.embers}}
+		<ul class='list-unstyled vstack gap-2 mt-2'>
+			{{#each this.embers}}
+				<li>{{> embers}}</li>
+			{{/each}}
+		</ul>
+	{{/if}}
+</article>

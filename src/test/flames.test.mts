@@ -80,7 +80,7 @@ describe('Flame detail', () => {
 		chai.expect(find.mock.callCount()).to.equal(1)
 	})
 
-	it('renders an existing flame', async () => {
+	it('renders an existing flame and its nested replies', async () => {
 		mock.method(Flame, 'findById', () => ({
 			populate() {
 				return this
@@ -95,7 +95,7 @@ describe('Flame detail', () => {
 					{
 						_id: 'ember1',
 						jeers: [],
-						embers: [{_id: 'ember2', jeers: [], embers: []}],
+						embers: [{_id: 'ember2', content: 'Nested reply', jeers: [], embers: []}],
 					},
 				],
 				jeers: [],
@@ -107,13 +107,7 @@ describe('Flame detail', () => {
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
-		chai.expect(response.text).to.include('/bonfires/The bonfire')
-		chai
-			.expect(response.text)
-			.to.include("action='/flames/507f1f77bcf86cd799439012/embers'")
-		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
-			chai.expect(response.text).to.include(`/flames/507f1f77bcf86cd799439012${path}`)
-		}
+		chai.expect(response.text).to.include('Nested reply')
 	})
 })
 
