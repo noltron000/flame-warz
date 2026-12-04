@@ -1,16 +1,18 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-8 col-sm-offset-8'>
 		<h2>Bonfires</h2>
-		<ul class='ps-0'>
+		<ul class='list-unstyled'>
 			{{#each bonfires}}
-				<div class='card mt-3 mb-3'>
-					<div class='card-body'>
-						<h3 class='card-title'>
-							<a href='/bonfires/{{ this._id }}'> {{ this.title }} </a>
-						</h3>
-						<p class='card-text'>{{ this.description }}</p>
+				<li>
+					<div class='card mt-3 mb-3'>
+						<div class='card-body'>
+							<h3 class='card-title'>
+								<a href='/bonfires/{{ this._id }}'> {{ this.title }} </a>
+							</h3>
+							<p class='card-text'>{{ this.description }}</p>
+						</div>
 					</div>
-				</div>
+				</li>
 			{{/each}}
 		</ul>
 	</div>

@@ -1,29 +1,31 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-8 col-sm-offset-2'>
 		<form action='/bonfires/new' method='post'>
-			<legend>New Bonfire</legend>
-			<div class='mb-3'>
-				<label for='bonfire-title'> Title </label>
-				<input
-					id='bonfire-title'
-					class='form-control'
-					type='text'
-					name='title'
-					placeholder='Title'
-				/>
-			</div>
-			<div class='mb-3'>
-				<label for='bonfire-description'> Description </label>
-				<textarea
-					id='bonfire-description'
-					class='form-control'
-					name='description'
-					placeholder='Title'
-				></textarea>
-			</div>
-			<div class='text-end'>
-				<button class='btn btn-primary' type='submit'> Burn It! </button>
-			</div>
+			<fieldset>
+				<legend>New Bonfire</legend>
+				<div class='mb-3'>
+					<label for='bonfire-title'> Title </label>
+					<input
+						id='bonfire-title'
+						class='form-control'
+						type='text'
+						name='title'
+						placeholder='Title'
+					/>
+				</div>
+				<div class='mb-3'>
+					<label for='bonfire-description'> Description </label>
+					<textarea
+						id='bonfire-description'
+						class='form-control'
+						name='description'
+						placeholder='Title'
+					></textarea>
+				</div>
+				<div class='text-end'>
+					<button class='btn btn-primary' type='submit'> Burn It! </button>
+				</div>
+			</fieldset>
 		</form>
 	</div>
 </div>

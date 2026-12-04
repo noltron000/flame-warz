@@ -1,34 +1,36 @@
 <div class='row justify-content-center'>
 	<div class='col-sm-8 col-sm-offset-2'>
 		<form action='/login' method='post'>
-			<legend>Account Login</legend>
+			<fieldset>
+				<legend>Account Login</legend>
 
-			<div class='mb-3'>
-				<label for='pyro-name'> Pyroname </label>
-				<input
-					id='pyro-name'
-					class='form-control'
-					type='text'
-					name='pyroname'
-					placeholder='Pyroname'
-				/>
-			</div>
+				<div class='mb-3'>
+					<label for='pyro-name'> Pyroname </label>
+					<input
+						id='pyro-name'
+						class='form-control'
+						type='text'
+						name='pyroname'
+						placeholder='Pyroname'
+					/>
+				</div>
 
-			<div class='mb-3'>
-				<label for='pyro-password'> Password </label>
-				<input
-					id='pyro-password'
-					class='form-control'
-					type='password'
-					name='password'
-					placeholder='Password'
-				/>
-			</div>
+				<div class='mb-3'>
+					<label for='pyro-password'> Password </label>
+					<input
+						id='pyro-password'
+						class='form-control'
+						type='password'
+						name='password'
+						placeholder='Password'
+					/>
+				</div>
 
-			<div class='text-end'>
-				<button class='btn btn-primary' type='submit' action='/login'> Bring on
-					<em> The Burn! </em> </button>
-			</div>
+				<div class='text-end'>
+					<button class='btn btn-primary' type='submit' action='/login'> Bring on
+						<em> The Burn! </em> </button>
+				</div>
+			</fieldset>
 		</form>
 	</div>
 </div>
