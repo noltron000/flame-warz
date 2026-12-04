@@ -1,7 +1,7 @@
 import {isValidObjectId} from 'mongoose'
 import {Bonfire} from '../../models/bonfire.mts'
 
-const loadFlameCardData = async <T extends {bonfire: string; jeers?: unknown[]}>(
+const loadFlameData = async <T extends {bonfire: string; jeers?: unknown[]}>(
 	flames: T[],
 ) => {
 	// Obtain unique bonfire ids used in these flames, and filter out invalid ones.
@@ -33,4 +33,4 @@ const loadFlameCardData = async <T extends {bonfire: string; jeers?: unknown[]}>
 	})
 }
 
-export {loadFlameCardData}
+export {loadFlameData}
