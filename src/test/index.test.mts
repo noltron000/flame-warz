@@ -21,7 +21,12 @@ describe('site', () => {
 	})
 
 	it('serves static assets', async () => {
-		for (const asset of ['/assets/f-logo.svg', '/assets/arrowdownred.png']) {
+		for (const asset of [
+			'/assets/f-logo.svg',
+			'/assets/arrowdownred.png',
+			'/vendor/bootstrap/css/bootstrap.min.css',
+			'/vendor/bootstrap/js/bootstrap.bundle.min.js',
+		]) {
 			const response = await request.execute(server).get(asset)
 			chai.expect(response).to.have.status(200)
 		}

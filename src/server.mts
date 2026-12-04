@@ -54,6 +54,7 @@ const port = 3000
 
 // serve static or public folder
 app.use(express.static(join('src', 'static')))
+app.use('/vendor/bootstrap', express.static(join('node_modules', 'bootstrap', 'dist')))
 
 // set up handlebars
 app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
