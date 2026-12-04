@@ -1,5 +1,28 @@
 <section aria-labelledby='flames-heading'>
-	<h2 id='flames-heading'>Flames</h2>
+	<header
+		class='
+			d-flex
+			flex-column
+			flex-sm-row
+			align-items-start
+			align-items-sm-center
+			justify-content-between
+			gap-2
+			mb-3
+		'
+	>
+		<h2 id='flames-heading' class='mb-0'>Flames</h2>
+		{{#if authPyro}}
+			<a class='btn btn-primary' href='/flames/new'>
+				Create Flame
+			</a>
+		{{else}}
+			<a class='btn btn-outline-primary' href='/login'>
+				Log In to Create a Flame
+			</a>
+		{{/if}}
+	</header>
+
 	<ul class='list-unstyled vstack gap-3'>
 		{{#each flames}}
 			<li>

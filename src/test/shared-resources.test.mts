@@ -109,8 +109,6 @@ describe('consolidated FlameWarz features', () => {
 			.get('/bonfires/bonfire1')
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
-		const newFlame = await request.execute(app).get('/flames/new?bonfire=bonfire1')
-		chai.expect(newFlame.text).to.include("<option value='bonfire1' selected>")
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')
@@ -136,6 +134,18 @@ describe('consolidated FlameWarz features', () => {
 		chai.expect(response.text).to.include('Description')
 		chai.expect(response.text).to.include("href='/flames/flame1'>A flame</a>")
 		chai.expect(response.text).to.include('No flames yet.')
+	})
+
+	it('links from a bonfire to a preselected flame creation form', async () => {
+		const signedIn = await request
+			.execute(app)
+			.get('/bonfires/bonfire1')
+			.set('x-test-auth', 'yes')
+		const flameUrl = signedIn.text.match(/href='(\/flames\/new\?bonfire=[^']+)'/)?.[1]
+		chai.expect(flameUrl).to.equal('/flames/new?bonfire=bonfire1')
+		if (!flameUrl) throw new Error('Missing flame creation link')
+		const form = await request.execute(app).get(flameUrl).set('x-test-auth', 'yes')
+		chai.expect(form.text).to.match(/<option\s+value='bonfire1'\s+selected\s*>/)
 	})
 
 	it('records jeers on flames and embers', async () => {
