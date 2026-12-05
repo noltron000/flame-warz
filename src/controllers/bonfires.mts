@@ -4,6 +4,7 @@ import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {loadFlameData} from './utils/flameData.mts'
+import {getDateMetadata} from '../utils/dateFormatting.mts'
 
 const bonfires = (app: Express): void => {
 	app.get('/bonfires', async (req, res) => {
@@ -57,7 +58,11 @@ const bonfires = (app: Express): void => {
 				},
 			},
 		])
-		res.render(join('bonfires', 'index'), {bonfires})
+		const bonfireCards = bonfires.map((bonfire) => ({
+			...bonfire,
+			...getDateMetadata(bonfire.creation, bonfire.updation),
+		}))
+		res.render(join('bonfires', 'index'), {bonfires: bonfireCards})
 	})
 
 	app.get('/bonfires/new', (req, res) => {

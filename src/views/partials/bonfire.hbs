@@ -3,14 +3,15 @@
 		<h3><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
 		<ul class='inline-list text-secondary small'>
 			<li>
-				<a
-					class='btn btn-light btn-sm py-0'
-					href='/pyros/{{ this.author.pyroname }}'
-				>
+				<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
 					<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
 				</a>
 			</li>
 			<li class='separated'>{{ this.flameCount }} Flames</li>
+			<li class='separated'>
+				Created
+				<time datetime='{{ this.creationDate.datetime }}'> {{ this.creationDate.label }} </time>
+			</li>
 		</ul>
 	</header>
 	<p>{{ this.description }}</p>

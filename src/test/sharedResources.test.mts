@@ -56,6 +56,7 @@ describe('consolidated FlameWarz features', () => {
 				_id: 'bonfire1',
 				title: 'Original',
 				description: 'Description',
+				creation: new Date('2024-01-02T00:00:00.000Z'),
 				author: {pyroname: 'test-pyro'},
 				flames: [{_id: 'flame1', title: 'A flame'}],
 				flameCount: 4,
@@ -64,6 +65,8 @@ describe('consolidated FlameWarz features', () => {
 				_id: 'bonfire2',
 				title: 'Another',
 				description: 'Empty',
+				creation: new Date('2024-01-03T00:00:00.000Z'),
+				author: {pyroname: 'test-pyro'},
 				flames: [],
 				flameCount: 0,
 			},
@@ -146,7 +149,8 @@ describe('consolidated FlameWarz features', () => {
 		const response = await request.execute(app).get('/bonfires')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include("href='/bonfires/bonfire1'")
-		chai.expect(response.text).to.include("href='/pyros/test-pyro'")
+		chai.expect(response.text.match(/href='\/pyros\/test-pyro'/g)).to.have.lengthOf(2)
+		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Description')
 		chai.expect(response.text).to.include("href='/flames/flame1'>A flame</a>")
 		chai.expect(response.text).to.include('4 Flames')
@@ -155,6 +159,7 @@ describe('consolidated FlameWarz features', () => {
 	})
 
 	it('records the creator when creating a Bonfire', async () => {
+		chai.expect(Bonfire.schema.path('author')?.options.required).to.equal(true)
 		let savedAuthor: unknown
 		mock.method(
 			Bonfire.prototype,
