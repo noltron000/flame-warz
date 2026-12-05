@@ -78,10 +78,18 @@ const bonfires = (app: Express): void => {
 	})
 
 	app.get('/bonfires/:id', async (req, res) => {
-		const bonfire = await Bonfire.findById(req.params.id).lean()
+		const bonfire = await Bonfire.findById(req.params.id).populate('author').lean()
+		if (!bonfire) return res.status(404).send({error: 'bonfire not found'})
 		const flames = await Flame.find({bonfire: req.params.id}).populate('author').lean()
 		const flameCards = await loadFlameData(flames)
-		res.render(join('bonfires', 'show'), {bonfire, flames: flameCards})
+		res.render(join('bonfires', 'show'), {
+			bonfire: {
+				...bonfire,
+				...getDateMetadata(bonfire.creation, bonfire.updation),
+				flameCount: flames.length,
+			},
+			flames: flameCards,
+		})
 	})
 
 	app.get('/bonfires/:id/edit', async (req, res) => {

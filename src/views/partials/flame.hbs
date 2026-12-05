@@ -3,12 +3,23 @@
 		class='card card-body'
 	{{/unless}}
 >
-	<header>
+	<header class="mb-2">
 		{{#if showFull}}
-			<h2 id='flame-heading'>{{ this.title }}</h2>
+			<div class='d-flex align-items-center gap-2'>
+				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
+				{{#if @root.authPyro}}
+					<a
+						class='btn btn-outline-primary text-nowrap flex-shrink-0'
+						href='/flames/{{ this._id }}/edit'
+					>
+						Edit Flame
+					</a>
+				{{/if}}
+			</div>
 		{{else}}
-			<h3><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+			<h3 class="mb-1"><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
 		{{/if}}
+
 		<ul class='inline-list text-secondary small'>
 			<li>
 				<nav class='btn-group' role='group'>
@@ -33,7 +44,7 @@
 					jeers=this.jeers
 				}}
 			</li>
-			<li class='separated'>{{ this.embers.length }} Embers Sparked</li>
+			<li class='separated'>{{ this.embers.length }} Embers</li>
 			<li class='separated'>
 				Created
 				<time datetime='{{ this.creationDate.datetime }}'>
@@ -50,6 +61,7 @@
 			{{/if}}
 		</ul>
 	</header>
+
 	<p>{{ this.body }}</p>
 	{{#if showFull}}
 		<hr />

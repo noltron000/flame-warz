@@ -39,7 +39,15 @@ flames(app)
 embers(app)
 
 describe('consolidated FlameWarz features', () => {
-	let bonfire: {_id: string; id: string; title: string; description: string}
+	let bonfire: {
+		_id: string
+		id: string
+		title: string
+		description: string
+		author: {pyroname: string}
+		creation: Date
+		updation: Date
+	}
 	let flame: {id: string; jeers: string[]; save(): Promise<unknown>}
 	let ember: {id: string; jeers: string[]; save(): Promise<unknown>}
 
@@ -101,6 +109,9 @@ describe('consolidated FlameWarz features', () => {
 			id: 'bonfire1',
 			title: 'Original',
 			description: 'Description',
+			author: {pyroname: 'bonfire-author'},
+			creation: new Date('2024-01-02T00:00:00.000Z'),
+			updation: new Date('2024-01-03T00:00:00.000Z'),
 		}
 		flame = {
 			id: 'flame1',
@@ -127,6 +138,11 @@ describe('consolidated FlameWarz features', () => {
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
 		chai.expect(page.text).to.include('/pyros/test-pyro')
+		chai.expect(page.text).to.include('/pyros/bonfire-author')
+		chai.expect(page.text).to.include('1 Flames')
+		chai.expect(page.text).to.include('Jan 2, 2024')
+		chai.expect(page.text).to.include('Jan 3, 2024')
+		chai.expect(page.text).to.include('Description')
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')
@@ -152,7 +168,7 @@ describe('consolidated FlameWarz features', () => {
 		chai.expect(response.text.match(/href='\/pyros\/test-pyro'/g)).to.have.lengthOf(2)
 		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Description')
-		chai.expect(response.text).to.include("href='/flames/flame1'>A flame</a>")
+		chai.expect(response.text).to.match(/href='\/flames\/flame1'\s*>A flame<\/a>/)
 		chai.expect(response.text).to.include('4 Flames')
 		chai.expect(response.text).to.include('0 Flames')
 		chai.expect(response.text).to.include('No flames yet.')
