@@ -17,11 +17,15 @@
 	<p>{{ this.description }}</p>
 	{{#if this.flames}}
 		<h4>Recent flames</h4>
-		<ul>
+		<nav
+			class='list-group d-inline-flex align-self-start mw-100 border-0'
+			aria-label='Recent flames for {{ this.title }}'
+		>
 			{{#each this.flames}}
-				<li><a href='/flames/{{ this._id }}'>{{ this.title }}</a></li>
+				<a class='list-group-item list-group-item-action' href='/flames/{{ this._id }}'
+				>{{ this.title }}</a>
 			{{/each}}
-		</ul>
+		</nav>
 	{{else}}
 		<p>No flames yet.</p>
 	{{/if}}
