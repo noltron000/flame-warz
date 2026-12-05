@@ -90,10 +90,18 @@ describe('Ember references', () => {
 			}
 			chai.expect(newest.content).to.equal('newer')
 			chai.expect(oldest.content).to.equal('root')
+			if (typeof oldest.author !== 'object' || !('pyroname' in oldest.author)) {
+				throw new Error('Ember author was not populated')
+			}
+			chai.expect(oldest.author.pyroname).to.equal('test')
 			chai.expect(oldest.embers).to.have.lengthOf(1)
 			const nested = oldest.embers[0]
 			if (!('content' in nested)) throw new Error('Reply was not populated')
 			chai.expect(nested.content).to.equal('reply')
+			if (typeof nested.author !== 'object' || !('pyroname' in nested.author)) {
+				throw new Error('Nested ember author was not populated')
+			}
+			chai.expect(nested.author.pyroname).to.equal('test')
 
 			const foundPyro = await PyroModel.findById(author).lean()
 			if (!foundPyro) throw new Error('Pyro was not found')
@@ -104,6 +112,18 @@ describe('Ember references', () => {
 			if (!('content' in listed.embers[0]))
 				throw new Error('Flame embers were not populated')
 			chai.expect(listed.embers[0].content).to.equal('newer')
+
+			const timestamped = await new EmberModel({
+				content: 'timestamped',
+				author,
+				flame,
+			}).save()
+			const creationTime = timestamped.creation.getTime()
+			chai.expect(timestamped.updation?.getTime()).to.equal(creationTime)
+			await new Promise((resolve) => setTimeout(resolve, 5))
+			timestamped.content = 'updated'
+			await timestamped.save()
+			chai.expect(timestamped.updation?.getTime()).to.be.greaterThan(creationTime)
 		} finally {
 			try {
 				for (const collection of created.reverse()) {

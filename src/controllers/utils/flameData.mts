@@ -1,7 +1,17 @@
 import {isValidObjectId} from 'mongoose'
 import {Bonfire} from '../../models/bonfire.mts'
+import {formatEmberDates} from '../../models/ember.mts'
+import {getDateMetadata} from '../../utils/dateFormatting.mts'
 
-const loadFlameData = async <T extends {bonfire: string; jeers?: unknown[]}>(
+const loadFlameData = async <
+	T extends {
+		bonfire: string
+		jeers?: unknown[]
+		creation?: Date
+		updation?: Date
+		embers?: unknown[]
+	},
+>(
 	flames: T[],
 ) => {
 	// Obtain unique bonfire ids used in these flames, and filter out invalid ones.
@@ -23,12 +33,15 @@ const loadFlameData = async <T extends {bonfire: string; jeers?: unknown[]}>(
 		const bonfireTitle = titles.get(flame.bonfire.toLowerCase())
 		const jeerCount = flame.jeers?.length ?? 0
 		const emberCount = 0 // TODO: Count all embers, including replies.
+		const embers = flame.embers?.map(formatEmberDates)
 
 		return {
 			...flame,
 			bonfireTitle,
 			emberCount,
 			jeerCount,
+			...getDateMetadata(flame.creation, flame.updation),
+			embers,
 		}
 	})
 }

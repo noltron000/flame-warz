@@ -5,6 +5,7 @@ import {engine} from 'express-handlebars'
 import {mock} from 'node:test'
 import {fileURLToPath} from 'node:url'
 import {Bonfire} from '../models/bonfire.mts'
+import {Ember} from '../models/ember.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {flames} from '../controllers/flames.mts'
@@ -17,7 +18,8 @@ app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
 app.use((req, res, next) => {
-	req.pyro = {_id: '507f1f77bcf86cd799439011'}
+	req.pyro =
+		req.get('x-test-auth') === 'anonymous' ? null : {_id: '507f1f77bcf86cd799439011'}
 	res.locals.authPyro = req.pyro
 	next()
 })
@@ -34,6 +36,25 @@ const createFlame = () =>
 			bonfire: 'test',
 		})
 		.redirects(0)
+
+it('requires creation and initializes optional update timestamps for Flames, Bonfires, and Embers', async () => {
+	const author = '507f1f77bcf86cd799439011'
+	const flame = new Flame({title: 'A flame', body: 'A body', bonfire: 'test', author})
+	const bonfire = new Bonfire({title: 'A bonfire', description: 'A description', author})
+	const ember = new Ember({content: 'An ember', flame: author, author})
+
+	await Promise.all([flame.validate(), bonfire.validate(), ember.validate()])
+
+	chai.expect(Flame.schema.path('creation')?.options.required).to.equal(true)
+	chai.expect(Flame.schema.path('updation')?.options.required).to.be.undefined
+	chai.expect(Bonfire.schema.path('creation')?.options.required).to.equal(true)
+	chai.expect(Bonfire.schema.path('updation')?.options.required).to.be.undefined
+	chai.expect(Ember.schema.path('creation')?.options.required).to.equal(true)
+	chai.expect(Ember.schema.path('updation')?.options.required).to.be.undefined
+	for (const doc of [flame, bonfire, ember]) {
+		chai.expect(doc.creation.getTime()).to.equal(doc.updation?.getTime())
+	}
+})
 
 it('shows bonfire names in the flame index and handles missing bonfires', async () => {
 	const bonfireId = '507f1f77bcf86cd799439011'
@@ -80,7 +101,9 @@ describe('Flame detail', () => {
 		chai.expect(find.mock.callCount()).to.equal(1)
 	})
 
-	it('renders an existing flame', async () => {
+	it('renders an existing flame and its nested replies', async () => {
+		const creation = new Date('2024-01-02T00:00:00.000Z')
+		let updation = new Date('2024-01-03T00:00:00.000Z')
 		mock.method(Flame, 'findById', () => ({
 			populate() {
 				return this
@@ -90,12 +113,28 @@ describe('Flame detail', () => {
 				title: 'Existing flame',
 				body: 'Example',
 				bonfire: '507f1f77bcf86cd799439011',
+				creation,
+				updation,
 				author: {pyroname: 'test'},
 				embers: [
 					{
 						_id: 'ember1',
+						content: 'Parent ember',
+						author: {pyroname: 'ember-author'},
+						creation: new Date('2024-01-04T00:00:00.000Z'),
+						updation: new Date('2024-01-05T00:00:00.000Z'),
 						jeers: [],
-						embers: [{_id: 'ember2', jeers: [], embers: []}],
+						embers: [
+							{
+								_id: 'ember2',
+								author: {pyroname: 'nested-ember-author'},
+								content: 'Nested reply',
+								creation: new Date('2024-01-06T00:00:00.000Z'),
+								updation: new Date('2024-01-06T00:00:00.000Z'),
+								jeers: [],
+								embers: [],
+							},
+						],
 					},
 				],
 				jeers: [],
@@ -107,13 +146,37 @@ describe('Flame detail', () => {
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
-		chai.expect(response.text).to.include('/bonfires/The bonfire')
-		chai
-			.expect(response.text)
-			.to.include("action='/flames/507f1f77bcf86cd799439012/embers'")
-		for (const path of ['/jeers', '/embers/ember1/jeers', '/embers/ember2/jeers']) {
-			chai.expect(response.text).to.include(`/flames/507f1f77bcf86cd799439012${path}`)
-		}
+		chai.expect(response.text).to.include('Nested reply')
+		chai.expect(response.text).to.include('Created')
+		chai.expect(response.text).to.include('Jan 2, 2024')
+		chai.expect(response.text).to.include('Updated')
+		chai.expect(response.text).to.include('Jan 3, 2024')
+		chai.expect(response.text).to.include('Jan 4, 2024')
+		chai.expect(response.text).to.include('Jan 5, 2024')
+		chai.expect(response.text).to.include('Jan 6, 2024')
+		chai.expect(response.text).to.match(/\b1\s+Embers\b/)
+		chai.expect(response.text).to.match(/\b0\s+Embers\b/)
+		chai.expect(response.text).not.to.include('Updated Jan 6, 2024')
+		chai.expect(response.text).to.include("href='/pyros/ember-author'")
+		chai.expect(response.text).to.include("href='/pyros/nested-ember-author'")
+		chai.expect(response.text).not.to.include('Log in to Reply')
+		chai.expect(response.text).not.to.match(/<button[^>]*\bdisabled\b/)
+		chai.expect(response.text).to.include('Save')
+		chai.expect(response.text).not.to.match(/<textarea[^>]*\bdisabled\b/)
+
+		const anonymous = await request
+			.execute(app)
+			.get('/flames/507f1f77bcf86cd799439012')
+			.set('x-test-auth', 'anonymous')
+		chai.expect(anonymous).to.have.status(200)
+		chai.expect(anonymous.text).to.include("href='/login'>Log in to Reply</a>")
+		chai.expect(anonymous.text).to.match(/<button[^>]*\bdisabled\b/)
+		chai.expect(anonymous.text).to.match(/<textarea[^>]*\bdisabled\b/)
+		chai.expect(anonymous.text).not.to.include('Save')
+
+		updation = creation
+		const unchanged = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
+		chai.expect(unchanged.text).not.to.include('Updated Jan 3, 2024')
 	})
 })
 

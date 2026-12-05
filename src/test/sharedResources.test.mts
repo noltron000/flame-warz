@@ -27,7 +27,10 @@ app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
 app.use((req, res, next) => {
-	req.pyro = req.get('x-test-auth') ? {_id: 'test-pyro'} : null
+	const auth = req.get('x-test-auth')
+	req.pyro = auth
+		? {_id: auth === 'bonfire-owner' ? '507f1f77bcf86cd799439011' : 'test-pyro'}
+		: null
 	res.locals.authPyro = req.pyro
 	next()
 })
@@ -36,7 +39,15 @@ flames(app)
 embers(app)
 
 describe('consolidated FlameWarz features', () => {
-	let bonfire: {_id: string; id: string; title: string; description: string}
+	let bonfire: {
+		_id: string
+		id: string
+		title: string
+		description: string
+		author: {pyroname: string}
+		creation: Date
+		updation: Date
+	}
 	let flame: {id: string; jeers: string[]; save(): Promise<unknown>}
 	let ember: {id: string; jeers: string[]; save(): Promise<unknown>}
 
@@ -53,9 +64,20 @@ describe('consolidated FlameWarz features', () => {
 				_id: 'bonfire1',
 				title: 'Original',
 				description: 'Description',
+				creation: new Date('2024-01-02T00:00:00.000Z'),
+				author: {pyroname: 'test-pyro'},
 				flames: [{_id: 'flame1', title: 'A flame'}],
+				flameCount: 4,
 			},
-			{_id: 'bonfire2', title: 'Another', description: 'Empty', flames: []},
+			{
+				_id: 'bonfire2',
+				title: 'Another',
+				description: 'Empty',
+				creation: new Date('2024-01-03T00:00:00.000Z'),
+				author: {pyroname: 'test-pyro'},
+				flames: [],
+				flameCount: 0,
+			},
 		])
 		mock.method(
 			Bonfire,
@@ -87,6 +109,9 @@ describe('consolidated FlameWarz features', () => {
 			id: 'bonfire1',
 			title: 'Original',
 			description: 'Description',
+			author: {pyroname: 'bonfire-author'},
+			creation: new Date('2024-01-02T00:00:00.000Z'),
+			updation: new Date('2024-01-03T00:00:00.000Z'),
 		}
 		flame = {
 			id: 'flame1',
@@ -113,6 +138,11 @@ describe('consolidated FlameWarz features', () => {
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
 		chai.expect(page.text).to.include('/pyros/test-pyro')
+		chai.expect(page.text).to.include('/pyros/bonfire-author')
+		chai.expect(page.text).to.include('1 Flames')
+		chai.expect(page.text).to.include('Jan 2, 2024')
+		chai.expect(page.text).to.include('Jan 3, 2024')
+		chai.expect(page.text).to.include('Description')
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')
@@ -135,9 +165,35 @@ describe('consolidated FlameWarz features', () => {
 		const response = await request.execute(app).get('/bonfires')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include("href='/bonfires/bonfire1'")
+		chai.expect(response.text.match(/href='\/pyros\/test-pyro'/g)).to.have.lengthOf(2)
+		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Description')
-		chai.expect(response.text).to.include("href='/flames/flame1'>A flame</a>")
+		chai.expect(response.text).to.match(/href='\/flames\/flame1'\s*>A flame<\/a>/)
+		chai.expect(response.text).to.include('4 Flames')
+		chai.expect(response.text).to.include('0 Flames')
 		chai.expect(response.text).to.include('No flames yet.')
+	})
+
+	it('records the creator when creating a Bonfire', async () => {
+		chai.expect(Bonfire.schema.path('author')?.options.required).to.equal(true)
+		let savedAuthor: unknown
+		mock.method(
+			Bonfire.prototype,
+			'save',
+			async function (this: InstanceType<typeof Bonfire>) {
+				savedAuthor = this.author
+				return this
+			},
+		)
+		const response = await request
+			.execute(app)
+			.post('/bonfires/new')
+			.set('x-test-auth', 'bonfire-owner')
+			.type('form')
+			.send({title: 'Owned', description: 'Created by a Pyro'})
+			.redirects(0)
+		chai.expect(response).to.redirectTo('/bonfires')
+		chai.expect(String(savedAuthor)).to.equal('507f1f77bcf86cd799439011')
 	})
 
 	it('links from a bonfire to a preselected flame creation form', async () => {

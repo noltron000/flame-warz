@@ -1,40 +1,5 @@
-<section aria-labelledby='bonfire-heading'>
-	<header
-		class='
-			d-flex
-			flex-column
-			flex-sm-row
-			align-items-start
-			align-items-sm-center
-			justify-content-between
-			gap-2
-			mb-3
-		'
-	>
-		<h2 id='bonfire-heading' class='mb-0'>{{ bonfire.title }}</h2>
-		{{#if authPyro}}
-			<nav class='d-flex flex-wrap gap-2' aria-label='Bonfire actions'>
-				<a class='btn btn-outline-primary' href='/bonfires/{{ bonfire._id }}/edit'>
-					Edit Bonfire
-				</a>
-				<a class='btn btn-primary' href='/flames/new?bonfire={{ bonfire._id }}'>
-					Create Flame
-				</a>
-			</nav>
-		{{else}}
-			<a class='btn btn-outline-primary' href='/login'>
-				Log In to Create a Flame
-			</a>
-		{{/if}}
-	</header>
-
-	<ul class='list-unstyled vstack gap-3'>
-		{{#each flames}}
-			<li>
-				{{> flame
-					this
-				}}
-			</li>
-		{{/each}}
-	</ul>
-</section>
+{{> bonfire
+	bonfire
+	flames=flames
+	showFull=true
+}}
