@@ -72,10 +72,13 @@
 			{{/if}}
 		</section>
 	{{else if this.embers}}
+		<h4>Recent Embers</h4>
 		<ul>
 			{{#each this.embers}}
 				<li>{{ this.content }}</li>
 			{{/each}}
 		</ul>
+	{{else}}
+		<p>No embers to show yet.</p>
 	{{/if}}
 </article>
