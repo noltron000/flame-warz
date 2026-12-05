@@ -48,9 +48,6 @@ describe('consolidated FlameWarz features', () => {
 		creation: Date
 		updation: Date
 	}
-	let flame: {id: string; jeers: string[]; save(): Promise<unknown>}
-	let ember: {id: string; jeers: string[]; save(): Promise<unknown>}
-
 	beforeEach(() => {
 		mock.method(Bonfire, 'findById', () => query(bonfire))
 		mock.method(Bonfire, 'find', () =>
@@ -87,7 +84,6 @@ describe('consolidated FlameWarz features', () => {
 				return Promise.resolve(bonfire)
 			},
 		)
-		mock.method(Flame, 'findById', async () => flame)
 		mock.method(Flame, 'find', () =>
 			query([
 				{
@@ -100,7 +96,6 @@ describe('consolidated FlameWarz features', () => {
 				},
 			]),
 		)
-		mock.method(Ember, 'findById', async () => ember)
 	})
 
 	beforeEach(() => {
@@ -112,20 +107,6 @@ describe('consolidated FlameWarz features', () => {
 			author: {pyroname: 'bonfire-author'},
 			creation: new Date('2024-01-02T00:00:00.000Z'),
 			updation: new Date('2024-01-03T00:00:00.000Z'),
-		}
-		flame = {
-			id: 'flame1',
-			jeers: [],
-			async save() {
-				return this
-			},
-		}
-		ember = {
-			id: 'ember1',
-			jeers: [],
-			async save() {
-				return this
-			},
 		}
 	})
 
@@ -209,7 +190,23 @@ describe('consolidated FlameWarz features', () => {
 	})
 
 	it('records jeers on flames and embers', async () => {
-		for (const target of ['/flames/flame1/jeers', '/flames/flame1/embers/ember1/jeers']) {
+		const flameId = '507f1f77bcf86cd799439012'
+		const emberId = '507f1f77bcf86cd799439013'
+		const flame = {
+			id: flameId,
+			jeers: [] as string[],
+			async save() {
+				return this
+			},
+		}
+		mock.method(Flame, 'findById', async () => flame)
+		const emberUpdate = mock.method(Ember, 'findOneAndUpdate', async () => ({
+			id: emberId,
+		}))
+		for (const target of [
+			`/flames/${flameId}/jeers`,
+			`/flames/${flameId}/embers/${emberId}/jeers`,
+		]) {
 			const denied = await request.execute(app).post(target)
 			chai.expect(denied).to.have.status(401)
 			const response = await request
@@ -217,9 +214,18 @@ describe('consolidated FlameWarz features', () => {
 				.post(target)
 				.set('x-test-auth', 'yes')
 				.redirects(0)
-			chai.expect(response).to.redirectTo('/flames/flame1')
+			chai.expect(response).to.redirectTo(`/flames/${flameId}`)
 		}
+		const update = {$addToSet: {jeers: 'test-pyro'}}
 		chai.expect(flame.jeers).to.deep.equal(['test-pyro'])
-		chai.expect(ember.jeers).to.deep.equal(['test-pyro'])
+		chai
+			.expect(emberUpdate.mock.calls[0].arguments)
+			.to.deep.equal([{_id: emberId, flame: flameId}, update, {timestamps: false}])
+		const invalid = await request
+			.execute(app)
+			.post(`/flames/${flameId}/embers/not-an-id/jeers`)
+			.set('x-test-auth', 'yes')
+		chai.expect(invalid).to.have.status(404)
+		chai.expect(emberUpdate.mock.callCount()).to.equal(1)
 	})
 })
