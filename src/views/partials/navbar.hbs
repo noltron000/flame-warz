@@ -1,26 +1,20 @@
-<nav class='navbar navbar-expand-lg navbar-light bg-light'>
-	<!-- Just an image -->
-	<nav class='navbar navbar-light bg-light'>
-		<a class='navbar-brand' href='/'>
-			<img src='/assets/f-logo.svg' width='30' height='30' alt='' />
-		</a>
-	</nav>
-
+<nav class='navbar bg-light px-3 gap-2' aria-label='Primary navigation'>
 	<a class='navbar-brand' href='/'>
-		<h1>FlameWarz</h1>
+		<img src='/assets/f-logo.svg' width='30' height='30' alt='' />
+		FlameWarz
 	</a>
-	<div class='navbar-collapse collapse w-100 order-3 dual-collapse2'>
-		<ul class='navbar-nav ms-auto'>
-			{{#if authPyro}}
-				<li class='nav-item'><a class='btn' href='/pyros'> Pyros </a></li>
-				<li class='nav-item'><a class='btn' href='/logout'> Logout </a></li>
-				<li class='nav-item'>
-					<a class='btn btn-primary' href='/flames/new'> Make a Flame </a>
-				</li>
-			{{else}}
-				<li class='nav-item'><a class='btn' href='/login'> Login </a></li>
-				<li class='nav-item'><a class='btn btn-primary' href='/signup'> Sign Up </a></li>
-			{{/if}}
-		</ul>
-	</div>
+
+	<ul class='nav gap-2'>
+		<li><a class='btn btn-link text-decoration-none' href='/bonfires'>Bonfires</a></li>
+		<li><a class='btn btn-link text-decoration-none' href='/flames'>Flames</a></li>
+		<li><a class='btn btn-link text-decoration-none' href='/pyros'>Pyros</a></li>
+		<li class='vr mx-1' aria-hidden='true'></li>
+		{{#if authPyro}}
+			<li><a class='btn btn-light' href='/logout'>Sign Out</a></li>
+			<li><a class='btn btn-outline-primary' href='/pyro/{{ authPyro._id }}'>My Account</a></li>
+		{{else}}
+			<li><a class='btn btn-outline-primary' href='/login'>Log In</a></li>
+			<li><a class='btn btn-primary' href='/signup'>Sign Up</a></li>
+		{{/if}}
+	</ul>
 </nav>

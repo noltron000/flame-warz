@@ -1,0 +1,80 @@
+<article
+	{{#unless showFull}}
+		class='card card-body'
+	{{/unless}}
+>
+	<header class='mb-2'>
+		{{#if showFull}}
+			<div class='d-flex align-items-center gap-2'>
+				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
+				{{#if @root.authPyro}}
+					<nav class='d-flex flex-wrap gap-2' aria-label='Bonfire actions'>
+						<a
+							class='btn btn-outline-primary text-nowrap'
+							href='/bonfires/{{ this._id }}/edit'
+						>
+							Edit Bonfire
+						</a>
+						<a
+							class='btn btn-primary text-nowrap'
+							href='/flames/new?bonfire={{ this._id }}'
+						>
+							Create Flame
+						</a>
+					</nav>
+				{{else}}
+					<a class='btn btn-outline-primary' href='/login'>
+						Log In to Create a Flame
+					</a>
+				{{/if}}
+			</div>
+		{{else}}
+			<h3 class="mb-1"><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
+		{{/if}}
+
+		<ul class='inline-list text-secondary small'>
+			<li>
+				<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
+					<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
+				</a>
+			</li>
+			<li class='separated'>{{ this.flameCount }} Flames</li>
+			<li class='separated'>
+				Created
+				<time datetime='{{ this.creationDate.datetime }}'> {{ this.creationDate.label }} </time>
+			</li>
+			{{#if this.updationDate}}
+				<li class='separated'>
+					Updated
+					<time datetime='{{ this.updationDate.datetime }}'> {{ this.updationDate.label }} </time>
+				</li>
+			{{/if}}
+		</ul>
+	</header>
+
+	<p>{{ this.description }}</p>
+	{{#if showFull}}
+		<ul class='list-unstyled vstack gap-3'>
+			{{#each this.flames}}
+				<li>
+					{{> flame
+						this
+					}}
+				</li>
+			{{/each}}
+		</ul>
+	{{else if this.flames}}
+		<h4>Recent Flames</h4>
+		<nav
+			class='list-group d-inline-flex align-self-start mw-100 border-0'
+			aria-label='Recent flames for {{ this.title }}'
+		>
+			{{#each this.flames}}
+				<a class='list-group-item list-group-item-action' href='/flames/{{ this._id }}'
+				>{{ this.title }}</a>
+			{{/each}}
+		</nav>
+	{{else}}
+		<p>No flames yet.</p>
+	{{/if}}
+</article>

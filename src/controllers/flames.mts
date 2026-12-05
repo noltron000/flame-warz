@@ -4,11 +4,15 @@ import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
+import {loadFlameData} from './utils/flameData.mts'
 
 const flames = (app: Express): void => {
 	app.get('/flames', async (req, res) => {
+		// Obtain all flames from the database.
 		const flames = await Flame.find({}).populate('author').lean()
-		res.render(join('flames', 'index'), {flames})
+
+		const flameCards = await loadFlameData(flames)
+		res.render(join('flames', 'index'), {flames: flameCards})
 	})
 
 	app.get('/flames/new', async (req, res) => {
@@ -44,15 +48,21 @@ const flames = (app: Express): void => {
 		}
 		const flame = await Flame.findById(req.params.id).populate('author').lean()
 		if (!flame) return res.status(404).send({error: 'flame not found'})
-		res.render(join('flames', 'show.hbs'), {flame})
+		const [flameCard] = await loadFlameData([flame])
+		res.render(join('flames', 'show.hbs'), {flame: flameCard})
 	})
 
 	app.post('/flames/:flameId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const flame = await Flame.findById(req.params.flameId)
+		if (!isValidObjectId(req.params.flameId)) {
+			return res.status(404).send({error: 'flame not found'})
+		}
+		const flame = await Flame.findOneAndUpdate(
+			{_id: req.params.flameId},
+			{$addToSet: {jeers: req.pyro._id}},
+			{timestamps: false},
+		)
 		if (!flame) return res.status(404).send({error: 'flame not found'})
-		flame.jeers.push(req.pyro._id)
-		await flame.save()
 		res.redirect(`/flames/${flame.id}`)
 	})
 }

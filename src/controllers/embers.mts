@@ -1,4 +1,5 @@
 import type {Express} from 'express'
+import {isValidObjectId} from 'mongoose'
 import {Ember} from '../models/ember.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
@@ -6,11 +7,17 @@ import {Pyro} from '../models/pyro.mts'
 const embers = (app: Express): void => {
 	app.post('/flames/:flameId/embers/:emberId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const ember = await Ember.findById(req.params.emberId)
+		const {flameId, emberId} = req.params
+		if (!isValidObjectId(flameId) || !isValidObjectId(emberId)) {
+			return res.status(404).send({error: 'ember not found'})
+		}
+		const ember = await Ember.findOneAndUpdate(
+			{_id: emberId, flame: flameId},
+			{$addToSet: {jeers: req.pyro._id}},
+			{timestamps: false},
+		)
 		if (!ember) return res.status(404).send({error: 'ember not found'})
-		ember.jeers.push(req.pyro._id)
-		await ember.save()
-		res.redirect(`/flames/${req.params.flameId}`)
+		res.redirect(`/flames/${flameId}`)
 	})
 
 	// CREATE EMBER

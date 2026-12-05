@@ -1,17 +1,35 @@
-<div class='row justify-content-center'>
-	<div class='col-sm-8 col-sm-offset-8'>
-		<h2>Bonfires</h2>
-		<ul class='ps-0'>
-			{{#each bonfires}}
-				<div class='card mt-3 mb-3'>
-					<div class='card-body'>
-						<h3 class='card-title'>
-							<a href='/bonfires/{{ this._id }}'> {{ this.title }} </a>
-						</h3>
-						<p class='card-text'>{{ this.description }}</p>
-					</div>
-				</div>
-			{{/each}}
-		</ul>
-	</div>
-</div>
+<section aria-labelledby='bonfires-heading'>
+	<header
+		class='
+			d-flex
+			flex-column
+			flex-sm-row
+			align-items-start
+			align-items-sm-center
+			justify-content-between
+			gap-2
+			mb-3
+		'
+	>
+		<h2 id='bonfires-heading' class='mb-0'>Bonfires</h2>
+		{{#if authPyro}}
+			<a class='btn btn-primary' href='/bonfires/new'>
+				Create Bonfire
+			</a>
+		{{else}}
+			<a class='btn btn-outline-primary' href='/login'>
+				Log In to Create a Bonfire
+			</a>
+		{{/if}}
+	</header>
+
+	<ul class='list-unstyled vstack gap-3'>
+		{{#each bonfires}}
+			<li>
+				{{> bonfire
+					this
+				}}
+			</li>
+		{{/each}}
+	</ul>
+</section>

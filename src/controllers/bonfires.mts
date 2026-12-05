@@ -2,11 +2,67 @@ import type {Express} from 'express'
 import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
+import {Pyro} from '../models/pyro.mts'
+import {loadFlameData} from './utils/flameData.mts'
+import {getDateMetadata} from '../utils/dateFormatting.mts'
 
 const bonfires = (app: Express): void => {
 	app.get('/bonfires', async (req, res) => {
-		const bonfires = await Bonfire.find({}).lean()
-		res.render(join('bonfires', 'index'), {bonfires})
+		const bonfires = await Bonfire.aggregate([
+			{
+				$lookup: {
+					from: Flame.collection.name,
+					let: {bonfireId: {$toString: '$_id'}},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$bonfire', '$$bonfireId']}}},
+						{$sort: {creation: -1, _id: -1}},
+						{$limit: 3},
+						{$project: {title: 1}},
+					],
+					as: 'flames',
+				},
+			},
+			{
+				$lookup: {
+					from: Flame.collection.name,
+					let: {bonfireId: {$toString: '$_id'}},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$bonfire', '$$bonfireId']}}},
+						{$count: 'count'},
+					],
+					as: 'flameCount',
+				},
+			},
+			{
+				$set: {
+					flameCount: {
+						$ifNull: [{$arrayElemAt: ['$flameCount.count', 0]}, 0],
+					},
+				},
+			},
+			{
+				$lookup: {
+					from: Pyro.collection.name,
+					let: {authorId: '$author'},
+					pipeline: [
+						{$match: {$expr: {$eq: ['$_id', '$$authorId']}}},
+						{$project: {pyroname: 1}},
+					],
+					as: 'author',
+				},
+			},
+			{
+				$unwind: {
+					path: '$author',
+					preserveNullAndEmptyArrays: true,
+				},
+			},
+		])
+		const bonfireCards = bonfires.map((bonfire) => ({
+			...bonfire,
+			...getDateMetadata(bonfire.creation, bonfire.updation),
+		}))
+		res.render(join('bonfires', 'index'), {bonfires: bonfireCards})
 	})
 
 	app.get('/bonfires/new', (req, res) => {
@@ -16,14 +72,24 @@ const bonfires = (app: Express): void => {
 	app.post('/bonfires/new', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const bonfire = new Bonfire(req.body)
+		bonfire.author = req.pyro._id
 		await bonfire.save()
 		res.redirect('/bonfires')
 	})
 
 	app.get('/bonfires/:id', async (req, res) => {
-		const bonfire = await Bonfire.findById(req.params.id).lean()
-		const flames = await Flame.find({bonfire: req.params.id}).lean()
-		res.render(join('bonfires', 'show'), {bonfire, flames})
+		const bonfire = await Bonfire.findById(req.params.id).populate('author').lean()
+		if (!bonfire) return res.status(404).send({error: 'bonfire not found'})
+		const flames = await Flame.find({bonfire: req.params.id}).populate('author').lean()
+		const flameCards = await loadFlameData(flames)
+		res.render(join('bonfires', 'show'), {
+			bonfire: {
+				...bonfire,
+				...getDateMetadata(bonfire.creation, bonfire.updation),
+				flameCount: flames.length,
+			},
+			flames: flameCards,
+		})
 	})
 
 	app.get('/bonfires/:id/edit', async (req, res) => {

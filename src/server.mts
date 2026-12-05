@@ -9,7 +9,7 @@ import {flames} from './controllers/flames.mts'
 import {embers} from './controllers/embers.mts'
 import {auth} from './controllers/auth.mts'
 import {jwtSecret} from './utils/env.mts'
-import './utils/flamewarz-db.mts'
+import './utils/flamewarzDb.mts'
 
 const checkAuth: RequestHandler = (req, res, next) => {
 	if (typeof req.cookies.nToken === 'undefined' || req.cookies.nToken === null) {
@@ -54,6 +54,7 @@ const port = 3000
 
 // serve static or public folder
 app.use(express.static(join('src', 'static')))
+app.use('/vendor/bootstrap', express.static(join('node_modules', 'bootstrap', 'dist')))
 
 // set up handlebars
 app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))

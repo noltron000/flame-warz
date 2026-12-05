@@ -1,0 +1,96 @@
+<article
+	{{#unless showFull}}
+		class='card card-body'
+	{{/unless}}
+>
+	<header class="mb-2">
+		{{#if showFull}}
+			<div class='d-flex align-items-center gap-2'>
+				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
+				{{#if @root.authPyro}}
+					<a
+						class='btn btn-outline-primary text-nowrap flex-shrink-0'
+						href='/flames/{{ this._id }}/edit'
+					>
+						Edit Flame
+					</a>
+				{{/if}}
+			</div>
+		{{else}}
+			<h3 class="mb-1"><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+		{{/if}}
+
+		<ul class='inline-list text-secondary small'>
+			<li>
+				<nav class='btn-group' role='group'>
+					<a
+						class='btn btn-light btn-sm py-0'
+						href='/bonfires/{{ this.bonfire }}'
+					>
+						<em class='fw-light'>/bonfires/{{ this.bonfireTitle }}</em>
+					</a>
+
+					<a
+						class='btn btn-light btn-sm py-0'
+						href='/pyros/{{ this.author.pyroname }}'
+					>
+						<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
+					</a>
+				</nav>
+			</li>
+			<li class='separated'>
+				{{> jeers
+					flameId=this._id
+					jeers=this.jeers
+				}}
+			</li>
+			<li class='separated'>{{ this.embers.length }} Embers</li>
+			<li class='separated'>
+				Created
+				<time datetime='{{ this.creationDate.datetime }}'>
+					{{ this.creationDate.label }}
+				</time>
+			</li>
+			{{#if this.updationDate}}
+				<li class='separated'>
+					Updated
+					<time datetime='{{ this.updationDate.datetime }}'>
+						{{ this.updationDate.label }}
+					</time>
+				</li>
+			{{/if}}
+		</ul>
+	</header>
+
+	<p>{{ this.body }}</p>
+	{{#if showFull}}
+		<hr />
+
+		<section class='vstack gap-2' aria-labelledby='embers-heading'>
+			<h3 id='embers-heading'>Embers</h3>
+			{{!-- Embers form, always visible on flame --}}
+			{{> ember-form
+				flame=this
+			}}
+			{{!-- Show all related Embers --}}
+			{{#if this.embers}}
+				<ul class='list-unstyled vstack gap-2'>
+					{{#each this.embers}}
+						<li>{{> ember}}</li>
+					{{/each}}
+				</ul>
+			{{else}}
+				<p><em>No embers to display.</em></p>
+			{{/if}}
+		</section>
+	{{else if this.embers}}
+		<h4>Recent Embers</h4>
+		<ul>
+			{{#each this.embers}}
+				<li>{{ this.content }}</li>
+			{{/each}}
+		</ul>
+	{{else}}
+		<p>No embers to show yet.</p>
+	{{/if}}
+</article>

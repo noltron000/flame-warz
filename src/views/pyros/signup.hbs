@@ -1,58 +1,49 @@
-<div class='row justify-content-center'>
-	<div class='col-sm-8 col-sm-offset-2'>
-		<form action='/signup' method='post'>
-			<legend>New Account</legend>
-
-			<div class='mb-3'>
-				<label for='pyro-name'> Pyroname </label>
-				<input
-					id='pyro-name'
-					class='form-control'
-					type='text'
-					name='pyroname'
-					placeholder='Pyroname'
-				/>
-			</div>
-
-			<div class='mb-3'>
-				<label for='pyro-email'> Email </label>
-				<input
-					id='pyro-email'
-					class='form-control'
-					type='text'
-					name='email'
-					placeholder='email@email.com'
-				/>
-			</div>
-
-			<div class='mb-3'>
-				<label for='pyro-password'> Password </label>
-				<input
-					id='pyro-password'
-					class='form-control'
-					type='password'
-					name='password'
-					placeholder='Password'
-					required
-				/>
-			</div>
-
-			<div class='mb-3'>
-				<label for='pyro-confirm-pw'> Confirm Password </label>
-				<input
-					id='pyro-confirm-pw'
-					class='form-control'
-					type='password'
-					name='password2'
-					placeholder='Password'
-					required
-				/>
-			</div>
-
-			<div class='text-end'>
-				<button class='btn btn-primary' type='submit' action='/signup'>
-					Become a Pyromancer </button>
-			</div>
-		</form>
-	</div>
-</div>
+<form action='/signup' method='post'>
+	<fieldset class='vstack gap-3'>
+		<legend>New Account</legend>
+		<label for='pyro-name'>
+			Pyroname
+			<input
+				id='pyro-name'
+				class='form-control'
+				type='text'
+				name='pyroname'
+				placeholder='Pyroname'
+			/>
+		</label>
+		<label for='pyro-email'>
+			Email
+			<input
+				id='pyro-email'
+				class='form-control'
+				type='text'
+				name='email'
+				placeholder='email@email.com'
+			/>
+		</label>
+		<label for='pyro-password'>
+			Password
+			<input
+				id='pyro-password'
+				class='form-control'
+				type='password'
+				name='password'
+				placeholder='Password'
+				required
+			/>
+		</label>
+		<label for='pyro-confirm-pw'>
+			Confirm Password
+			<input
+				id='pyro-confirm-pw'
+				class='form-control'
+				type='password'
+				name='password2'
+				placeholder='Password'
+				required
+			/>
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'
+		>Become a Pyromancer</button>
+	</fieldset>
+</form>
