@@ -54,10 +54,15 @@ const flames = (app: Express): void => {
 
 	app.post('/flames/:flameId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const flame = await Flame.findById(req.params.flameId)
+		if (!isValidObjectId(req.params.flameId)) {
+			return res.status(404).send({error: 'flame not found'})
+		}
+		const flame = await Flame.findOneAndUpdate(
+			{_id: req.params.flameId},
+			{$addToSet: {jeers: req.pyro._id}},
+			{timestamps: false},
+		)
 		if (!flame) return res.status(404).send({error: 'flame not found'})
-		flame.jeers.push(req.pyro._id)
-		await flame.save()
 		res.redirect(`/flames/${flame.id}`)
 	})
 }

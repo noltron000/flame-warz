@@ -189,17 +189,12 @@ describe('consolidated FlameWarz features', () => {
 		chai.expect(form.text).to.match(/<option\s+value='bonfire1'\s+selected\s*>/)
 	})
 
-	it('records jeers on flames and embers', async () => {
+	it('adds one jeer per Pyro to the matching flame or ember', async () => {
 		const flameId = '507f1f77bcf86cd799439012'
 		const emberId = '507f1f77bcf86cd799439013'
-		const flame = {
+		const flameUpdate = mock.method(Flame, 'findOneAndUpdate', async () => ({
 			id: flameId,
-			jeers: [] as string[],
-			async save() {
-				return this
-			},
-		}
-		mock.method(Flame, 'findById', async () => flame)
+		}))
 		const emberUpdate = mock.method(Ember, 'findOneAndUpdate', async () => ({
 			id: emberId,
 		}))
@@ -217,15 +212,20 @@ describe('consolidated FlameWarz features', () => {
 			chai.expect(response).to.redirectTo(`/flames/${flameId}`)
 		}
 		const update = {$addToSet: {jeers: 'test-pyro'}}
-		chai.expect(flame.jeers).to.deep.equal(['test-pyro'])
+		chai
+			.expect(flameUpdate.mock.calls[0].arguments)
+			.to.deep.equal([{_id: flameId}, update, {timestamps: false}])
 		chai
 			.expect(emberUpdate.mock.calls[0].arguments)
 			.to.deep.equal([{_id: emberId, flame: flameId}, update, {timestamps: false}])
-		const invalid = await request
-			.execute(app)
-			.post(`/flames/${flameId}/embers/not-an-id/jeers`)
-			.set('x-test-auth', 'yes')
-		chai.expect(invalid).to.have.status(404)
+		for (const target of [
+			'/flames/not-an-id/jeers',
+			`/flames/${flameId}/embers/not-an-id/jeers`,
+		]) {
+			const response = await request.execute(app).post(target).set('x-test-auth', 'yes')
+			chai.expect(response).to.have.status(404)
+		}
+		chai.expect(flameUpdate.mock.callCount()).to.equal(1)
 		chai.expect(emberUpdate.mock.callCount()).to.equal(1)
 	})
 })
