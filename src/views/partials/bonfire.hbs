@@ -53,20 +53,28 @@
 	</header>
 
 	<p>{{ this.description }}</p>
-	{{#unless showFull}}
-		{{#if this.flames}}
-			<h4>Recent Flames</h4>
-			<nav
-				class='list-group d-inline-flex align-self-start mw-100 border-0'
-				aria-label='Recent flames for {{ this.title }}'
-			>
-				{{#each this.flames}}
-					<a class='list-group-item list-group-item-action' href='/flames/{{ this._id }}'
-					>{{ this.title }}</a>
-				{{/each}}
-			</nav>
-		{{else}}
-			<p>No flames yet.</p>
-		{{/if}}
-	{{/unless}}
+	{{#if showFull}}
+		<ul class='list-unstyled vstack gap-3'>
+			{{#each this.flames}}
+				<li>
+					{{> flame
+						this
+					}}
+				</li>
+			{{/each}}
+		</ul>
+	{{else if this.flames}}
+		<h4>Recent Flames</h4>
+		<nav
+			class='list-group d-inline-flex align-self-start mw-100 border-0'
+			aria-label='Recent flames for {{ this.title }}'
+		>
+			{{#each this.flames}}
+				<a class='list-group-item list-group-item-action' href='/flames/{{ this._id }}'
+				>{{ this.title }}</a>
+			{{/each}}
+		</nav>
+	{{else}}
+		<p>No flames yet.</p>
+	{{/if}}
 </article>

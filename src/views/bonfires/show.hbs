@@ -1,16 +1,5 @@
-<section aria-labelledby='bonfire-heading'>
-	{{> bonfire
-		bonfire
-		showFull=true
-	}}
-
-	<ul class='list-unstyled vstack gap-3'>
-		{{#each flames}}
-			<li>
-				{{> flame
-					this
-				}}
-			</li>
-		{{/each}}
-	</ul>
-</section>
+{{> bonfire
+	bonfire
+	flames=flames
+	showFull=true
+}}
