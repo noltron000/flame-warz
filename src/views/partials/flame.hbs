@@ -63,6 +63,7 @@
 	</header>
 
 	<p>{{ this.body }}</p>
+
 	{{#if showFull}}
 		<hr />
 
@@ -80,33 +81,40 @@
 					{{/each}}
 				</ul>
 			{{else}}
-				<div class='card card-body'>
+				<div class='card card-body p-4 text-center'>
 					<p class='mb-0'>
-						No embers yet.
-						{{#if @root.authPyro}}
-							<a href='#new-ember'>Make one!</a>
-						{{else}}
-							<a href='/login'>Make one!</a>
-						{{/if}}
+						<em>
+							No embers yet.
+							{{#if @root.authPyro}}
+								<a href='#new-ember'>Make one!</a>
+							{{else}}
+								<a href='/login'>Make one!</a>
+							{{/if}}
+						</em>
 					</p>
 				</div>
 			{{/if}}
 		</section>
-	{{else if this.embers}}
-		<h4>Recent Embers</h4>
-		<ul>
-			{{#each this.embers}}
-				<li>{{ this.content }}</li>
-			{{/each}}
-		</ul>
 	{{else}}
-		<p>
-			No embers yet.
-			{{#if @root.authPyro}}
-				<a href='/flames/{{ this._id }}#new-ember'>Make one!</a>
-			{{else}}
-				<a href='/login'>Make one!</a>
-			{{/if}}
-		</p>
+		<h4>Recent Embers</h4>
+		{{#if this.embers}}
+			<ul>
+				{{#each this.embers}}
+					<li>{{ this.content }}</li>
+				{{/each}}
+			</ul>
+		{{else}}
+			<p>
+				<em>
+					No embers yet.
+
+					{{#if @root.authPyro}}
+						<a href='/flames/{{ this._id }}#new-ember'>Make one!</a>
+					{{else}}
+						<a href='/login'>Make one!</a>
+					{{/if}}
+				</em>
+			</p>
+		{{/if}}
 	{{/if}}
 </article>
