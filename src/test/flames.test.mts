@@ -93,7 +93,7 @@ it('only includes a bonfire when both its id and title are present', async () =>
 	mock.method(Bonfire, 'find', () => ({
 		lean: async () => ([
 			{_id: id, title: 'The bonfire'},
-			{_id: untitledId, title: ''},
+			{_id: untitledId},
 		]),
 	}))
 

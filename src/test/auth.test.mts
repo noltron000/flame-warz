@@ -43,10 +43,13 @@ describe('Pyro', () => {
 		const id = new mongoose.Types.ObjectId()
 		let created = false
 		try {
+			const signInPage = await agent.get('/sign-in')
+			const anonymousToken = signInPage.text.match(/name='_csrf' value='([a-f0-9]{64})'/)?.[1]
+			if (!anonymousToken) throw new Error('CSRF token missing from sign-in form')
 			for (const credentials of [{pyroname}, {email: 'wrong@wrong.com'}]) {
 				const unknown = await agent
 					.post('/sign-in')
-					.send({...credentials, password: 'nope'})
+					.send({...credentials, password: 'nope', _csrf: anonymousToken})
 				chai.expect(unknown).to.have.status(401)
 			}
 			const signUp = await agent
@@ -57,6 +60,7 @@ describe('Pyro', () => {
 					email: 'email',
 					password: 'password',
 					password2: 'password',
+					_csrf: anonymousToken,
 				})
 				.redirects(0)
 			created = signUp.status === 302
@@ -75,19 +79,27 @@ describe('Pyro', () => {
 			chai.expect(hidden.isSelected('password')).to.equal(false)
 			hidden.flames.push(new mongoose.Types.ObjectId())
 			await hidden.save()
+			const home = await agent.get('/')
+			const authenticatedToken = home.text.match(/name='_csrf' value='([a-f0-9]{64})'/)?.[1]
+			if (!authenticatedToken) throw new Error('CSRF token missing from sign-out form')
 			for (const password of ['wrong', undefined]) {
-				const response = await agent.post('/sign-in').send({pyroname, password})
+				const response = await agent
+					.post('/sign-in')
+					.send({pyroname, password, _csrf: authenticatedToken})
 				chai.expect(response).to.have.status(401)
 			}
 			const getSignOut = await agent.get('/sign-out').redirects(0)
 			chai.expect(getSignOut).to.have.status(404)
 			chai.expect(agent).to.have.cookie('nToken')
-			const signOut = await agent.post('/sign-out').redirects(0)
+			const signOut = await agent.post('/sign-out').send({_csrf: authenticatedToken}).redirects(0)
 			chai.expect(signOut).to.have.status(302)
 			chai.expect(agent).not.to.have.cookie('nToken')
+			const newSignInPage = await agent.get('/sign-in')
+			const newToken = newSignInPage.text.match(/name='_csrf' value='([a-f0-9]{64})'/)?.[1]
+			if (!newToken) throw new Error('CSRF token missing from sign-in form')
 			const signIn = await agent
 				.post('/sign-in')
-				.send({pyroname, password: 'password'})
+				.send({pyroname, password: 'password', _csrf: newToken})
 				.redirects(0)
 			chai.expect(signIn).to.have.status(302)
 			chai.expect(signIn.headers.location).to.equal('/')

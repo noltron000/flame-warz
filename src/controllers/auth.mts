@@ -2,20 +2,12 @@ import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import mongoose from 'mongoose'
 import {join} from 'node:path'
-import {createHmac} from 'node:crypto'
 import {Pyro} from '../models/pyro.mts'
 import {Flame} from '../models/flame.mts'
 import {getDateMetadata} from '../utils/dateFormatting.mts'
 import {getPyroColor} from '../utils/pyroColor.mts'
 import {jwtSecret} from '../utils/env.mts'
 import {loadFlameData} from './utils/flameData.mts'
-
-const getDeletionToken = (sessionToken: string) => (
-	createHmac('sha256', jwtSecret)
-		.update('delete-pyro:')
-		.update(sessionToken)
-		.digest('hex')
-)
 
 const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
 	const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'
@@ -82,10 +74,7 @@ const auth = (app: Express): void => {
 		res.render(join('pyros', 'show'), {
 			pyro: {...pyro, ...getPyroDisplayData(pyro)},
 			flames: flameCards,
-			deletionToken:
-				pyro._id.toString() === req.pyro?._id.toLowerCase()
-					? getDeletionToken(req.cookies.nToken)
-					: undefined,
+			isOwnProfile: pyro._id.toString() === req.pyro?._id.toLowerCase(),
 		})
 	})
 
@@ -99,13 +88,6 @@ const auth = (app: Express): void => {
 		}
 		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
 			return res.status(403).send({error: 'access denied'})
-		}
-
-		if (
-			typeof req.body?.deletionToken !== 'string' ||
-			req.body.deletionToken !== getDeletionToken(req.cookies.nToken)
-		) {
-			return res.status(403).send({error: 'invalid deletion token'})
 		}
 
 		const result = await Pyro.deleteOne({_id: req.pyro._id})
@@ -145,7 +127,12 @@ const auth = (app: Express): void => {
 			const token = jwt.sign({_id: pyro._id.toString()}, jwtSecret, {
 				expiresIn: '60 days',
 			})
-			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+			res.cookie('nToken', token, {
+				maxAge: 900000,
+				httpOnly: true,
+				sameSite: 'lax',
+				secure: process.env.NODE_ENV === 'production',
+			})
 			res.redirect('/')
 		} catch (err) {
 			if (
@@ -185,7 +172,12 @@ const auth = (app: Express): void => {
 			jwtSecret,
 			{expiresIn: '60 days'},
 		)
-		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+		res.cookie('nToken', token, {
+			maxAge: 900000,
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production',
+		})
 		res.redirect('/')
 	})
 

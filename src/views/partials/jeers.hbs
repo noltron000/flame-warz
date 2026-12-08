@@ -3,6 +3,7 @@
 	action='/flames/{{ flameId }}{{#if emberId}}/embers/{{ emberId }}{{/if}}/jeers'
 	method='post'
 >
+	{{> csrf-input}}
 	<button
 		class='btn btn-danger btn-sm px-1 py-0'
 		type='submit'

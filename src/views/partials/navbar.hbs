@@ -12,6 +12,7 @@
 		{{#if authPyro}}
 			<li>
 				<form action='/sign-out' method='post' class='mb-0'>
+					{{> csrf-input}}
 					<button type='submit' class='btn btn-light'>Sign Out</button>
 				</form>
 			</li>
