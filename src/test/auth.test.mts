@@ -17,8 +17,9 @@ const createApp = () => {
 	const app = express()
 	app.use(express.json())
 	auth(app)
-	const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+	const errorHandler: ErrorRequestHandler = (err, req, res, next) => (
 		res.status(500).send(err.message)
+	)
 	app.use(errorHandler)
 	return app
 }
@@ -172,7 +173,7 @@ describe('Pyro', () => {
 		mock.method(Pyro.prototype, 'save', async () => {
 			throw new Error('save should not run')
 		})
-		const find = mock.method(Pyro, 'findOne', async () => null)
+		const find = mock.method(Pyro, 'findOne', async () => (null))
 		for (const path of ['/sign-up', '/sign-in']) {
 			const response = await request
 				.execute(app)
@@ -199,9 +200,9 @@ describe('Pyro', () => {
 				model.collection.insertOne({pyroname: 'same'}),
 			])
 			chai
-				.expect(results.filter((result) => result.status === 'fulfilled'))
+				.expect(results.filter((result) => (result.status === 'fulfilled')))
 				.to.have.lengthOf(1)
-			const rejected = results.find((result) => result.status === 'rejected')
+			const rejected = results.find((result) => (result.status === 'rejected'))
 			if (!rejected || rejected.status !== 'rejected')
 				throw new Error('Expected a duplicate key')
 			chai.expect(rejected.reason).to.be.instanceOf(mongoose.mongo.MongoServerError)

@@ -6,7 +6,7 @@ process.env.SECRET = randomBytes(32).toString('hex')
 mongoose.set('autoIndex', false)
 mongoose.set('autoCreate', false)
 
-afterEach(() => mock.reset())
+afterEach(() => (mock.reset()))
 after(async () => {
 	await mongoose.disconnect()
 })

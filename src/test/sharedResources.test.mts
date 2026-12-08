@@ -16,8 +16,8 @@ chai.use(chaiHttp)
 const query = <T,>(value: T) => {
 	const result = Promise.resolve(value)
 	return Object.assign(result, {
-		lean: () => result,
-		populate: () => result,
+		lean: () => (result),
+		populate: () => (result),
 	})
 }
 
@@ -49,14 +49,15 @@ describe('consolidated FlameWarz features', () => {
 		updation: Date
 	}
 	beforeEach(() => {
-		mock.method(Bonfire, 'findById', () => query(bonfire))
-		mock.method(Bonfire, 'find', () =>
+		mock.method(Bonfire, 'findById', () => (query(bonfire)))
+		mock.method(Bonfire, 'find', () => (
 			query([
 				{_id: 'bonfire1', title: 'Original'},
 				{_id: 'bonfire2', title: 'Another'},
-			]),
+			])
+		),
 		)
-		mock.method(Bonfire, 'aggregate', async () => [
+		mock.method(Bonfire, 'aggregate', async () => ([
 			{
 				_id: 'bonfire1',
 				title: 'Original',
@@ -75,7 +76,7 @@ describe('consolidated FlameWarz features', () => {
 				flames: [],
 				flameCount: 0,
 			},
-		])
+		]))
 		mock.method(
 			Bonfire,
 			'findByIdAndUpdate',
@@ -84,7 +85,7 @@ describe('consolidated FlameWarz features', () => {
 				return Promise.resolve(bonfire)
 			},
 		)
-		mock.method(Flame, 'find', () =>
+		mock.method(Flame, 'find', () => (
 			query([
 				{
 					_id: 'flame1',
@@ -94,7 +95,7 @@ describe('consolidated FlameWarz features', () => {
 					jeers: [],
 					embers: [{content: 'A spark'}],
 				},
-			]),
+			])),
 		)
 	})
 

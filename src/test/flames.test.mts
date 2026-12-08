@@ -25,7 +25,7 @@ app.use((req, res, next) => {
 })
 flames(app)
 
-const createFlame = () =>
+const createFlame = () => (
 	request
 		.execute(app)
 		.post('/flames/new')
@@ -36,6 +36,7 @@ const createFlame = () =>
 			bonfire: 'test',
 		})
 		.redirects(0)
+)
 
 it('requires creation and initializes optional update timestamps for Flames, Bonfires, and Embers', async () => {
 	const author = '507f1f77bcf86cd799439011'
@@ -61,15 +62,16 @@ it('shows bonfire names in the flame index and handles missing bonfires', async 
 	const missingId = '507f1f77bcf86cd799439012'
 	mock.method(Flame, 'find', () => ({
 		populate: () => ({
-			lean: async () => [
+			lean: async () => ([
 				{_id: 'flame1', bonfire: bonfireId, jeers: ['a', 'b']},
 				{_id: 'flame2', bonfire: missingId, jeers: []},
-			],
+			]),
 		}),
 	}))
 	mock.method(Bonfire, 'find', (filter: {_id: {$in: string[]}}) => ({
-		lean: async () =>
-			filter._id.$in.includes(bonfireId) ? [{_id: bonfireId, title: 'The bonfire'}] : [],
+		lean: async () => (
+			filter._id.$in.includes(bonfireId) ? [{_id: bonfireId, title: 'The bonfire'}] : []
+		),
 	}))
 
 	const response = await request.execute(app).get('/flames')
@@ -88,7 +90,7 @@ describe('Flame detail', () => {
 			populate() {
 				return this
 			},
-			lean: async () => null,
+			lean: async () => (null),
 		}))
 		const invalid = await request.execute(app).get('/flames/not-an-object-id')
 		chai.expect(invalid).to.have.status(404)
@@ -141,7 +143,7 @@ describe('Flame detail', () => {
 			}),
 		}))
 		mock.method(Bonfire, 'find', () => ({
-			lean: async () => [{_id: '507f1f77bcf86cd799439011', title: 'The bonfire'}],
+			lean: async () => ([{_id: '507f1f77bcf86cd799439011', title: 'The bonfire'}]),
 		}))
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
@@ -194,9 +196,9 @@ describe('Flame creation', () => {
 	it('saves a flame and associates it with its Pyro', async () => {
 		const pyro = {
 			flames: [] as Array<InstanceType<typeof Flame>>,
-			save: () => Promise.resolve(),
+			save: () => (Promise.resolve()),
 		}
-		mock.method(Pyro, 'findById', () => Promise.resolve(pyro))
+		mock.method(Pyro, 'findById', () => (Promise.resolve(pyro)))
 		const response = await createFlame()
 		chai.expect(response).to.have.status(302)
 		chai.expect(pyro.flames).to.have.lengthOf(1)

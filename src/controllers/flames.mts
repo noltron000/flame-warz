@@ -26,7 +26,7 @@ const flames = (app: Express): void => {
 		}))
 		res.render(join('flames', 'new'), {
 			bonfires: choices,
-			selectedBonfire: choices.some((bonfire) => bonfire.selected),
+			selectedBonfire: choices.some((bonfire) => (bonfire.selected)),
 		})
 	})
 

@@ -10,11 +10,12 @@ import {getPyroColor} from '../utils/pyroColor.mts'
 import {jwtSecret} from '../utils/env.mts'
 import {loadFlameData} from './utils/flameData.mts'
 
-const getDeletionToken = (sessionToken: string) =>
+const getDeletionToken = (sessionToken: string) => (
 	createHmac('sha256', jwtSecret)
 		.update('delete-pyro:')
 		.update(sessionToken)
 		.digest('hex')
+)
 
 const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
 	const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'

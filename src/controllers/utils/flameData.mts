@@ -15,7 +15,7 @@ const loadFlameData = async <
 	flames: T[],
 ) => {
 	// Obtain unique bonfire ids used in these flames, and filter out invalid ones.
-	let bonfireIds = flames.map((flame) => flame.bonfire)
+	let bonfireIds = flames.map((flame) => (flame.bonfire))
 	bonfireIds = [...new Set(bonfireIds)].filter(isValidObjectId)
 
 	// Obtain used bonfires from the database.
