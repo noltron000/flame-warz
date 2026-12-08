@@ -80,7 +80,16 @@
 					{{/each}}
 				</ul>
 			{{else}}
-				<p><em>No embers to display.</em></p>
+				<div class='card card-body'>
+					<p class='mb-0'>
+						No embers yet.
+						{{#if @root.authPyro}}
+							<a href='#new-ember'>Make one!</a>
+						{{else}}
+							<a href='/login'>Make one!</a>
+						{{/if}}
+					</p>
+				</div>
 			{{/if}}
 		</section>
 	{{else if this.embers}}
@@ -91,6 +100,13 @@
 			{{/each}}
 		</ul>
 	{{else}}
-		<p>No embers to show yet.</p>
+		<p>
+			No embers yet.
+			{{#if @root.authPyro}}
+				<a href='/flames/{{ this._id }}#new-ember'>Make one!</a>
+			{{else}}
+				<a href='/login'>Make one!</a>
+			{{/if}}
+		</p>
 	{{/if}}
 </article>

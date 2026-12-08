@@ -8,6 +8,7 @@
 	method='post'
 >
 	<textarea
+		{{#unless parentEmber}}id='new-ember'{{/unless}}
 		{{#unless @root.authPyro}}disabled{{/unless}}
 		class='form-control'
 		rows='1'
