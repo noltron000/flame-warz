@@ -1,0 +1,19 @@
+<section aria-labelledby='pyro-heading'>
+	<h2 id='pyro-heading'>{{ pyro.pyroname }}</h2>
+	{{#if pyro.creationDate}}
+		<p class='text-secondary'>
+			Joined
+			<time datetime='{{ pyro.creationDate.datetime }}'
+			>{{ pyro.creationDate.label }}</time>
+		</p>
+	{{/if}}
+
+	<h3>Flames</h3>
+	<ul>
+		{{#each flames}}
+			<li><a href='/flames/{{ this._id }}'>{{ this.title }}</a></li>
+		{{else}}
+			<li>No flames yet.</li>
+		{{/each}}
+	</ul>
+</section>

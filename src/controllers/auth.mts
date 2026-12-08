@@ -3,6 +3,8 @@ import type {Express} from 'express'
 import mongoose from 'mongoose'
 import {join} from 'node:path'
 import {Pyro} from '../models/pyro.mts'
+import {Flame} from '../models/flame.mts'
+import {getDateMetadata} from '../utils/dateFormatting.mts'
 import {jwtSecret} from '../utils/env.mts'
 
 const auth = (app: Express): void => {
@@ -18,9 +20,30 @@ const auth = (app: Express): void => {
 	}
 
 	app.get('/pyros', async (req, res) => {
-		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const pyros = await Pyro.find({}, 'pyroname').lean()
+		const pyros = await Pyro.find({}, '_id pyroname creation', {
+			middleware: {pre: false},
+		}).lean()
 		res.render(join('pyros', 'index'), {pyros})
+	})
+
+	app.get('/pyros/:id', async (req, res) => {
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		const pyro = await Pyro.findById(req.params.id, '_id pyroname creation', {
+			middleware: {pre: false},
+		}).lean()
+		if (!pyro) return res.status(404).send({error: 'pyro not found'})
+
+		const flames = await Flame.find({author: pyro._id}, '_id title creation', {
+			middleware: {pre: false},
+		})
+			.sort({creation: -1, _id: -1})
+			.lean()
+		res.render(join('pyros', 'show'), {
+			pyro: {...pyro, ...getDateMetadata(pyro.creation)},
+			flames,
+		})
 	})
 
 	// SIGN UP FORM
