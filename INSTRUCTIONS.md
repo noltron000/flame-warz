@@ -16,7 +16,7 @@ View and index rotues are public.
 | Pyro     | `GET`  | `/pyros/:id`                              | View Pyro                   | Current |
 | Pyro     | `GET`  | `/pyros/:id/edit`                         | Edit page                   | Planned |
 | Pyro     | `POST` | `/pyros/:id/edit`                         | Update Pyro                 | Planned |
-| Pyro     | `POST` | `/pyros/:id/delete`                       | Delete Pyro                 | Planned |
+| Pyro     | `POST` | `/pyros/:id/delete`                       | Delete Pyro (owner only)    | Current |
 | Bonfire  | `GET`  | `/bonfires`                               | Bonfire index               | Current |
 | Bonfire  | `GET`  | `/bonfires/new`                           | New Bonfire page            | Current |
 | Bonfire  | `POST` | `/bonfires/new`                           | Create Bonfire              | Current |

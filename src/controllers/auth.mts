@@ -2,10 +2,17 @@ import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import mongoose from 'mongoose'
 import {join} from 'node:path'
+import {createHmac} from 'node:crypto'
 import {Pyro} from '../models/pyro.mts'
 import {Flame} from '../models/flame.mts'
 import {getDateMetadata} from '../utils/dateFormatting.mts'
 import {jwtSecret} from '../utils/env.mts'
+
+const getDeletionToken = (sessionToken: string) =>
+	createHmac('sha256', jwtSecret)
+		.update('delete-pyro:')
+		.update(sessionToken)
+		.digest('hex')
 
 const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
@@ -43,7 +50,38 @@ const auth = (app: Express): void => {
 		res.render(join('pyros', 'show'), {
 			pyro: {...pyro, ...getDateMetadata(pyro.creation)},
 			flames,
+			deletionToken:
+				pyro._id.toString() === req.pyro?._id.toLowerCase()
+					? getDeletionToken(req.cookies.nToken)
+					: undefined,
 		})
+	})
+
+	app.post('/pyros/:id/delete', async (req, res) => {
+		if (!req.pyro) {
+			return res.status(401).send({error: 'access denied'})
+		}
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
+
+		if (
+			typeof req.body?.deletionToken !== 'string' ||
+			req.body.deletionToken !== getDeletionToken(req.cookies.nToken)
+		) {
+			return res.status(403).send({error: 'invalid deletion token'})
+		}
+
+		const result = await Pyro.deleteOne({_id: req.pyro._id})
+		if (result.deletedCount === 0) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+
+		res.clearCookie('nToken')
+		res.redirect('/')
 	})
 
 	// SIGN UP FORM
