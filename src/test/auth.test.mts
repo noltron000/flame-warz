@@ -79,7 +79,10 @@ describe('Pyro', () => {
 				const response = await agent.post('/sign-in').send({pyroname, password})
 				chai.expect(response).to.have.status(401)
 			}
-			const signOut = await agent.get('/sign-out').redirects(0)
+			const getSignOut = await agent.get('/sign-out').redirects(0)
+			chai.expect(getSignOut).to.have.status(404)
+			chai.expect(agent).to.have.cookie('nToken')
+			const signOut = await agent.post('/sign-out').redirects(0)
 			chai.expect(signOut).to.have.status(302)
 			chai.expect(agent).not.to.have.cookie('nToken')
 			const signIn = await agent

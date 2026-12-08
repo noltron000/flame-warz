@@ -189,8 +189,8 @@ const auth = (app: Express): void => {
 		res.redirect('/')
 	})
 
-	// GET: SIGN OUT
-	app.get('/sign-out', (req, res) => {
+	// POST: SIGN OUT
+	app.post('/sign-out', (req, res) => {
 		res.clearCookie('nToken')
 		res.redirect('/')
 	})

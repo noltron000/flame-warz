@@ -10,7 +10,11 @@
 		<li><a class='btn btn-link text-decoration-none' href='/pyros'>Pyros</a></li>
 		<li class='vr mx-1' aria-hidden='true'></li>
 		{{#if authPyro}}
-			<li><a class='btn btn-light' href='/sign-out'>Sign Out</a></li>
+			<li>
+				<form action='/sign-out' method='post' class='mb-0'>
+					<button type='submit' class='btn btn-light'>Sign Out</button>
+				</form>
+			</li>
 			<li>
 				<a class='btn btn-outline-primary' href='/pyros/{{ authPyro._id }}'>My Account</a>
 			</li>

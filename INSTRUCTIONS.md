@@ -10,7 +10,7 @@ View and index rotues are public.
 | Pyro     | `POST` | `/sign-up`                                | Create Pyro                 | Current |
 | Pyro     | `GET`  | `/sign-in`                                | Sign-in page                | Current |
 | Pyro     | `POST` | `/sign-in`                                | Sign in                     | Current |
-| Pyro     | `GET`  | `/sign-out`                               | Sign out                    | Current |
+| Pyro     | `POST` | `/sign-out`                               | Sign out                    | Current |
 | Pyro     | `GET`  | `/pyros`                                  | Pyro index                  | Current |
 | Pyro     | `GET`  | `/pyros/new`                              | Redirect                    | Planned |
 | Pyro     | `GET`  | `/pyros/:id`                              | View Pyro                   | Current |
