@@ -1,10 +1,16 @@
 // Mongoose Connection
 import mongoose from 'mongoose'
 const url = 'mongodb://localhost/flamewarz-db'
-mongoose
-	.connect(url)
-	.then(() => (console.log('Connected successfully to database')))
-	.catch((err) => (console.error('MongoDB connection error:', err)))
+const connect = async () => {
+	try {
+		await mongoose.connect(url)
+		console.log('Connected successfully to database')
+	} catch (error) {
+		console.error('MongoDB connection error:', error)
+	}
+}
+
+void connect()
 mongoose.connection.on('error', console.error.bind(console, 'MongoDB connection Error:'))
 mongoose.set('debug', true)
 

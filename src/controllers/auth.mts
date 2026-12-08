@@ -30,14 +30,16 @@ const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
 
 const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
-	const ensureIndexes = () => {
-		if (!indexesReady) {
-			indexesReady = Pyro.createIndexes().catch((error: unknown) => {
+	const ensureIndexes = async () => {
+		const pending = (indexesReady ??= Pyro.createIndexes())
+		try {
+			await pending
+		} catch (error) {
+			if (indexesReady === pending) {
 				indexesReady = undefined
-				throw error
-			})
+			}
+			throw error
 		}
-		return indexesReady
 	}
 
 	app.get('/pyros', async (req, res) => {
