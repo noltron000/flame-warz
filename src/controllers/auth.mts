@@ -24,12 +24,12 @@ const auth = (app: Express): void => {
 	})
 
 	// SIGN UP FORM
-	app.get('/signup', (req, res) => {
-		res.render(join('pyros', 'signup.hbs'))
+	app.get('/sign-up', (req, res) => {
+		res.render(join('pyros', 'sign-up.hbs'))
 	})
 
 	// SIGN UP POST
-	app.post('/signup', async (req, res) => {
+	app.post('/sign-up', async (req, res) => {
 		if (
 			!req.body ||
 			typeof req.body.password !== 'string' ||
@@ -66,13 +66,13 @@ const auth = (app: Express): void => {
 		}
 	})
 
-	// LOGIN FORM
-	app.get('/login', (req, res) => {
-		res.render(join('pyros', 'login.hbs'))
+	// USER SIGN IN FORM
+	app.get('/sign-in', (req, res) => {
+		res.render(join('pyros', 'sign-in.hbs'))
 	})
 
-	// LOGIN POST
-	app.post('/login', async (req, res) => {
+	// SIGN IN POST
+	app.post('/sign-in', async (req, res) => {
 		await ensureIndexes()
 		const {pyroname, password} = req.body
 		// Find this pyro name
@@ -95,8 +95,8 @@ const auth = (app: Express): void => {
 		res.redirect('/')
 	})
 
-	// LOGOUT
-	app.get('/logout', (req, res) => {
+	// SIGN OUT
+	app.get('/sign-out', (req, res) => {
 		res.clearCookie('nToken')
 		res.redirect('/')
 	})

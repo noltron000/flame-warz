@@ -23,8 +23,8 @@
 						</a>
 					</nav>
 				{{else}}
-					<a class='btn btn-outline-primary' href='/login'>
-						Log In to Create a Flame
+					<a class='btn btn-outline-primary' href='/sign-in'>
+						Sign In to Create a Flame
 					</a>
 				{{/if}}
 			</div>
@@ -70,7 +70,7 @@
 							{{#if @root.authPyro}}
 								<a href='/flames/new?bonfire={{ @root.bonfire._id }}'>Make one!</a>
 							{{else}}
-								<a href='/login'>Make one!</a>
+								<a href='/sign-in'>Make one!</a>
 							{{/if}}
 						</em>
 					</p>
@@ -95,7 +95,7 @@
 					{{#if @root.authPyro}}
 						<a href='/flames/new?bonfire={{ this._id }}'>Make one!</a>
 					{{else}}
-						<a href='/login'>Make one!</a>
+						<a href='/sign-in'>Make one!</a>
 					{{/if}}
 				</em>
 			</p>

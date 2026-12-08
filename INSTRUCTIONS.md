@@ -1,16 +1,16 @@
 # Resource requirements and routes
-Bonfire and Flame CUD is intended for logged-in users.
+Bonfire and Flame CUD is intended for signed-in users.
 View and index rotues are public.
 
 ## Routes
 | Resource | Method | Route                                     | Purpose                     | Status  |
 | -------- | ------ | ----------------------------------------- | --------------------------- | ------- |
 | General  | `GET`  | `/`                                       | Home                        | Current |
-| Pyro     | `GET`  | `/signup`                                 | Sign-up page                | Current |
-| Pyro     | `POST` | `/signup`                                 | Create Pyro                 | Current |
-| Pyro     | `GET`  | `/login`                                  | Login page                  | Current |
-| Pyro     | `POST` | `/login`                                  | Sign in                     | Current |
-| Pyro     | `GET`  | `/logout`                                 | Sign out                    | Current |
+| Pyro     | `GET`  | `/sign-up`                                | Sign-up page                | Current |
+| Pyro     | `POST` | `/sign-up`                                | Create Pyro                 | Current |
+| Pyro     | `GET`  | `/sign-in`                                | Sign-in page                | Current |
+| Pyro     | `POST` | `/sign-in`                                | Sign in                     | Current |
+| Pyro     | `GET`  | `/sign-out`                               | Sign out                    | Current |
 | Pyro     | `GET`  | `/pyros`                                  | Pyro index                  | Current |
 | Pyro     | `GET`  | `/pyros/new`                              | Redirect                    | Planned |
 | Pyro     | `GET`  | `/pyros/:id`                              | View Pyro                   | Planned |
@@ -47,9 +47,9 @@ Pyros exist somewhat independently compared to the other resources, but each bon
 | Resource | Route                | Access     |
 | -------- | -------------------- | ---------- |
 | General  | `/`                  | Public     |
-| Pyro     | `/signup`            | Signed out |
-| Pyro     | `/login`             | Signed out |
-| Pyro     | `/logout`            | Signed in  |
+| Pyro     | `/sign-up`           | Signed out |
+| Pyro     | `/sign-in`           | Signed out |
+| Pyro     | `/sign-out`          | Signed in  |
 | Pyro     | `/pyros`             | Signed in  |
 | Pyro     | `/pyros/new`         | Redirect   |
 | Pyro     | `/pyros/:id`         | Signed in  |
