@@ -8,6 +8,7 @@ import {Flame} from '../models/flame.mts'
 import {getDateMetadata} from '../utils/dateFormatting.mts'
 import {getPyroColor} from '../utils/pyroColor.mts'
 import {jwtSecret} from '../utils/env.mts'
+import {loadFlameData} from './utils/flameData.mts'
 
 const getDeletionToken = (sessionToken: string) =>
 	createHmac('sha256', jwtSecret)
@@ -56,14 +57,26 @@ const auth = (app: Express): void => {
 		}).lean()
 		if (!pyro) return res.status(404).send({error: 'pyro not found'})
 
-		const flames = await Flame.find({author: pyro._id}, '_id title creation', {
-			middleware: {pre: false},
-		})
+		const flames = await Flame.find(
+			{author: pyro._id},
+			'_id title body bonfire creation updation jeers',
+			{middleware: {pre: false}},
+		)
 			.sort({creation: -1, _id: -1})
+			.populate({
+				path: 'embers',
+				select: '_id content flame',
+				options: {middleware: {pre: false}},
+			})
 			.lean()
+
+		const flameCards = await loadFlameData(
+			flames.map((flame) => ({...flame, author: pyro})),
+		)
+
 		res.render(join('pyros', 'show'), {
 			pyro: {...pyro, ...getPyroDisplayData(pyro)},
-			flames,
+			flames: flameCards,
 			deletionToken:
 				pyro._id.toString() === req.pyro?._id.toLowerCase()
 					? getDeletionToken(req.cookies.nToken)
