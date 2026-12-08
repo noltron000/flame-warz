@@ -36,7 +36,7 @@ describe('Pyro', () => {
 		})
 	})
 
-	it('registers, logs out, and authenticates against MongoDB', async () => {
+	it('registers, signs out, and authenticates against MongoDB', async () => {
 		const agent = request.agent(server)
 		const pyroname = `test_${randomBytes(16).toString('hex')}`
 		const id = new mongoose.Types.ObjectId()
@@ -44,12 +44,12 @@ describe('Pyro', () => {
 		try {
 			for (const credentials of [{pyroname}, {email: 'wrong@wrong.com'}]) {
 				const unknown = await agent
-					.post('/login')
+					.post('/sign-in')
 					.send({...credentials, password: 'nope'})
 				chai.expect(unknown).to.have.status(401)
 			}
-			const signup = await agent
-				.post('/signup')
+			const signUp = await agent
+				.post('/sign-up')
 				.send({
 					_id: id.toString(),
 					pyroname,
@@ -58,9 +58,9 @@ describe('Pyro', () => {
 					password2: 'password',
 				})
 				.redirects(0)
-			created = signup.status === 302
-			chai.expect(signup).to.have.status(302)
-			chai.expect(signup.headers.location).to.equal('/')
+			created = signUp.status === 302
+			chai.expect(signUp).to.have.status(302)
+			chai.expect(signUp.headers.location).to.equal('/')
 			chai.expect(agent).to.have.cookie('nToken')
 			const stored = await Pyro.findOne({pyroname}).select('+password')
 			if (!stored || typeof stored.password !== 'string')
@@ -75,20 +75,20 @@ describe('Pyro', () => {
 			hidden.flames.push(new mongoose.Types.ObjectId())
 			await hidden.save()
 			for (const password of ['wrong', undefined]) {
-				const response = await agent.post('/login').send({pyroname, password})
+				const response = await agent.post('/sign-in').send({pyroname, password})
 				chai.expect(response).to.have.status(401)
 			}
-			const logout = await agent.get('/logout').redirects(0)
-			chai.expect(logout).to.have.status(302)
+			const signOut = await agent.get('/sign-out').redirects(0)
+			chai.expect(signOut).to.have.status(302)
 			chai.expect(agent).not.to.have.cookie('nToken')
-			const login = await agent
-				.post('/login')
+			const signIn = await agent
+				.post('/sign-in')
 				.send({pyroname, password: 'password'})
 				.redirects(0)
-			chai.expect(login).to.have.status(302)
-			chai.expect(login.headers.location).to.equal('/')
+			chai.expect(signIn).to.have.status(302)
+			chai.expect(signIn.headers.location).to.equal('/')
 			chai.expect(agent).to.have.cookie('nToken')
-			const token = login.headers['set-cookie'][0].split(';')[0].slice('nToken='.length)
+			const token = signIn.headers['set-cookie'][0].split(';')[0].slice('nToken='.length)
 			const payload = jwt.verify(token, jwtSecret)
 			if (typeof payload !== 'object') throw new Error('Invalid session payload')
 			chai.expect(payload._id).to.equal(stored?._id.toString())
@@ -101,7 +101,7 @@ describe('Pyro', () => {
 		}
 	})
 
-	it('rejects invalid signup passwords before database operations', async () => {
+	it('rejects invalid sign-up passwords before database operations', async () => {
 		const app = createApp()
 		const save = mock.method(Pyro.prototype, 'save', async () => {
 			throw new Error('save should not run')
@@ -116,13 +116,13 @@ describe('Pyro', () => {
 			{password: 'password', password2: null, error: 'Passwords must match'},
 			{password: 'password', password2: 'different', error: 'Passwords must match'},
 		]
-		const missingBody = await request.execute(app).post('/signup')
+		const missingBody = await request.execute(app).post('/sign-up')
 		chai.expect(missingBody).to.have.status(400)
 		chai.expect(missingBody.body.error).to.equal('Password is required')
 		for (const {password, password2, error} of cases) {
 			const response = await request
 				.execute(app)
-				.post('/signup')
+				.post('/sign-up')
 				.send({pyroname: 'test', email: 'test', password, password2})
 			chai.expect(response).to.have.status(400)
 			chai.expect(response.body.error).to.equal(error)
@@ -155,7 +155,7 @@ describe('Pyro', () => {
 				keyPattern: {pyroname: 1},
 			})
 		})
-		const response = await request.execute(app).post('/signup').send({
+		const response = await request.execute(app).post('/sign-up').send({
 			pyroname: 'test',
 			email: 'test',
 			password: 'password',
@@ -173,7 +173,7 @@ describe('Pyro', () => {
 			throw new Error('save should not run')
 		})
 		const find = mock.method(Pyro, 'findOne', async () => null)
-		for (const path of ['/signup', '/login']) {
+		for (const path of ['/sign-up', '/sign-in']) {
 			const response = await request
 				.execute(app)
 				.post(path)
@@ -183,11 +183,11 @@ describe('Pyro', () => {
 		}
 		chai.expect(find.mock.callCount()).to.equal(0)
 		indexError = undefined
-		const retried = await request.execute(app).post('/login').send({pyroname: 'test'})
+		const retried = await request.execute(app).post('/sign-in').send({pyroname: 'test'})
 		chai.expect(retried).to.have.status(401)
 	})
 
-	it('allows only one concurrent signup with the same pyroname', async () => {
+	it('allows only one concurrent sign-up with the same pyroname', async () => {
 		const name = `test_pyro_uniqueness_${randomBytes(16).toString('hex')}`
 		await mongoose.connection.asPromise()
 		await mongoose.connection.createCollection(name)

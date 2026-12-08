@@ -23,8 +23,8 @@
 						</a>
 					</nav>
 				{{else}}
-					<a class='btn btn-outline-primary' href='/login'>
-						Log In to Create a Flame
+					<a class='btn btn-outline-primary' href='/sign-in'>
+						Sign In to Create a Flame
 					</a>
 				{{/if}}
 			</div>
@@ -53,6 +53,7 @@
 	</header>
 
 	<p>{{ this.description }}</p>
+
 	{{#if showFull}}
 		<ul class='list-unstyled vstack gap-3'>
 			{{#each this.flames}}
@@ -61,20 +62,47 @@
 						this
 					}}
 				</li>
+			{{else}}
+				<li class='card card-body p-4 text-center'>
+					<p class='m-0'>
+						<em>
+							No flames yet.
+							{{#if @root.authPyro}}
+								<a href='/flames/new?bonfire={{ @root.bonfire._id }}'>Make one!</a>
+							{{else}}
+								<a href='/sign-in'>Make one!</a>
+							{{/if}}
+						</em>
+					</p>
+				</li>
 			{{/each}}
 		</ul>
-	{{else if this.flames}}
-		<h4>Recent Flames</h4>
-		<nav
-			class='list-group d-inline-flex align-self-start mw-100 border-0'
-			aria-label='Recent flames for {{ this.title }}'
-		>
-			{{#each this.flames}}
-				<a class='list-group-item list-group-item-action' href='/flames/{{ this._id }}'
-				>{{ this.title }}</a>
-			{{/each}}
-		</nav>
 	{{else}}
-		<p>No flames yet.</p>
+		<h4>Recent Flames</h4>
+		{{#if this.flames}}
+			<nav
+				class='d-inline-flex align-self-start mw-100 recent-list'
+				aria-label='Recent flames for {{ this.title }}'
+			>
+				<ol class='list-group list-group-numbered w-100'>
+					{{#each this.flames}}
+						<li class='list-group-item list-group-item-action'>
+							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ this._id }}'>{{ this.title }}</a>
+						</li>
+					{{/each}}
+				</ol>
+			</nav>
+		{{else}}
+			<p>
+				<em>
+					No flames yet.
+					{{#if @root.authPyro}}
+						<a href='/flames/new?bonfire={{ this._id }}'>Make one!</a>
+					{{else}}
+						<a href='/sign-in'>Make one!</a>
+					{{/if}}
+				</em>
+			</p>
+		{{/if}}
 	{{/if}}
 </article>

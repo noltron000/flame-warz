@@ -74,7 +74,7 @@ app.use(cookieParser())
 
 // use checkAuth custom middleware
 app.use(checkAuth)
-app.get(['/login', '/signup'], forceNoAuth)
+app.get(['/sign-in', '/sign-up'], forceNoAuth)
 app.get(['/bonfires/new', '/flames/new', '/flames/:flameId/embers'], forceAuth)
 
 bonfires(app)
