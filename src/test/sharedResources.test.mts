@@ -152,7 +152,9 @@ describe('consolidated FlameWarz features', () => {
 			.to.have.lengthOf(2)
 		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Description')
-		chai.expect(response.text).to.match(/href='\/flames\/flame1'\s*>A flame<\/a>/)
+		chai
+			.expect(response.text)
+			.to.match(/<a\b[^>]*href='\/flames\/flame1'[^>]*>\s*A flame\s*<\/a>/)
 		chai.expect(response.text).to.include('4 Flames')
 		chai.expect(response.text).to.include('0 Flames')
 		chai.expect(response.text).to.include('No flames yet.')

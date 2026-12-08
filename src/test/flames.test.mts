@@ -9,6 +9,7 @@ import {Ember} from '../models/ember.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {flames} from '../controllers/flames.mts'
+import {loadFlameData} from '../controllers/utils/flameData.mts'
 
 chai.use(chaiHttp)
 
@@ -63,14 +64,16 @@ it('shows bonfire names in the flame index and handles missing bonfires', async 
 	mock.method(Flame, 'find', () => ({
 		populate: () => ({
 			lean: async () => ([
-				{_id: 'flame1', bonfire: bonfireId, jeers: ['a', 'b']},
+				{_id: 'flame1', bonfire: bonfireId.toUpperCase(), jeers: ['a', 'b']},
 				{_id: 'flame2', bonfire: missingId, jeers: []},
 			]),
 		}),
 	}))
 	mock.method(Bonfire, 'find', (filter: {_id: {$in: string[]}}) => ({
 		lean: async () => (
-			filter._id.$in.includes(bonfireId) ? [{_id: bonfireId, title: 'The bonfire'}] : []
+			filter._id.$in.some((id) => (id.toLowerCase() === bonfireId))
+				? [{_id: bonfireId, title: 'The bonfire'}]
+				: []
 		),
 	}))
 
@@ -82,6 +85,28 @@ it('shows bonfire names in the flame index and handles missing bonfires', async 
 	chai.expect(response.text).not.to.include(`href='/bonfires/${missingId}'`)
 	chai.expect(response.text).to.match(/\b2\s+jeers\b/i)
 	chai.expect(response.text).to.match(/\b0\s+jeers\b/i)
+})
+
+it('only includes a bonfire when both its id and title are present', async () => {
+	const id = '507f1f77bcf86cd799439011'
+	const untitledId = '507f1f77bcf86cd799439012'
+	mock.method(Bonfire, 'find', () => ({
+		lean: async () => ([
+			{_id: id, title: 'The bonfire'},
+			{_id: untitledId, title: ''},
+		]),
+	}))
+
+	const cards = await loadFlameData([
+		{bonfire: id.toUpperCase()},
+		{bonfire: untitledId},
+		{bonfire: '507f1f77bcf86cd799439013'},
+		{bonfire: ''},
+	])
+	chai.expect(cards[0].bonfire).to.deep.equal({id, title: 'The bonfire'})
+	for (const card of cards.slice(1)) {
+		chai.expect(card.bonfire).to.be.undefined
+	}
 })
 
 describe('Flame detail', () => {
@@ -148,6 +173,8 @@ describe('Flame detail', () => {
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
+		chai.expect(response.text).to.include("href='/bonfires/507f1f77bcf86cd799439011'")
+		chai.expect(response.text).to.include('/bonfires/The bonfire')
 		chai.expect(response.text).to.include('Nested reply')
 		chai.expect(response.text).to.include('Created')
 		chai.expect(response.text).to.include('Jan 2, 2024')
@@ -163,7 +190,7 @@ describe('Flame detail', () => {
 		chai.expect(response.text).to.include("href='/pyros/507f1f77bcf86cd799439014'")
 		chai.expect(response.text).not.to.include('Sign in to Reply')
 		chai.expect(response.text).not.to.match(/<button[^>]*\bdisabled\b/)
-		chai.expect(response.text).to.include('Save')
+		chai.expect(response.text).to.include('Spark an Ember')
 		chai.expect(response.text).not.to.match(/<textarea[^>]*\bdisabled\b/)
 
 		const anonymous = await request
