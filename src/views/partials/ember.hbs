@@ -2,30 +2,24 @@
 	<header>
 		<ul class='inline-list text-secondary small'>
 			<li>
-				<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
-					<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em></a>
+				{{> pyro-badge
+					pyro=this.author
+				}}
 			</li>
 			<li class='separated'>{{ this.embers.length }} Embers</li>
-			<li class='separated'>
-				Created
-				<time datetime='{{ this.creationDate.datetime }}'> {{ this.creationDate.label }} </time>
-			</li>
-			{{#if this.updationDate}}
-				<li class='separated'>
-					Updated
-					<time datetime='{{ this.updationDate.datetime }}'> {{ this.updationDate.label }} </time>
-				</li>
-			{{/if}}
+			{{> date-list-items
+				this
+			}}
 		</ul>
 	</header>
 	<p class='m-0'>{{ this.content }}</p>
 	<ul class='inline-list'>
 		<li>
-		{{> jeers
-			flameId=@root.flame._id
-			emberId=this._id
-			jeers=this.jeers
-		}}
+			{{> jeers
+				flameId=@root.flame._id
+				emberId=this._id
+				jeers=this.jeers
+			}}
 		</li>
 		<li>
 			{{#if @root.authPyro}}

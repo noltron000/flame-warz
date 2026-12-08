@@ -1,0 +1,9 @@
+{{#if pyro.pyroname}}
+	<a class='btn btn-light btn-sm py-0' href='/pyros/{{ pyro._id }}'>
+		<em class='fw-light'>/pyros/{{ pyro.pyroname }}</em>
+	</a>
+{{else}}
+	<span class='btn btn-light btn-sm py-0 disabled user-select-none'>
+		<em class='fw-light'>Deleted Pyro</em>
+	</span>
+{{/if}}

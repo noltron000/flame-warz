@@ -44,7 +44,7 @@ describe('consolidated FlameWarz features', () => {
 		id: string
 		title: string
 		description: string
-		author: {pyroname: string}
+		author: {_id: string; pyroname: string}
 		creation: Date
 		updation: Date
 	}
@@ -62,7 +62,7 @@ describe('consolidated FlameWarz features', () => {
 				title: 'Original',
 				description: 'Description',
 				creation: new Date('2024-01-02T00:00:00.000Z'),
-				author: {pyroname: 'test-pyro'},
+				author: {_id: '507f1f77bcf86cd799439011', pyroname: 'test-pyro'},
 				flames: [{_id: 'flame1', title: 'A flame'}],
 				flameCount: 4,
 			},
@@ -71,7 +71,7 @@ describe('consolidated FlameWarz features', () => {
 				title: 'Another',
 				description: 'Empty',
 				creation: new Date('2024-01-03T00:00:00.000Z'),
-				author: {pyroname: 'test-pyro'},
+				author: {_id: '507f1f77bcf86cd799439011', pyroname: 'test-pyro'},
 				flames: [],
 				flameCount: 0,
 			},
@@ -90,7 +90,7 @@ describe('consolidated FlameWarz features', () => {
 					_id: 'flame1',
 					title: 'A flame',
 					bonfire: 'bonfire1',
-					author: {pyroname: 'test-pyro'},
+					author: {_id: '507f1f77bcf86cd799439011', pyroname: 'test-pyro'},
 					jeers: [],
 					embers: [{content: 'A spark'}],
 				},
@@ -104,7 +104,7 @@ describe('consolidated FlameWarz features', () => {
 			id: 'bonfire1',
 			title: 'Original',
 			description: 'Description',
-			author: {pyroname: 'bonfire-author'},
+			author: {_id: '507f1f77bcf86cd799439011', pyroname: 'bonfire-author'},
 			creation: new Date('2024-01-02T00:00:00.000Z'),
 			updation: new Date('2024-01-03T00:00:00.000Z'),
 		}
@@ -118,7 +118,7 @@ describe('consolidated FlameWarz features', () => {
 			.get('/bonfires/bonfire1')
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
-		chai.expect(page.text).to.include('/pyros/test-pyro')
+		chai.expect(page.text).to.include('/pyros/507f1f77bcf86cd799439011')
 		chai.expect(page.text).to.include('/pyros/bonfire-author')
 		chai.expect(page.text).to.include('1 Flames')
 		chai.expect(page.text).to.include('Jan 2, 2024')
@@ -146,7 +146,9 @@ describe('consolidated FlameWarz features', () => {
 		const response = await request.execute(app).get('/bonfires')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include("href='/bonfires/bonfire1'")
-		chai.expect(response.text.match(/href='\/pyros\/test-pyro'/g)).to.have.lengthOf(2)
+		chai
+			.expect(response.text.match(/href='\/pyros\/507f1f77bcf86cd799439011'/g))
+			.to.have.lengthOf(2)
 		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Description')
 		chai.expect(response.text).to.match(/href='\/flames\/flame1'\s*>A flame<\/a>/)

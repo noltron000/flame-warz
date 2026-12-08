@@ -13,10 +13,10 @@ View and index rotues are public.
 | Pyro     | `GET`  | `/sign-out`                               | Sign out                    | Current |
 | Pyro     | `GET`  | `/pyros`                                  | Pyro index                  | Current |
 | Pyro     | `GET`  | `/pyros/new`                              | Redirect                    | Planned |
-| Pyro     | `GET`  | `/pyros/:id`                              | View Pyro                   | Planned |
+| Pyro     | `GET`  | `/pyros/:id`                              | View Pyro                   | Current |
 | Pyro     | `GET`  | `/pyros/:id/edit`                         | Edit page                   | Planned |
 | Pyro     | `POST` | `/pyros/:id/edit`                         | Update Pyro                 | Planned |
-| Pyro     | `POST` | `/pyros/:id/delete`                       | Delete Pyro                 | Planned |
+| Pyro     | `POST` | `/pyros/:id/delete`                       | Delete Pyro (owner only)    | Current |
 | Bonfire  | `GET`  | `/bonfires`                               | Bonfire index               | Current |
 | Bonfire  | `GET`  | `/bonfires/new`                           | New Bonfire page            | Current |
 | Bonfire  | `POST` | `/bonfires/new`                           | Create Bonfire              | Current |
@@ -50,9 +50,9 @@ Pyros exist somewhat independently compared to the other resources, but each bon
 | Pyro     | `/sign-up`           | Signed out |
 | Pyro     | `/sign-in`           | Signed out |
 | Pyro     | `/sign-out`          | Signed in  |
-| Pyro     | `/pyros`             | Signed in  |
+| Pyro     | `/pyros`             | Public     |
 | Pyro     | `/pyros/new`         | Redirect   |
-| Pyro     | `/pyros/:id`         | Signed in  |
+| Pyro     | `/pyros/:id`         | Public     |
 | Pyro     | `/pyros/:id/edit`    | Signed in  |
 | Bonfire  | `/bonfires`          | Public     |
 | Bonfire  | `/bonfires/new`      | Signed in  |

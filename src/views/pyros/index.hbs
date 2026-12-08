@@ -1,7 +1,16 @@
 <section aria-labelledby='pyros-heading'>
-<h2 id='pyros-heading'>Pyros</h2>
-<ul>
-	{{#each pyros}}
-		<li>{{ this.pyroname }}</li>
-	{{/each}}
-</ul>
+	<h2 id='pyros-heading' class='mb-3'>Pyros</h2>
+	<ul class='list-unstyled row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3'>
+		{{#each pyros}}
+			<li class='col'>
+				{{> pyro
+					this
+				}}
+			</li>
+		{{else}}
+			<li class='col'>
+				<p class='text-secondary'>No pyros yet.</p>
+			</li>
+		{{/each}}
+	</ul>
+</section>

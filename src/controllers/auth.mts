@@ -2,8 +2,30 @@ import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import mongoose from 'mongoose'
 import {join} from 'node:path'
+import {createHmac} from 'node:crypto'
 import {Pyro} from '../models/pyro.mts'
+import {Flame} from '../models/flame.mts'
+import {getDateMetadata} from '../utils/dateFormatting.mts'
+import {getPyroColor} from '../utils/pyroColor.mts'
 import {jwtSecret} from '../utils/env.mts'
+import {loadFlameData} from './utils/flameData.mts'
+
+const getDeletionToken = (sessionToken: string) =>
+	createHmac('sha256', jwtSecret)
+		.update('delete-pyro:')
+		.update(sessionToken)
+		.digest('hex')
+
+const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
+	const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'
+	const uppercaseInitial = initial.toUpperCase()
+
+	return {
+		...getDateMetadata(pyro.creation),
+		pyroColor: getPyroColor(pyro.pyroname),
+		pyroInitial: [...uppercaseInitial].length === 1 ? uppercaseInitial : initial,
+	}
+}
 
 const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
@@ -18,9 +40,75 @@ const auth = (app: Express): void => {
 	}
 
 	app.get('/pyros', async (req, res) => {
-		if (!req.pyro) return res.status(401).send({error: 'access denied'})
-		const pyros = await Pyro.find({}, 'pyroname').lean()
-		res.render(join('pyros', 'index'), {pyros})
+		const pyros = await Pyro.find({}, '_id pyroname creation', {
+			middleware: {pre: false},
+		}).lean()
+		res.render(join('pyros', 'index'), {
+			pyros: pyros.map((pyro) => ({...pyro, ...getPyroDisplayData(pyro)})),
+		})
+	})
+
+	app.get('/pyros/:id', async (req, res) => {
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		const pyro = await Pyro.findById(req.params.id, '_id pyroname creation', {
+			middleware: {pre: false},
+		}).lean()
+		if (!pyro) return res.status(404).send({error: 'pyro not found'})
+
+		const flames = await Flame.find(
+			{author: pyro._id},
+			'_id title body bonfire creation updation jeers',
+			{middleware: {pre: false}},
+		)
+			.sort({creation: -1, _id: -1})
+			.populate({
+				path: 'embers',
+				select: '_id content flame',
+				options: {middleware: {pre: false}},
+			})
+			.lean()
+
+		const flameCards = await loadFlameData(
+			flames.map((flame) => ({...flame, author: pyro})),
+		)
+
+		res.render(join('pyros', 'show'), {
+			pyro: {...pyro, ...getPyroDisplayData(pyro)},
+			flames: flameCards,
+			deletionToken:
+				pyro._id.toString() === req.pyro?._id.toLowerCase()
+					? getDeletionToken(req.cookies.nToken)
+					: undefined,
+		})
+	})
+
+	app.post('/pyros/:id/delete', async (req, res) => {
+		if (!req.pyro) {
+			return res.status(401).send({error: 'access denied'})
+		}
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
+
+		if (
+			typeof req.body?.deletionToken !== 'string' ||
+			req.body.deletionToken !== getDeletionToken(req.cookies.nToken)
+		) {
+			return res.status(403).send({error: 'invalid deletion token'})
+		}
+
+		const result = await Pyro.deleteOne({_id: req.pyro._id})
+		if (result.deletedCount === 0) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+
+		res.clearCookie('nToken')
+		res.redirect('/')
 	})
 
 	// SIGN UP FORM

@@ -1,0 +1,49 @@
+<article class='row g-4' aria-labelledby='pyro-heading'>
+	<aside class='col-12 col-lg-4'>
+		<section class='card card-body sticky-lg-top' aria-labelledby='pyro-heading'>
+			<header class='d-flex align-items-center gap-2 mb-3'>
+				{{> pyro-avatar
+					pyro=pyro
+				}}
+				<h2 id='pyro-heading' class='mb-0 text-break'>{{ pyro.pyroname }}</h2>
+			</header>
+			{{#if pyro.creationDate}}
+				<p class='text-secondary'>
+					Joined
+					<time datetime='{{ pyro.creationDate.datetime }}'>
+						{{ pyro.creationDate.label }}
+					</time>
+				</p>
+			{{/if}}
+			<p class='text-secondary mb-0'>Flames: {{ flames.length }}</p>
+
+			{{#if deletionToken}}
+				<form class='mt-3' action='/pyros/{{ pyro._id }}/delete' method='post'>
+					<input type='hidden' name='deletionToken' value='{{ deletionToken }}' />
+					<p class='small text-secondary'>
+						Deleting your account is permanent.
+						Your authored content will remain attributed to Deleted Pyro.
+					</p>
+					<button class='btn btn-outline-danger' type='submit'>Delete My Account</button>
+				</form>
+			{{/if}}
+		</section>
+	</aside>
+
+	<section class='col-12 col-lg-8 text-break' aria-labelledby='pyro-flames-heading'>
+		<h2 id='pyro-flames-heading' class='h3 mb-3'>Flames</h2>
+		<ul class='list-unstyled vstack gap-3'>
+			{{#each flames}}
+				<li>
+					{{> flame
+						this
+					}}
+				</li>
+			{{else}}
+				<li class='card card-body p-4 text-center text-muted'>
+					<p class='m-0'><em>This pyromancer hasn't created any flames yet.</em></p>
+				</li>
+			{{/each}}
+		</ul>
+	</section>
+</article>

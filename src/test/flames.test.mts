@@ -115,19 +115,19 @@ describe('Flame detail', () => {
 				bonfire: '507f1f77bcf86cd799439011',
 				creation,
 				updation,
-				author: {pyroname: 'test'},
+				author: {_id: '507f1f77bcf86cd799439011', pyroname: 'test'},
 				embers: [
 					{
 						_id: 'ember1',
 						content: 'Parent ember',
-						author: {pyroname: 'ember-author'},
+						author: {_id: '507f1f77bcf86cd799439013', pyroname: 'ember-author'},
 						creation: new Date('2024-01-04T00:00:00.000Z'),
 						updation: new Date('2024-01-05T00:00:00.000Z'),
 						jeers: [],
 						embers: [
 							{
 								_id: 'ember2',
-								author: {pyroname: 'nested-ember-author'},
+								author: {_id: '507f1f77bcf86cd799439014', pyroname: 'nested-ember-author'},
 								content: 'Nested reply',
 								creation: new Date('2024-01-06T00:00:00.000Z'),
 								updation: new Date('2024-01-06T00:00:00.000Z'),
@@ -157,8 +157,8 @@ describe('Flame detail', () => {
 		chai.expect(response.text).to.match(/\b1\s+Embers\b/)
 		chai.expect(response.text).to.match(/\b0\s+Embers\b/)
 		chai.expect(response.text).not.to.include('Updated Jan 6, 2024')
-		chai.expect(response.text).to.include("href='/pyros/ember-author'")
-		chai.expect(response.text).to.include("href='/pyros/nested-ember-author'")
+		chai.expect(response.text).to.include("href='/pyros/507f1f77bcf86cd799439013'")
+		chai.expect(response.text).to.include("href='/pyros/507f1f77bcf86cd799439014'")
 		chai.expect(response.text).not.to.include('Sign in to Reply')
 		chai.expect(response.text).not.to.match(/<button[^>]*\bdisabled\b/)
 		chai.expect(response.text).to.include('Save')

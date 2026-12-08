@@ -1,8 +1,4 @@
-<article
-	{{#unless showFull}}
-		class='card card-body'
-	{{/unless}}
->
+<article {{#unless showFull}}class='card card-body'{{/unless}}>
 	<header class='mb-2'>
 		{{#if showFull}}
 			<div class='d-flex align-items-center gap-2'>
@@ -23,32 +19,23 @@
 						</a>
 					</nav>
 				{{else}}
-					<a class='btn btn-outline-primary' href='/sign-in'>
-						Sign In to Create a Flame
-					</a>
+					<a class='btn btn-outline-primary' href='/sign-in'>Sign In to Create a Flame</a>
 				{{/if}}
 			</div>
 		{{else}}
-			<h3 class="mb-1"><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
+			<h3 class='mb-1'><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
 		{{/if}}
 
 		<ul class='inline-list text-secondary small'>
 			<li>
-				<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
-					<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
-				</a>
+				{{> pyro-badge
+					pyro=this.author
+				}}
 			</li>
 			<li class='separated'>{{ this.flameCount }} Flames</li>
-			<li class='separated'>
-				Created
-				<time datetime='{{ this.creationDate.datetime }}'> {{ this.creationDate.label }} </time>
-			</li>
-			{{#if this.updationDate}}
-				<li class='separated'>
-					Updated
-					<time datetime='{{ this.updationDate.datetime }}'> {{ this.updationDate.label }} </time>
-				</li>
-			{{/if}}
+			{{> date-list-items
+				this
+			}}
 		</ul>
 	</header>
 
@@ -64,7 +51,7 @@
 				</li>
 			{{else}}
 				<li class='card card-body p-4 text-center'>
-					<p class='m-0'>
+					<p class='m-0 text-muted'>
 						<em>
 							No flames yet.
 							{{#if @root.authPyro}}
@@ -87,13 +74,18 @@
 				<ol class='list-group list-group-numbered w-100'>
 					{{#each this.flames}}
 						<li class='list-group-item list-group-item-action'>
-							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ this._id }}'>{{ this.title }}</a>
+							<a
+								class='stretched-link text-reset text-decoration-none'
+								href='/flames/{{ this._id }}'
+							>
+								{{ this.title }}
+							</a>
 						</li>
 					{{/each}}
 				</ol>
 			</nav>
 		{{else}}
-			<p>
+			<p class='text-muted'>
 				<em>
 					No flames yet.
 					{{#if @root.authPyro}}

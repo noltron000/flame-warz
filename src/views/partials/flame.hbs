@@ -1,9 +1,5 @@
-<article
-	{{#unless showFull}}
-		class='card card-body'
-	{{/unless}}
->
-	<header class="mb-2">
+<article {{#unless showFull}}class='card card-body'{{/unless}}>
+	<header class='mb-2'>
 		{{#if showFull}}
 			<div class='d-flex align-items-center gap-2'>
 				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
@@ -17,25 +13,19 @@
 				{{/if}}
 			</div>
 		{{else}}
-			<h3 class="mb-1"><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+			<h3 class='mb-1'><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
 		{{/if}}
 
 		<ul class='inline-list text-secondary small'>
 			<li>
 				<nav class='btn-group' role='group'>
-					<a
-						class='btn btn-light btn-sm py-0'
-						href='/bonfires/{{ this.bonfire }}'
-					>
+					<a class='btn btn-light btn-sm py-0' href='/bonfires/{{ this.bonfire }}'>
 						<em class='fw-light'>/bonfires/{{ this.bonfireTitle }}</em>
 					</a>
 
-					<a
-						class='btn btn-light btn-sm py-0'
-						href='/pyros/{{ this.author.pyroname }}'
-					>
-						<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
-					</a>
+					{{> pyro-badge
+						pyro=this.author
+					}}
 				</nav>
 			</li>
 			<li class='separated'>
@@ -45,20 +35,9 @@
 				}}
 			</li>
 			<li class='separated'>{{ this.embers.length }} Embers</li>
-			<li class='separated'>
-				Created
-				<time datetime='{{ this.creationDate.datetime }}'>
-					{{ this.creationDate.label }}
-				</time>
-			</li>
-			{{#if this.updationDate}}
-				<li class='separated'>
-					Updated
-					<time datetime='{{ this.updationDate.datetime }}'>
-						{{ this.updationDate.label }}
-					</time>
-				</li>
-			{{/if}}
+			{{> date-list-items
+				this
+			}}
 		</ul>
 	</header>
 
@@ -82,7 +61,7 @@
 				</ul>
 			{{else}}
 				<div class='card card-body p-4 text-center'>
-					<p class='mb-0'>
+					<p class='mb-0 text-muted'>
 						<em>
 							No embers yet.
 							{{#if @root.authPyro}}
@@ -105,13 +84,18 @@
 				<ol class='list-group list-group-numbered w-100'>
 					{{#each this.embers}}
 						<li class='list-group-item list-group-item-action'>
-							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ ../_id }}#ember-{{ this._id }}'>{{ this.content }}</a>
+							<a
+								class='stretched-link text-reset text-decoration-none'
+								href='/flames/{{ ../_id }}#ember-{{ this._id }}'
+							>
+								{{ this.content }}
+							</a>
 						</li>
 					{{/each}}
 				</ol>
 			</nav>
 		{{else}}
-			<p>
+			<p class='text-muted'>
 				<em>
 					No embers yet.
 
