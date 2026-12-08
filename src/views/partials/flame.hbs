@@ -98,11 +98,18 @@
 	{{else}}
 		<h4>Recent Embers</h4>
 		{{#if this.embers}}
-			<ul>
-				{{#each this.embers}}
-					<li>{{ this.content }}</li>
-				{{/each}}
-			</ul>
+			<nav
+				class='d-inline-flex align-self-start mw-100 recent-list'
+				aria-label='Recent embers for {{ this.title }}'
+			>
+				<ol class='list-group list-group-numbered w-100'>
+					{{#each this.embers}}
+						<li class='list-group-item list-group-item-action'>
+							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ ../_id }}#ember-{{ this._id }}'>{{ this.content }}</a>
+						</li>
+					{{/each}}
+				</ol>
+			</nav>
 		{{else}}
 			<p>
 				<em>

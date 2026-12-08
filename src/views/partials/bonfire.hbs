@@ -81,12 +81,16 @@
 		<h4>Recent Flames</h4>
 		{{#if this.flames}}
 			<nav
-				class='list-group d-inline-flex align-self-start mw-100 border-0'
+				class='d-inline-flex align-self-start mw-100 recent-list'
 				aria-label='Recent flames for {{ this.title }}'
 			>
-				{{#each this.flames}}
-					<a class='list-group-item list-group-item-action' href='/flames/{{ this._id }}'>{{ this.title }}</a>
-				{{/each}}
+				<ol class='list-group list-group-numbered w-100'>
+					{{#each this.flames}}
+						<li class='list-group-item list-group-item-action'>
+							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ this._id }}'>{{ this.title }}</a>
+						</li>
+					{{/each}}
+				</ol>
 			</nav>
 		{{else}}
 			<p>

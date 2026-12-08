@@ -11,3 +11,13 @@
 	content: '\2013';
 	margin-inline-end: 0.5rem;
 }
+
+.recent-list {
+	min-width: 35%;
+}
+
+.recent-list .list-group-numbered > .list-group-item::before {
+	color: var(--bs-body-color);
+	font-weight: 700;
+	margin-inline-end: 0.5rem;
+}
