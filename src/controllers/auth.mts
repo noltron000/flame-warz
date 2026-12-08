@@ -66,7 +66,7 @@ const auth = (app: Express): void => {
 		}
 	})
 
-	// USER SIGN IN FORM
+	// PYRO SIGN IN FORM
 	app.get('/sign-in', (req, res) => {
 		res.render(join('pyros', 'sign-in.hbs'))
 	})

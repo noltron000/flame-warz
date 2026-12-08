@@ -1,5 +1,5 @@
 # Resource requirements and routes
-Bonfire and Flame CUD is intended for signed-in users.
+Bonfire and Flame CUD is intended for signed-in Pyros.
 View and index rotues are public.
 
 ## Routes
