@@ -33,7 +33,7 @@
 					{{#if this.author.pyroname}}
 						<a
 							class='btn btn-light btn-sm py-0'
-							href='/pyros/{{ this.author.pyroname }}'
+							href='/pyros/{{ this.author._id }}'
 						>
 							<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
 						</a>
@@ -88,7 +88,7 @@
 				</ul>
 			{{else}}
 				<div class='card card-body p-4 text-center'>
-					<p class='mb-0'>
+					<p class='mb-0 text-muted'>
 						<em>
 							No embers yet.
 							{{#if @root.authPyro}}
@@ -117,7 +117,7 @@
 				</ol>
 			</nav>
 		{{else}}
-			<p>
+			<p class='text-muted'>
 				<em>
 					No embers yet.
 

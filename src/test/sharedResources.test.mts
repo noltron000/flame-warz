@@ -90,7 +90,7 @@ describe('consolidated FlameWarz features', () => {
 					_id: 'flame1',
 					title: 'A flame',
 					bonfire: 'bonfire1',
-					author: {pyroname: 'test-pyro'},
+					author: {_id: '507f1f77bcf86cd799439011', pyroname: 'test-pyro'},
 					jeers: [],
 					embers: [{content: 'A spark'}],
 				},
@@ -118,7 +118,7 @@ describe('consolidated FlameWarz features', () => {
 			.get('/bonfires/bonfire1')
 			.set('x-test-auth', 'yes')
 		chai.expect(page.text).to.include('A spark')
-		chai.expect(page.text).to.include('/pyros/test-pyro')
+		chai.expect(page.text).to.include('/pyros/507f1f77bcf86cd799439011')
 		chai.expect(page.text).to.include('/pyros/bonfire-author')
 		chai.expect(page.text).to.include('1 Flames')
 		chai.expect(page.text).to.include('Jan 2, 2024')

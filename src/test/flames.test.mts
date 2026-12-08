@@ -115,7 +115,7 @@ describe('Flame detail', () => {
 				bonfire: '507f1f77bcf86cd799439011',
 				creation,
 				updation,
-				author: {pyroname: 'test'},
+				author: {_id: '507f1f77bcf86cd799439011', pyroname: 'test'},
 				embers: [
 					{
 						_id: 'ember1',
