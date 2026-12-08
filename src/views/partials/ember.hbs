@@ -2,15 +2,9 @@
 	<header>
 		<ul class='inline-list text-secondary small'>
 			<li>
-				{{#if this.author.pyroname}}
-					<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
-						<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
-					</a>
-				{{else}}
-					<span class='btn btn-light btn-sm py-0 disabled user-select-none'>
-						<em class='fw-light'>Deleted Pyro</em>
-					</span>
-				{{/if}}
+				{{> pyro-badge
+					pyro=this.author
+				}}
 			</li>
 			<li class='separated'>{{ this.embers.length }} Embers</li>
 			{{> date-list-items
