@@ -13,18 +13,18 @@
 		class='form-control'
 		rows='1'
 		name='content'
-		placeholder='Spark up an ember!'
+		placeholder='Spark an Ember'
 		aria-label='{{#if parentEmber}}Reply to an ember{{else}}Add an ember{{/if}}'
 	></textarea>
 
 	{{#if @root.authPyro}}
 		<button
-			class='btn btn-primary btn-sm py-0 align-self-start'
+			class='btn btn-primary btn-sm py-0 align-self-end'
 			type='submit'
 		>
-			Save
+			Spark an Ember
 		</button>
 	{{else}}
-		<a class='btn btn-light btn-sm py-0 align-self-start' href='/sign-in'>Sign in to Reply</a>
+		<a class='btn btn-text btn-sm py-0 align-self-start' href='/sign-in'>Sign in to Reply</a>
 	{{/if}}
 </form>
