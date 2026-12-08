@@ -6,6 +6,7 @@ import {createHmac} from 'node:crypto'
 import {Pyro} from '../models/pyro.mts'
 import {Flame} from '../models/flame.mts'
 import {getDateMetadata} from '../utils/dateFormatting.mts'
+import {getPyroColor} from '../utils/pyroColor.mts'
 import {jwtSecret} from '../utils/env.mts'
 
 const getDeletionToken = (sessionToken: string) =>
@@ -47,8 +48,16 @@ const auth = (app: Express): void => {
 		})
 			.sort({creation: -1, _id: -1})
 			.lean()
+		const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'
+		const uppercaseInitial = initial.toUpperCase()
+
 		res.render(join('pyros', 'show'), {
-			pyro: {...pyro, ...getDateMetadata(pyro.creation)},
+			pyro: {
+				...pyro,
+				...getDateMetadata(pyro.creation),
+				pyroColor: getPyroColor(pyro.pyroname),
+				pyroInitial: [...uppercaseInitial].length === 1 ? uppercaseInitial : initial,
+			},
 			flames,
 			deletionToken:
 				pyro._id.toString() === req.pyro?._id.toLowerCase()

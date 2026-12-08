@@ -1,3 +1,9 @@
+.pyro-avatar {
+	width: 2.5rem;
+	height: 2.5rem;
+	background-color: var(--pyro-color);
+}
+
 .inline-list {
 	display: flex;
 	flex-wrap: wrap;

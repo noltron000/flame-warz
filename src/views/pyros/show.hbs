@@ -1,5 +1,10 @@
 <section aria-labelledby='pyro-heading'>
-	<h2 id='pyro-heading'>{{ pyro.pyroname }}</h2>
+	<header class='d-flex align-items-center gap-2 mb-2'>
+		{{> pyro-avatar
+			pyro=pyro
+		}}
+		<h2 id='pyro-heading' class='mb-0 text-break'>{{ pyro.pyroname }}</h2>
+	</header>
 	{{#if pyro.creationDate}}
 		<p class='text-secondary'>
 			Joined
