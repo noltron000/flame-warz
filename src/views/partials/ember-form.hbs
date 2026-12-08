@@ -18,13 +18,12 @@
 	></textarea>
 
 	{{#if @root.authPyro}}
-		<button
-			class='btn btn-primary btn-sm py-0 align-self-end'
-			type='submit'
-		>
+		<button class='btn btn-primary btn-sm py-0 align-self-end' type='submit'>
 			Spark an Ember
 		</button>
 	{{else}}
-		<a class='btn btn-text btn-sm py-0 align-self-start' href='/sign-in'>Sign in to Reply</a>
+		<a class='btn btn-text btn-sm py-0 align-self-start' href='/sign-in'>
+			Sign in to Reply
+		</a>
 	{{/if}}
 </form>

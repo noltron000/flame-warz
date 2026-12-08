@@ -1,9 +1,5 @@
-<article
-	{{#unless showFull}}
-		class='card card-body'
-	{{/unless}}
->
-	<header class="mb-2">
+<article {{#unless showFull}}class='card card-body'{{/unless}}>
+	<header class='mb-2'>
 		{{#if showFull}}
 			<div class='d-flex align-items-center gap-2'>
 				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
@@ -17,24 +13,18 @@
 				{{/if}}
 			</div>
 		{{else}}
-			<h3 class="mb-1"><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
+			<h3 class='mb-1'><a href='/flames/{{ this._id }}'>{{ this.title }}</a></h3>
 		{{/if}}
 
 		<ul class='inline-list text-secondary small'>
 			<li>
 				<nav class='btn-group' role='group'>
-					<a
-						class='btn btn-light btn-sm py-0'
-						href='/bonfires/{{ this.bonfire }}'
-					>
+					<a class='btn btn-light btn-sm py-0' href='/bonfires/{{ this.bonfire }}'>
 						<em class='fw-light'>/bonfires/{{ this.bonfireTitle }}</em>
 					</a>
 
 					{{#if this.author.pyroname}}
-						<a
-							class='btn btn-light btn-sm py-0'
-							href='/pyros/{{ this.author._id }}'
-						>
+						<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author._id }}'>
 							<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
 						</a>
 					{{else}}
@@ -51,7 +41,9 @@
 				}}
 			</li>
 			<li class='separated'>{{ this.embers.length }} Embers</li>
-			{{> date-list-items this}}
+			{{> date-list-items
+				this
+			}}
 		</ul>
 	</header>
 
@@ -98,7 +90,12 @@
 				<ol class='list-group list-group-numbered w-100'>
 					{{#each this.embers}}
 						<li class='list-group-item list-group-item-action'>
-							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ ../_id }}#ember-{{ this._id }}'>{{ this.content }}</a>
+							<a
+								class='stretched-link text-reset text-decoration-none'
+								href='/flames/{{ ../_id }}#ember-{{ this._id }}'
+							>
+								{{ this.content }}
+							</a>
 						</li>
 					{{/each}}
 				</ol>

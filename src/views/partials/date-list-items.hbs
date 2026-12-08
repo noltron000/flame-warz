@@ -1,10 +1,14 @@
 <li class='separated'>
 	Created
-	<time datetime='{{ this.creationDate.datetime }}'> {{ this.creationDate.label }} </time>
+	<time datetime='{{ this.creationDate.datetime }}'>
+		{{ this.creationDate.label }}
+	</time>
 </li>
 {{#if this.updationDate}}
 	<li class='separated'>
 		Updated
-		<time datetime='{{ this.updationDate.datetime }}'> {{ this.updationDate.label }} </time>
+		<time datetime='{{ this.updationDate.datetime }}'>
+			{{ this.updationDate.label }}
+		</time>
 	</li>
 {{/if}}

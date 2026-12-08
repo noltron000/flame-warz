@@ -4,7 +4,8 @@
 			<li>
 				{{#if this.author.pyroname}}
 					<a class='btn btn-light btn-sm py-0' href='/pyros/{{ this.author.pyroname }}'>
-						<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em></a>
+						<em class='fw-light'>/pyros/{{ this.author.pyroname }}</em>
+					</a>
 				{{else}}
 					<span class='btn btn-light btn-sm py-0 disabled user-select-none'>
 						<em class='fw-light'>Deleted Pyro</em>
@@ -12,17 +13,19 @@
 				{{/if}}
 			</li>
 			<li class='separated'>{{ this.embers.length }} Embers</li>
-			{{> date-list-items this}}
+			{{> date-list-items
+				this
+			}}
 		</ul>
 	</header>
 	<p class='m-0'>{{ this.content }}</p>
 	<ul class='inline-list'>
 		<li>
-		{{> jeers
-			flameId=@root.flame._id
-			emberId=this._id
-			jeers=this.jeers
-		}}
+			{{> jeers
+				flameId=@root.flame._id
+				emberId=this._id
+				jeers=this.jeers
+			}}
 		</li>
 		<li>
 			{{#if @root.authPyro}}

@@ -1,8 +1,4 @@
-<article
-	{{#unless showFull}}
-		class='card card-body'
-	{{/unless}}
->
+<article {{#unless showFull}}class='card card-body'{{/unless}}>
 	<header class='mb-2'>
 		{{#if showFull}}
 			<div class='d-flex align-items-center gap-2'>
@@ -23,13 +19,11 @@
 						</a>
 					</nav>
 				{{else}}
-					<a class='btn btn-outline-primary' href='/sign-in'>
-						Sign In to Create a Flame
-					</a>
+					<a class='btn btn-outline-primary' href='/sign-in'>Sign In to Create a Flame</a>
 				{{/if}}
 			</div>
 		{{else}}
-			<h3 class="mb-1"><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
+			<h3 class='mb-1'><a href='/bonfires/{{ this._id }}'>{{ this.title }}</a></h3>
 		{{/if}}
 
 		<ul class='inline-list text-secondary small'>
@@ -45,7 +39,9 @@
 				{{/if}}
 			</li>
 			<li class='separated'>{{ this.flameCount }} Flames</li>
-			{{> date-list-items this}}
+			{{> date-list-items
+				this
+			}}
 		</ul>
 	</header>
 
@@ -84,7 +80,12 @@
 				<ol class='list-group list-group-numbered w-100'>
 					{{#each this.flames}}
 						<li class='list-group-item list-group-item-action'>
-							<a class='stretched-link text-reset text-decoration-none' href='/flames/{{ this._id }}'>{{ this.title }}</a>
+							<a
+								class='stretched-link text-reset text-decoration-none'
+								href='/flames/{{ this._id }}'
+							>
+								{{ this.title }}
+							</a>
 						</li>
 					{{/each}}
 				</ol>

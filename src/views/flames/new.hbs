@@ -14,23 +14,11 @@
 		<label for='flame-url'>
 			Bonfire
 			<select id='flame-url' class='form-select' name='bonfire'>
-				<option
-					value=''
-					{{#unless selectedBonfire}}
-						selected
-					{{/unless}}
-					disabled
-					hidden
-				>
+				<option value='' {{#unless selectedBonfire}}selected{{/unless}} disabled hidden>
 					Choose a Bonfire!
 				</option>
 				{{#each bonfires}}
-					<option
-						value='{{ this._id }}'
-						{{#if this.selected}}
-							selected
-						{{/if}}
-					>
+					<option value='{{ this._id }}' {{#if this.selected}}selected{{/if}}>
 						{{ this.title }}
 					</option>
 				{{/each}}
