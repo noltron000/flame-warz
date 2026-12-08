@@ -1,0 +1,28 @@
+<a
+	class='
+		card
+		card-body
+		h-100
+		d-flex
+		flex-row
+		align-items-center
+		gap-3
+		text-reset
+		text-decoration-none
+		user-select-none
+	'
+	href='/pyros/{{ this._id }}'
+>
+	{{> pyro-avatar
+		pyro=this
+	}}
+	<header class='flex-grow-1'>
+		<h3 class='h5 mb-1 text-break'>{{ this.pyroname }}</h3>
+		{{#if this.creationDate}}
+			<p class='small text-secondary mb-0'>
+				Joined
+				<time datetime='{{ this.creationDate.datetime }}'>{{ this.creationDate.label }}</time>
+			</p>
+		{{/if}}
+	</header>
+</a>

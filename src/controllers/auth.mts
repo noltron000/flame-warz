@@ -15,6 +15,17 @@ const getDeletionToken = (sessionToken: string) =>
 		.update(sessionToken)
 		.digest('hex')
 
+const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
+	const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'
+	const uppercaseInitial = initial.toUpperCase()
+
+	return {
+		...getDateMetadata(pyro.creation),
+		pyroColor: getPyroColor(pyro.pyroname),
+		pyroInitial: [...uppercaseInitial].length === 1 ? uppercaseInitial : initial,
+	}
+}
+
 const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
 	const ensureIndexes = () => {
@@ -31,7 +42,9 @@ const auth = (app: Express): void => {
 		const pyros = await Pyro.find({}, '_id pyroname creation', {
 			middleware: {pre: false},
 		}).lean()
-		res.render(join('pyros', 'index'), {pyros})
+		res.render(join('pyros', 'index'), {
+			pyros: pyros.map((pyro) => ({...pyro, ...getPyroDisplayData(pyro)})),
+		})
 	})
 
 	app.get('/pyros/:id', async (req, res) => {
@@ -48,16 +61,8 @@ const auth = (app: Express): void => {
 		})
 			.sort({creation: -1, _id: -1})
 			.lean()
-		const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'
-		const uppercaseInitial = initial.toUpperCase()
-
 		res.render(join('pyros', 'show'), {
-			pyro: {
-				...pyro,
-				...getDateMetadata(pyro.creation),
-				pyroColor: getPyroColor(pyro.pyroname),
-				pyroInitial: [...uppercaseInitial].length === 1 ? uppercaseInitial : initial,
-			},
+			pyro: {...pyro, ...getPyroDisplayData(pyro)},
 			flames,
 			deletionToken:
 				pyro._id.toString() === req.pyro?._id.toLowerCase()
