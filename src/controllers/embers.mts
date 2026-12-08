@@ -5,6 +5,7 @@ import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 
 const embers = (app: Express): void => {
+	// POST: JEER EMBER
 	app.post('/flames/:flameId/embers/:emberId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const {flameId, emberId} = req.params
@@ -20,7 +21,7 @@ const embers = (app: Express): void => {
 		res.redirect(`/flames/${flameId}`)
 	})
 
-	// CREATE EMBER
+	// POST: CREATE EMBER OR REPLY
 	const creationPaths = [
 		'/flames/:flameId/embers',
 		'/flames/:flameId/embers/:emberId/replies',

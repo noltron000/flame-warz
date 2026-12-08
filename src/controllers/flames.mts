@@ -7,6 +7,7 @@ import {Pyro} from '../models/pyro.mts'
 import {loadFlameData} from './utils/flameData.mts'
 
 const flames = (app: Express): void => {
+	// GET: INDEX FLAMES PAGE
 	app.get('/flames', async (req, res) => {
 		// Obtain all flames from the database.
 		const flames = await Flame.find({}).populate('author').lean()
@@ -15,6 +16,7 @@ const flames = (app: Express): void => {
 		res.render(join('flames', 'index'), {flames: flameCards})
 	})
 
+	// GET: NEW FLAME FORM
 	app.get('/flames/new', async (req, res) => {
 		const bonfires = await Bonfire.find({}).lean()
 		const choices = bonfires.map((bonfire) => ({
@@ -30,6 +32,7 @@ const flames = (app: Express): void => {
 		})
 	})
 
+	// POST: CREATE FLAME
 	app.post('/flames/new', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const flame = new Flame(req.body)
@@ -42,6 +45,7 @@ const flames = (app: Express): void => {
 		res.redirect(`/flames/${flame._id}`)
 	})
 
+	// GET: SINGLE FLAME PAGE
 	app.get('/flames/:id', async (req, res) => {
 		if (!isValidObjectId(req.params.id)) {
 			return res.status(404).send({error: 'flame not found'})
@@ -52,6 +56,7 @@ const flames = (app: Express): void => {
 		res.render(join('flames', 'show.hbs'), {flame: flameCard})
 	})
 
+	// POST: JEER FLAME
 	app.post('/flames/:flameId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		if (!isValidObjectId(req.params.flameId)) {

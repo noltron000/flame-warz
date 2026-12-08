@@ -42,6 +42,7 @@ const auth = (app: Express): void => {
 		}
 	}
 
+	// GET: INDEX PYRO PAGE
 	app.get('/pyros', async (req, res) => {
 		const pyros = await Pyro.find({}, '_id pyroname creation', {
 			middleware: {pre: false},
@@ -51,6 +52,7 @@ const auth = (app: Express): void => {
 		})
 	})
 
+	// GET: SINGLE PYRO PAGE
 	app.get('/pyros/:id', async (req, res) => {
 		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
 			return res.status(404).send({error: 'pyro not found'})
@@ -87,6 +89,7 @@ const auth = (app: Express): void => {
 		})
 	})
 
+	// POST: DELETE PYRO
 	app.post('/pyros/:id/delete', async (req, res) => {
 		if (!req.pyro) {
 			return res.status(401).send({error: 'access denied'})
@@ -114,12 +117,12 @@ const auth = (app: Express): void => {
 		res.redirect('/')
 	})
 
-	// SIGN UP FORM
+	// GET: SIGN UP FORM
 	app.get('/sign-up', (req, res) => {
 		res.render(join('pyros', 'sign-up.hbs'))
 	})
 
-	// SIGN UP POST
+	// POST: SIGN UP
 	app.post('/sign-up', async (req, res) => {
 		if (
 			!req.body ||
@@ -157,12 +160,12 @@ const auth = (app: Express): void => {
 		}
 	})
 
-	// PYRO SIGN IN FORM
+	// GET: SIGN IN FORM
 	app.get('/sign-in', (req, res) => {
 		res.render(join('pyros', 'sign-in.hbs'))
 	})
 
-	// SIGN IN POST
+	// POST: SIGN IN
 	app.post('/sign-in', async (req, res) => {
 		await ensureIndexes()
 		const {pyroname, password} = req.body
@@ -186,7 +189,7 @@ const auth = (app: Express): void => {
 		res.redirect('/')
 	})
 
-	// SIGN OUT
+	// GET: SIGN OUT
 	app.get('/sign-out', (req, res) => {
 		res.clearCookie('nToken')
 		res.redirect('/')

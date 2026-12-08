@@ -7,6 +7,7 @@ import {loadFlameData} from './utils/flameData.mts'
 import {getDateMetadata} from '../utils/dateFormatting.mts'
 
 const bonfires = (app: Express): void => {
+	// GET: INDEX BONFIRES PAGE
 	app.get('/bonfires', async (req, res) => {
 		const bonfires = await Bonfire.aggregate([
 			{
@@ -65,10 +66,12 @@ const bonfires = (app: Express): void => {
 		res.render(join('bonfires', 'index'), {bonfires: bonfireCards})
 	})
 
+	// GET: NEW BONFIRE FORM
 	app.get('/bonfires/new', (req, res) => {
 		res.render(join('bonfires', 'new'))
 	})
 
+	// POST: CREATE BONFIRE
 	app.post('/bonfires/new', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const bonfire = new Bonfire(req.body)
@@ -77,6 +80,7 @@ const bonfires = (app: Express): void => {
 		res.redirect('/bonfires')
 	})
 
+	// GET: SINGLE BONFIRE PAGE
 	app.get('/bonfires/:id', async (req, res) => {
 		const bonfire = await Bonfire.findById(req.params.id).populate('author').lean()
 		if (!bonfire) return res.status(404).send({error: 'bonfire not found'})
@@ -92,6 +96,7 @@ const bonfires = (app: Express): void => {
 		})
 	})
 
+	// GET: EDIT BONFIRE FORM
 	app.get('/bonfires/:id/edit', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const bonfire = await Bonfire.findById(req.params.id).lean()
@@ -99,6 +104,7 @@ const bonfires = (app: Express): void => {
 		res.render(join('bonfires', 'edit'), {bonfire})
 	})
 
+	// POST: EDIT BONFIRE
 	app.post('/bonfires/:id/edit', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		const bonfire = await Bonfire.findByIdAndUpdate(
