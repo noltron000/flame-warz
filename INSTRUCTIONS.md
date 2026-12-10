@@ -1,6 +1,7 @@
 # Resource requirements and routes
 Bonfire and Flame CUD is intended for signed-in Pyros.
 View and index rotues are public.
+Editing a Pyro, Bonfire, or Flame requires ownership.
 
 ## Routes
 | Resource | Method | Route                                     | Purpose                     | Status  |
@@ -53,12 +54,12 @@ Pyros exist somewhat independently compared to the other resources, but each bon
 | Pyro     | `/pyros`             | Public     |
 | Pyro     | `/pyros/new`         | Redirect   |
 | Pyro     | `/pyros/:id`         | Public     |
-| Pyro     | `/pyros/:id/edit`    | Signed in  |
+| Pyro     | `/pyros/:id/edit`    | Owner      |
 | Bonfire  | `/bonfires`          | Public     |
 | Bonfire  | `/bonfires/new`      | Signed in  |
 | Bonfire  | `/bonfires/:id`      | Public     |
-| Bonfire  | `/bonfires/:id/edit` | Signed in  |
+| Bonfire  | `/bonfires/:id/edit` | Owner      |
 | Flame    | `/flames`            | Public     |
 | Flame    | `/flames/new`        | Signed in  |
 | Flame    | `/flames/:id`        | Public     |
-| Flame    | `/flames/:id/edit`   | Signed in  |
+| Flame    | `/flames/:id/edit`   | Owner      |

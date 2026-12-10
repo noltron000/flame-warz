@@ -3,7 +3,7 @@
 		{{#if showFull}}
 			<div class='d-flex align-items-center gap-2'>
 				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
-				{{#if @root.authPyro}}
+				{{#if @root.isOwner}}
 					<a
 						class='btn btn-outline-primary text-nowrap flex-shrink-0'
 						href='/flames/{{ this._id }}/edit'

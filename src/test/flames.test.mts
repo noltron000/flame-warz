@@ -19,8 +19,10 @@ app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
 app.use((req, res, next) => {
-	req.pyro =
-		req.get('x-test-auth') === 'anonymous' ? null : {_id: '507f1f77bcf86cd799439011'}
+	const auth = req.get('x-test-auth')
+	req.pyro = auth === 'anonymous' ? null : {
+		_id: auth === 'other' ? '507f1f77bcf86cd799439014' : '507f1f77bcf86cd799439011',
+	}
 	res.locals.authPyro = req.pyro
 	next()
 })
@@ -213,26 +215,31 @@ describe('Flame editing', () => {
 	const id = '507f1f77bcf86cd799439012'
 	const path = `/flames/${id}/edit`
 
-	it("lets a signed-in Pyro edit another Pyro's flame", async () => {
+	it('allows only the owner to edit a flame', async () => {
 		mock.method(Flame, 'findById', () => ({
 			lean: async () => ({
 				_id: id, title: 'Original', body: 'Original body',
 				bonfire: '507f1f77bcf86cd799439013',
-				author: '507f1f77bcf86cd799439014',
+				author: '507f1f77bcf86cd799439011',
 			}),
 		}))
 		mock.method(Bonfire, 'find', () => ({
 			lean: async () => ([{_id: '507f1f77bcf86cd799439013', title: 'Bonfire'}]),
 		}))
 		let fields: Record<string, unknown> = {}
-		mock.method(Flame, 'findByIdAndUpdate', async (_id: string, update: Record<string, unknown>) => {
+		const update = mock.method(Flame, 'findOneAndUpdate', async (filter: Record<string, unknown>, update: Record<string, unknown>) => {
+			chai.expect(filter).to.deep.equal({_id: id, author: '507f1f77bcf86cd799439011'})
 			fields = update
 			return {id}
 		})
+		const input = {title: 'Updated', body: 'Updated body', bonfire: '507f1f77bcf86cd799439013'}
+		chai.expect(await request.execute(app).get(path).set('x-test-auth', 'other')).to.have.status(403)
+		chai.expect(await request.execute(app).post(path).set('x-test-auth', 'other')
+			.type('form').send(input)).to.have.status(403)
+		chai.expect(update.mock.callCount()).to.equal(0)
 		chai.expect(await request.execute(app).get(path)).to.have.status(200)
 		const response = await request.execute(app).post(path).type('form').send({
-			title: 'Updated', body: 'Updated body', bonfire: '507f1f77bcf86cd799439013',
-			author: '507f1f77bcf86cd799439011',
+			...input, author: '507f1f77bcf86cd799439014',
 		}).redirects(0)
 		chai.expect(response).to.redirectTo(`/flames/${id}`)
 		chai.expect(fields).to.deep.equal({
@@ -246,11 +253,12 @@ describe('Flame editing', () => {
 			chai.expect(response).to.have.status(401)
 			chai.expect(await request.execute(app)[method]('/flames/invalid/edit')).to.have.status(404)
 		}
+		let existing: {author: string} | null = {author: '507f1f77bcf86cd799439011'}
+		mock.method(Flame, 'findById', () => ({lean: async () => (existing)}))
 		const invalid = await request.execute(app).post(path).type('form')
 			.send({title: '', body: 'Body', bonfire: 'bonfire'})
 		chai.expect(invalid).to.have.status(400)
-		mock.method(Flame, 'findById', () => ({lean: async () => (null)}))
-		mock.method(Flame, 'findByIdAndUpdate', async () => (null))
+		existing = null
 		chai.expect(await request.execute(app).get(path)).to.have.status(404)
 		const missing = await request.execute(app).post(path).type('form')
 			.send({title: 'Title', body: 'Body', bonfire: 'bonfire'})

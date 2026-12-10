@@ -5,12 +5,14 @@
 				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
 				{{#if @root.authPyro}}
 					<nav class='d-flex flex-wrap gap-2' aria-label='Bonfire actions'>
-						<a
-							class='btn btn-outline-primary text-nowrap'
-							href='/bonfires/{{ this._id }}/edit'
-						>
-							Edit Bonfire
-						</a>
+						{{#if @root.isOwner}}
+							<a
+								class='btn btn-outline-primary text-nowrap'
+								href='/bonfires/{{ this._id }}/edit'
+							>
+								Edit Bonfire
+							</a>
+						{{/if}}
 						<a
 							class='btn btn-primary text-nowrap'
 							href='/flames/new?bonfire={{ this._id }}'

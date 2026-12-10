@@ -1,5 +1,6 @@
 import type {Express} from 'express'
 import {isValidObjectId} from 'mongoose'
+import type {Types} from 'mongoose'
 import {join} from 'node:path'
 import {Bonfire} from '../models/bonfire.mts'
 import {Flame} from '../models/flame.mts'
@@ -50,10 +51,13 @@ const flames = (app: Express): void => {
 		if (!isValidObjectId(req.params.id)) {
 			return res.status(404).send({error: 'flame not found'})
 		}
-		const flame = await Flame.findById(req.params.id).populate('author').lean()
+		const flame = await Flame.findById(req.params.id)
+			.populate<{author: {_id: Types.ObjectId} | null}>('author').lean()
 		if (!flame) return res.status(404).send({error: 'flame not found'})
 		const [flameCard] = await loadFlameData([flame])
-		res.render(join('flames', 'show.hbs'), {flame: flameCard})
+		const isOwner = !!req.pyro && !!flame.author &&
+			String(flame.author._id).toLowerCase() === req.pyro._id.toLowerCase()
+		res.render(join('flames', 'show.hbs'), {flame: flameCard, isOwner})
 	})
 
 	// GET: EDIT FLAME FORM
@@ -62,10 +66,13 @@ const flames = (app: Express): void => {
 		if (!isValidObjectId(req.params.id)) {
 			return res.status(404).send({error: 'flame not found'})
 		}
-		const flame = await Flame.findById(req.params.id, '_id title body bonfire', {
+		const flame = await Flame.findById(req.params.id, '_id title body bonfire author', {
 			middleware: {pre: false},
 		}).lean()
 		if (!flame) return res.status(404).send({error: 'flame not found'})
+		if (!flame.author || String(flame.author).toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
 		const bonfires = await Bonfire.find({}, '_id title').lean()
 		const choices = bonfires.map((bonfire) => ({
 			_id: bonfire._id,
@@ -85,14 +92,21 @@ const flames = (app: Express): void => {
 		if (!isValidObjectId(req.params.id)) {
 			return res.status(404).send({error: 'flame not found'})
 		}
+		const existing = await Flame.findById(req.params.id, 'author', {
+			middleware: {pre: false},
+		}).lean()
+		if (!existing) return res.status(404).send({error: 'flame not found'})
+		if (!existing.author || String(existing.author).toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
 		const {title, body, bonfire} = req.body ?? {}
 		if (typeof title !== 'string' || !title.trim() ||
 			typeof body !== 'string' || !body.trim() ||
 			typeof bonfire !== 'string' || !bonfire.trim()) {
 			return res.status(400).send({error: 'Title, body, and bonfire are required'})
 		}
-		const flame = await Flame.findByIdAndUpdate(
-			req.params.id,
+		const flame = await Flame.findOneAndUpdate(
+			{_id: req.params.id, author: req.pyro._id},
 			{title, body, bonfire},
 			{runValidators: true},
 		)

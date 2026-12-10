@@ -2,10 +2,12 @@ import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
 import type {ErrorRequestHandler} from 'express'
+import {engine} from 'express-handlebars'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
+import {fileURLToPath} from 'node:url'
 import server from '../server.mts'
 import {Pyro} from '../models/pyro.mts'
 import {auth} from '../controllers/auth.mts'
@@ -126,7 +128,7 @@ describe('Pyro', () => {
 			next()
 		})
 		auth(signedIn)
-		const id = '507f1f77bcf86cd799439011'
+		const id = '507f1f77bcf86cd799439012'
 		const path = `/pyros/${id}/edit`
 		const denied = await request.execute(app).post(path).send({pyroname: 'name', email: 'email'})
 		chai.expect(denied).to.have.status(401)
@@ -134,6 +136,37 @@ describe('Pyro', () => {
 		chai.expect(invalid).to.have.status(400)
 		const badId = await request.execute(signedIn).get('/pyros/invalid/edit')
 		chai.expect(badId).to.have.status(404)
+	})
+
+	it('allows only the owner to edit a Pyro', async () => {
+		const id = '507f1f77bcf86cd799439012'
+		const app = express()
+		app.set('views', fileURLToPath(new URL('../../src/views', import.meta.url)))
+		app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
+		app.set('view engine', 'hbs')
+		app.use(express.json())
+		app.use((req, res, next) => {
+			req.pyro = {_id: req.get('x-test-auth') ?? ''}
+			next()
+		})
+		auth(app)
+		mock.method(Pyro, 'findById', () => ({
+			lean: async () => ({_id: id, pyroname: 'Original', email: 'old@example.com'}),
+		}))
+		const update = mock.method(Pyro, 'findByIdAndUpdate', async () => ({id}))
+		const path = `/pyros/${id}/edit`
+		for (const method of ['get', 'post'] as const) {
+			const denied = await request.execute(app)[method](path)
+				.set('x-test-auth', '507f1f77bcf86cd799439011')
+				.send({pyroname: 'Updated', email: 'new@example.com'})
+			chai.expect(denied).to.have.status(403)
+		}
+		chai.expect(update.mock.callCount()).to.equal(0)
+		chai.expect(await request.execute(app).get(path).set('x-test-auth', id)).to.have.status(200)
+		const saved = await request.execute(app).post(path).set('x-test-auth', id.toUpperCase())
+			.send({pyroname: 'Updated', email: 'new@example.com'}).redirects(0)
+		chai.expect(saved).to.redirectTo(`/pyros/${id}`)
+		chai.expect(update.mock.callCount()).to.equal(1)
 	})
 
 	it('rejects invalid sign-up passwords before database operations', async () => {

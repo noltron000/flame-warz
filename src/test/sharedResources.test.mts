@@ -49,7 +49,9 @@ describe('consolidated FlameWarz features', () => {
 		updation: Date
 	}
 	beforeEach(() => {
-		mock.method(Bonfire, 'findById', () => (query(bonfire)))
+		mock.method(Bonfire, 'findById', (_id: string, fields?: string) => (
+			query(fields ? {...bonfire, author: bonfire.author._id} : bonfire)
+		))
 		mock.method(Bonfire, 'find', () => (
 			query([
 				{_id: 'bonfire1', title: 'Original'},
@@ -79,8 +81,9 @@ describe('consolidated FlameWarz features', () => {
 		]))
 		mock.method(
 			Bonfire,
-			'findByIdAndUpdate',
-			(id: string, fields: Partial<typeof bonfire>) => {
+			'findOneAndUpdate',
+			(filter: {_id: string; author: string}, fields: Partial<typeof bonfire>) => {
+				chai.expect(filter).to.deep.equal({_id: 'bonfire1', author: bonfire.author._id})
 				Object.assign(bonfire, fields)
 				return Promise.resolve(bonfire)
 			},
@@ -128,19 +131,28 @@ describe('consolidated FlameWarz features', () => {
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')
-			.set('x-test-auth', 'yes')
+			.set('x-test-auth', 'bonfire-owner')
 		chai.expect(form.text).to.include("action='/bonfires/bonfire1/edit'")
 		chai.expect(form.text).to.include('Original')
 		const response = await request
 			.execute(app)
 			.post('/bonfires/bonfire1/edit')
-			.set('x-test-auth', 'yes')
+			.set('x-test-auth', 'bonfire-owner')
 			.type('form')
 			.send({title: 'Updated', description: 'Updated description'})
 			.redirects(0)
 		chai.expect(response).to.redirectTo('/bonfires/bonfire1')
 		chai.expect(bonfire.title).to.equal('Updated')
 		chai.expect(bonfire.description).to.equal('Updated description')
+	})
+
+	it('rejects Bonfire edits by non-owners', async () => {
+		const path = '/bonfires/bonfire1/edit'
+		chai.expect(await request.execute(app).get(path).set('x-test-auth', 'yes')).to.have.status(403)
+		const response = await request.execute(app).post(path).set('x-test-auth', 'yes')
+			.type('form').send({title: 'Updated', description: 'Updated'})
+		chai.expect(response).to.have.status(403)
+		chai.expect(bonfire.title).to.equal('Original')
 	})
 
 	it('shows each bonfire description and its recent flame links', async () => {

@@ -17,7 +17,7 @@
 			{{/if}}
 			<p class='text-secondary mb-0'>Flames: {{ flames.length }}</p>
 
-			{{#if authPyro}}
+			{{#if isOwnProfile}}
 				<a class='btn btn-outline-primary mt-3' href='/pyros/{{ pyro._id }}/edit'>
 					Edit Pyromancer
 				</a>

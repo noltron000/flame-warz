@@ -84,6 +84,9 @@ const auth = (app: Express): void => {
 		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
 			return res.status(404).send({error: 'pyro not found'})
 		}
+		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
 		const pyro = await Pyro.findById(req.params.id, '_id pyroname email', {
 			middleware: {pre: false},
 		}).lean()
@@ -96,6 +99,9 @@ const auth = (app: Express): void => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
 		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
 			return res.status(404).send({error: 'pyro not found'})
+		}
+		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
 		}
 		const {pyroname, email} = req.body ?? {}
 		if (typeof pyroname !== 'string' || !pyroname.trim() ||
