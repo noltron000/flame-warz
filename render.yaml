@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: flame-warz
+    runtime: node
+    branch: main
+    autoDeploy: true
+    plan: free
+    buildCommand: yarn install --frozen-lockfile --production=false && yarn build
+    startCommand: node dist/server.mjs
+    healthCheckPath: /flame-warz/
+    envVars:
+      - key: NODE_VERSION
+        value: 26.0.0
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_BASE_PATH
+        value: /flame-warz
+      - key: SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false

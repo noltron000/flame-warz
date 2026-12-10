@@ -1,6 +1,6 @@
 // Mongoose Connection
 import mongoose from 'mongoose'
-const url = 'mongodb://localhost/flamewarz-db'
+const url = process.env.MONGODB_URI ?? 'mongodb://localhost/flamewarz-db'
 const connect = async () => {
 	try {
 		await mongoose.connect(url)
