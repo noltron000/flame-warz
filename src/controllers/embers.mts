@@ -8,16 +8,24 @@ const embers = (app: Express): void => {
 	// POST: JEER EMBER
 	app.post('/flames/:flameId/embers/:emberId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		const pyroId = req.pyro._id
 		const {flameId, emberId} = req.params
 		if (!isValidObjectId(flameId) || !isValidObjectId(emberId)) {
 			return res.status(404).send({error: 'ember not found'})
 		}
 		const ember = await Ember.findOneAndUpdate(
 			{_id: emberId, flame: flameId},
-			{$addToSet: {jeers: req.pyro._id}},
-			{timestamps: false},
+			{$addToSet: {jeers: pyroId}},
+			{timestamps: false, returnDocument: 'before'},
 		)
 		if (!ember) return res.status(404).send({error: 'ember not found'})
+		res.vary('Accept')
+		if (req.accepts(['html', 'json']) === 'json') {
+			const added = !ember.jeers.some((pyro) => (
+				String(pyro).toLowerCase() === pyroId.toLowerCase()
+			))
+			return res.json({added})
+		}
 		res.sendStatus(204)
 	})
 

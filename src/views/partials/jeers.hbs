@@ -2,6 +2,7 @@
 	class='d-inline-flex align-items-center gap-2'
 	action='/flames/{{ flameId }}{{#if emberId}}/embers/{{ emberId }}{{/if}}/jeers'
 	method='post'
+	data-jeer-form
 >
 	{{> csrf-input}}
 	<button
@@ -11,6 +12,6 @@
 		{{#unless @root.authPyro}}disabled{{/unless}}
 	>
 		<span>&#128078;</span>
-		<span>{{ jeers.length }} Jeers</span>
+		<span data-jeer-count>{{ jeers.length }} Jeers</span>
 	</button>
 </form>

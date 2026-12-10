@@ -117,15 +117,23 @@ const flames = (app: Express): void => {
 	// POST: JEER FLAME
 	app.post('/flames/:flameId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		const pyroId = req.pyro._id
 		if (!isValidObjectId(req.params.flameId)) {
 			return res.status(404).send({error: 'flame not found'})
 		}
 		const flame = await Flame.findOneAndUpdate(
 			{_id: req.params.flameId},
-			{$addToSet: {jeers: req.pyro._id}},
-			{timestamps: false},
+			{$addToSet: {jeers: pyroId}},
+			{timestamps: false, returnDocument: 'before'},
 		)
 		if (!flame) return res.status(404).send({error: 'flame not found'})
+		res.vary('Accept')
+		if (req.accepts(['html', 'json']) === 'json') {
+			const added = !flame.jeers.some((pyro) => (
+				String(pyro).toLowerCase() === pyroId.toLowerCase()
+			))
+			return res.json({added})
+		}
 		res.sendStatus(204)
 	})
 }

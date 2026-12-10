@@ -231,10 +231,10 @@ describe('consolidated FlameWarz features', () => {
 		const update = {$addToSet: {jeers: 'test-pyro'}}
 		chai
 			.expect(flameUpdate.mock.calls[0].arguments)
-			.to.deep.equal([{_id: flameId}, update, {timestamps: false}])
+			.to.deep.equal([{_id: flameId}, update, {timestamps: false, returnDocument: 'before'}])
 		chai
 			.expect(emberUpdate.mock.calls[0].arguments)
-			.to.deep.equal([{_id: emberId, flame: flameId}, update, {timestamps: false}])
+			.to.deep.equal([{_id: emberId, flame: flameId}, update, {timestamps: false, returnDocument: 'before'}])
 		for (const target of [
 			'/flames/not-an-id/jeers',
 			`/flames/${flameId}/embers/not-an-id/jeers`,
@@ -244,5 +244,30 @@ describe('consolidated FlameWarz features', () => {
 		}
 		chai.expect(flameUpdate.mock.callCount()).to.equal(1)
 		chai.expect(emberUpdate.mock.callCount()).to.equal(1)
+	})
+
+	it('reports whether a jeer was newly added', async () => {
+		const flameId = '507f1f77bcf86cd799439012'
+		const emberId = '507f1f77bcf86cd799439013'
+		const addJeer = (jeers: string[]) => {
+			const previous = [...jeers]
+			if (!jeers.includes('test-pyro')) jeers.push('test-pyro')
+			return {jeers: previous}
+		}
+		const flameJeers: string[] = []
+		const emberJeers: string[] = []
+		mock.method(Flame, 'findOneAndUpdate', async () => (addJeer(flameJeers)))
+		mock.method(Ember, 'findOneAndUpdate', async () => (addJeer(emberJeers)))
+		for (const target of [
+			`/flames/${flameId}/jeers`,
+			`/flames/${flameId}/embers/${emberId}/jeers`,
+		]) {
+			for (const added of [true, false]) {
+				const response = await request.execute(app).post(target)
+					.set('x-test-auth', 'yes').set('Accept', 'application/json')
+				chai.expect(response).to.have.status(200)
+				chai.expect(response.body).to.deep.equal({added})
+			}
+		}
 	})
 })
