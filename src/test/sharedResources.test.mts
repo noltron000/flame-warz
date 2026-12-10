@@ -38,7 +38,7 @@ bonfires(app)
 flames(app)
 embers(app)
 
-describe('consolidated FlameWarz features', () => {
+describe('consolidated Flame Warz features', () => {
 	let bonfire: {
 		_id: string
 		id: string

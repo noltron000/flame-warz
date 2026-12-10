@@ -36,7 +36,7 @@ const createEmber = (path: string) => (
 describe('Ember references', () => {
 	it('populates flame, nested replies, and author relationships', async function () {
 		this.timeout(10000)
-		const name = `flamewarz_embers_test_${randomBytes(16).toString('hex')}`
+		const name = `flame-warz-embers-test-${randomBytes(16).toString('hex')}`
 		const connection = await mongoose
 			.createConnection(`mongodb://localhost:27017/${name}`, {
 				autoIndex: false,
