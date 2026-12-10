@@ -1,12 +1,12 @@
 <form action='/flames/{{ flame._id }}/edit' method='post'>
 	{{> csrf-input}}
-	<fieldset class='vstack gap-3'>
-		<legend>Edit Flame</legend>
-		<label for='flame-title'>
+	<fieldset class='vstack'>
+		<legend><h2>Edit Flame</h2></legend>
+		<label for='flame-title' class='mb-3'>
 			Title
 			<input id='flame-title' class='form-control' type='text' name='title' value='{{ flame.title }}' required />
 		</label>
-		<label for='flame-bonfire'>
+		<label for='flame-bonfire' class='mb-3'>
 			Bonfire
 			<select id='flame-bonfire' class='form-select' name='bonfire' required>
 				{{#unless selectedBonfire}}
@@ -17,7 +17,7 @@
 				{{/each}}
 			</select>
 		</label>
-		<label for='flame-body'>
+		<label for='flame-body' class='mb-3'>
 			Body
 			<textarea
 				id='flame-body'
@@ -26,6 +26,6 @@
 				required
 			>{{ flame.body }}</textarea>
 		</label>
-		<button class='btn btn-primary align-self-start' type='submit'>Save</button>
+		<button class='btn btn-primary align-self-end' type='submit'>Save</button>
 	</fieldset>
 </form>

@@ -1,8 +1,8 @@
 <form action='/bonfires/{{ bonfire._id }}/edit' method='post'>
 	{{> csrf-input}}
-	<fieldset class='vstack gap-3'>
-		<legend>Edit Bonfire</legend>
-		<label for='bonfire-title'>
+	<fieldset class='vstack'>
+		<legend><h2>Edit Bonfire</h2></legend>
+		<label for='bonfire-title' class='mb-3'>
 			Title
 			<input
 				id='bonfire-title'
@@ -13,7 +13,7 @@
 				required
 			/>
 		</label>
-		<label for='bonfire-description'>
+		<label for='bonfire-description' class='mb-3'>
 			Description
 			<textarea
 				id='bonfire-description'
@@ -23,6 +23,6 @@
 				required
 			>{{bonfire.description}}</textarea>
 		</label>
-		<button class='btn btn-primary align-self-start' type='submit'>Save</button>
+		<button class='btn btn-primary align-self-end' type='submit'>Save</button>
 	</fieldset>
 </form>
