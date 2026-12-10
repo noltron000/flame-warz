@@ -78,6 +78,52 @@ const auth = (app: Express): void => {
 		})
 	})
 
+	// GET: EDIT PYRO FORM
+	app.get('/pyros/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		const pyro = await Pyro.findById(req.params.id, '_id pyroname email', {
+			middleware: {pre: false},
+		}).lean()
+		if (!pyro) return res.status(404).send({error: 'pyro not found'})
+		res.render(join('pyros', 'edit'), {pyro})
+	})
+
+	// POST: EDIT PYRO
+	app.post('/pyros/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		const {pyroname, email} = req.body ?? {}
+		if (typeof pyroname !== 'string' || !pyroname.trim() ||
+			typeof email !== 'string' || !email.trim()) {
+			return res.status(400).send({error: 'Pyroname and email are required'})
+		}
+		await ensureIndexes()
+		try {
+			const pyro = await Pyro.findByIdAndUpdate(
+				req.params.id,
+				{pyroname, email, updation: new Date()},
+				{runValidators: true},
+			)
+			if (!pyro) return res.status(404).send({error: 'pyro not found'})
+			res.redirect(`/pyros/${pyro.id}`)
+		}
+		catch (err) {
+			if (
+				err instanceof mongoose.mongo.MongoServerError &&
+				err.code === 11000 &&
+				err.keyPattern?.pyroname === 1
+			) {
+				return res.status(409).send({error: 'Pyroname is already in use'})
+			}
+			throw err
+		}
+	})
+
 	// POST: DELETE PYRO
 	app.post('/pyros/:id/delete', async (req, res) => {
 		if (!req.pyro) {

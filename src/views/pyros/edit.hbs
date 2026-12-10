@@ -1,0 +1,15 @@
+<form action='/pyros/{{ pyro._id }}/edit' method='post'>
+	{{> csrf-input}}
+	<fieldset class='vstack gap-3'>
+		<legend>Edit Pyromancer</legend>
+		<label for='pyro-name'>
+			Pyroname
+			<input id='pyro-name' class='form-control' type='text' name='pyroname' value='{{ pyro.pyroname }}' required />
+		</label>
+		<label for='pyro-email'>
+			Email
+			<input id='pyro-email' class='form-control' type='text' name='email' value='{{ pyro.email }}' required />
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'>Save</button>
+	</fieldset>
+</form>

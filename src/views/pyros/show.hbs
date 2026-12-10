@@ -17,6 +17,12 @@
 			{{/if}}
 			<p class='text-secondary mb-0'>Flames: {{ flames.length }}</p>
 
+			{{#if authPyro}}
+				<a class='btn btn-outline-primary mt-3' href='/pyros/{{ pyro._id }}/edit'>
+					Edit Pyromancer
+				</a>
+			{{/if}}
+
 			{{#if isOwnProfile}}
 				<form class='mt-3' action='/pyros/{{ pyro._id }}/delete' method='post'>
 					{{> csrf-input}}

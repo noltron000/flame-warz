@@ -117,6 +117,25 @@ describe('Pyro', () => {
 		}
 	})
 
+	it('rejects unauthenticated or invalid Pyro edits', async () => {
+		const app = createApp()
+		const signedIn = express()
+		signedIn.use(express.json())
+		signedIn.use((req, res, next) => {
+			req.pyro = {_id: '507f1f77bcf86cd799439012'}
+			next()
+		})
+		auth(signedIn)
+		const id = '507f1f77bcf86cd799439011'
+		const path = `/pyros/${id}/edit`
+		const denied = await request.execute(app).post(path).send({pyroname: 'name', email: 'email'})
+		chai.expect(denied).to.have.status(401)
+		const invalid = await request.execute(signedIn).post(path).send({pyroname: '', email: 'email'})
+		chai.expect(invalid).to.have.status(400)
+		const badId = await request.execute(signedIn).get('/pyros/invalid/edit')
+		chai.expect(badId).to.have.status(404)
+	})
+
 	it('rejects invalid sign-up passwords before database operations', async () => {
 		const app = createApp()
 		const save = mock.method(Pyro.prototype, 'save', async () => {
