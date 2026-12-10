@@ -56,6 +56,50 @@ const flames = (app: Express): void => {
 		res.render(join('flames', 'show.hbs'), {flame: flameCard})
 	})
 
+	// GET: EDIT FLAME FORM
+	app.get('/flames/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		if (!isValidObjectId(req.params.id)) {
+			return res.status(404).send({error: 'flame not found'})
+		}
+		const flame = await Flame.findById(req.params.id, '_id title body bonfire', {
+			middleware: {pre: false},
+		}).lean()
+		if (!flame) return res.status(404).send({error: 'flame not found'})
+		const bonfires = await Bonfire.find({}, '_id title').lean()
+		const choices = bonfires.map((bonfire) => ({
+			_id: bonfire._id,
+			title: bonfire.title,
+			selected: String(bonfire._id).toLowerCase() === flame.bonfire.toLowerCase(),
+		}))
+		res.render(join('flames', 'edit'), {
+			flame,
+			bonfires: choices,
+			selectedBonfire: choices.some((bonfire) => (bonfire.selected)),
+		})
+	})
+
+	// POST: EDIT FLAME
+	app.post('/flames/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		if (!isValidObjectId(req.params.id)) {
+			return res.status(404).send({error: 'flame not found'})
+		}
+		const {title, body, bonfire} = req.body ?? {}
+		if (typeof title !== 'string' || !title.trim() ||
+			typeof body !== 'string' || !body.trim() ||
+			typeof bonfire !== 'string' || !bonfire.trim()) {
+			return res.status(400).send({error: 'Title, body, and bonfire are required'})
+		}
+		const flame = await Flame.findByIdAndUpdate(
+			req.params.id,
+			{title, body, bonfire},
+			{runValidators: true},
+		)
+		if (!flame) return res.status(404).send({error: 'flame not found'})
+		res.redirect(`/flames/${flame.id}`)
+	})
+
 	// POST: JEER FLAME
 	app.post('/flames/:flameId/jeers', async (req, res) => {
 		if (!req.pyro) return res.status(401).send({error: 'access denied'})

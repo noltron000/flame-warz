@@ -1,0 +1,26 @@
+<form action='/flames/{{ flame._id }}/edit' method='post'>
+	{{> csrf-input}}
+	<fieldset class='vstack gap-3'>
+		<legend>Edit Flame</legend>
+		<label for='flame-title'>
+			Title
+			<input id='flame-title' class='form-control' type='text' name='title' value='{{ flame.title }}' required />
+		</label>
+		<label for='flame-bonfire'>
+			Bonfire
+			<select id='flame-bonfire' class='form-select' name='bonfire' required>
+				{{#unless selectedBonfire}}
+					<option value='{{ flame.bonfire }}' selected>Bonfire unavailable</option>
+				{{/unless}}
+				{{#each bonfires}}
+					<option value='{{ this._id }}' {{#if this.selected}}selected{{/if}}>{{ this.title }}</option>
+				{{/each}}
+			</select>
+		</label>
+		<label for='flame-body'>
+			Body
+			<textarea id='flame-body' class='form-control' name='body' required>{{ flame.body }}</textarea>
+		</label>
+		<button class='btn btn-primary align-self-start' type='submit'>Save</button>
+	</fieldset>
+</form>

@@ -28,8 +28,8 @@ View and index rotues are public.
 | Flame    | `GET`  | `/flames/new`                             | New Flame page              | Current |
 | Flame    | `POST` | `/flames/new`                             | Create Flame                | Current |
 | Flame    | `GET`  | `/flames/:id`                             | View Flame and its Embers   | Planned |
-| Flame    | `GET`  | `/flames/:id/edit`                        | Edit page                   | Planned |
-| Flame    | `POST` | `/flames/:id/edit`                        | Update Flame                | Planned |
+| Flame    | `GET`  | `/flames/:id/edit`                        | Edit page                   | Current |
+| Flame    | `POST` | `/flames/:id/edit`                        | Update Flame                | Current |
 | Flame    | `POST` | `/flames/:id/delete`                      | Delete Flame                | Planned |
 | Flame    | `POST` | `/flames/:flameId/jeers`                  | Jeer a Flame                | Current |
 | Ember    | `POST` | `/flames/:flameId/embers`                 | Create Ember                | Current |

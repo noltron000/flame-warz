@@ -209,6 +209,55 @@ describe('Flame detail', () => {
 	})
 })
 
+describe('Flame editing', () => {
+	const id = '507f1f77bcf86cd799439012'
+	const path = `/flames/${id}/edit`
+
+	it("lets a signed-in Pyro edit another Pyro's flame", async () => {
+		mock.method(Flame, 'findById', () => ({
+			lean: async () => ({
+				_id: id, title: 'Original', body: 'Original body',
+				bonfire: '507f1f77bcf86cd799439013',
+				author: '507f1f77bcf86cd799439014',
+			}),
+		}))
+		mock.method(Bonfire, 'find', () => ({
+			lean: async () => ([{_id: '507f1f77bcf86cd799439013', title: 'Bonfire'}]),
+		}))
+		let fields: Record<string, unknown> = {}
+		mock.method(Flame, 'findByIdAndUpdate', async (_id: string, update: Record<string, unknown>) => {
+			fields = update
+			return {id}
+		})
+		chai.expect(await request.execute(app).get(path)).to.have.status(200)
+		const response = await request.execute(app).post(path).type('form').send({
+			title: 'Updated', body: 'Updated body', bonfire: '507f1f77bcf86cd799439013',
+			author: '507f1f77bcf86cd799439011',
+		}).redirects(0)
+		chai.expect(response).to.redirectTo(`/flames/${id}`)
+		chai.expect(fields).to.deep.equal({
+			title: 'Updated', body: 'Updated body', bonfire: '507f1f77bcf86cd799439013',
+		})
+	})
+
+	it('rejects unauthorized, invalid, and missing flame edits', async () => {
+		for (const method of ['get', 'post'] as const) {
+			const response = await request.execute(app)[method](path).set('x-test-auth', 'anonymous')
+			chai.expect(response).to.have.status(401)
+			chai.expect(await request.execute(app)[method]('/flames/invalid/edit')).to.have.status(404)
+		}
+		const invalid = await request.execute(app).post(path).type('form')
+			.send({title: '', body: 'Body', bonfire: 'bonfire'})
+		chai.expect(invalid).to.have.status(400)
+		mock.method(Flame, 'findById', () => ({lean: async () => (null)}))
+		mock.method(Flame, 'findByIdAndUpdate', async () => (null))
+		chai.expect(await request.execute(app).get(path)).to.have.status(404)
+		const missing = await request.execute(app).post(path).type('form')
+			.send({title: 'Title', body: 'Body', bonfire: 'bonfire'})
+		chai.expect(missing).to.have.status(404)
+	})
+})
+
 describe('Flame creation', () => {
 	beforeEach(() => {
 		mock.method(
