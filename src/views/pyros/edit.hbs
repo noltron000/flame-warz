@@ -13,3 +13,15 @@
 		<button class='btn btn-primary align-self-end' type='submit'>Save</button>
 	</fieldset>
 </form>
+
+<section class='mt-4' aria-labelledby='delete-account-heading'>
+	<h3 id='delete-account-heading'>Delete Account</h3>
+	<form action='/pyros/{{ pyro._id }}/delete' method='post'>
+		{{> csrf-input}}
+		<p class='small text-secondary'>
+			Deleting your account is permanent.
+			Your authored content will remain attributed to Deleted Pyro.
+		</p>
+		<button class='btn btn-outline-danger' type='submit'>Delete My Account</button>
+	</form>
+</section>

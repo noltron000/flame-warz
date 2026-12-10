@@ -22,17 +22,6 @@
 					Edit Pyromancer
 				</a>
 			{{/if}}
-
-			{{#if isOwnProfile}}
-				<form class='mt-3' action='/pyros/{{ pyro._id }}/delete' method='post'>
-					{{> csrf-input}}
-					<p class='small text-secondary'>
-						Deleting your account is permanent.
-						Your authored content will remain attributed to Deleted Pyro.
-					</p>
-					<button class='btn btn-outline-danger' type='submit'>Delete My Account</button>
-				</form>
-			{{/if}}
 		</section>
 	</aside>
 
