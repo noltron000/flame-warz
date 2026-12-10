@@ -1,15 +1,15 @@
 {
-	"name": "reddit-clone",
+	"name": "flame-warz",
 	"version": "1.0.0",
-	"description": "Make School's Reddit clone tutorial Nov.26",
+	"description": "Flame Warz, a forum app with bonfires, flames, and embers",
 	"license": "MIT",
-	"homepage": "https://github.com/noltron000/BEW-1-2_reddit-clone#readme",
+	"homepage": "https://github.com/noltron000/flame-warz#readme",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/noltron000/BEW-1-2_reddit-clone.git"
+		"url": "git+https://github.com/noltron000/flame-warz.git"
 	},
 	"bugs": {
-		"url": "https://github.com/noltron000/BEW-1-2_reddit-clone/issues"
+		"url": "https://github.com/noltron000/flame-warz/issues"
 	},
 	"author": {
 		"name": "Nolan Kovacik",
