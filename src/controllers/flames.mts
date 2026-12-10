@@ -126,7 +126,7 @@ const flames = (app: Express): void => {
 			{timestamps: false},
 		)
 		if (!flame) return res.status(404).send({error: 'flame not found'})
-		res.redirect(`/flames/${flame.id}`)
+		res.sendStatus(204)
 	})
 }
 

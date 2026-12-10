@@ -18,7 +18,7 @@ const embers = (app: Express): void => {
 			{timestamps: false},
 		)
 		if (!ember) return res.status(404).send({error: 'ember not found'})
-		res.redirect(`/flames/${flameId}`)
+		res.sendStatus(204)
 	})
 
 	// POST: CREATE EMBER OR REPLY

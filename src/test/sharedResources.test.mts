@@ -226,7 +226,7 @@ describe('consolidated FlameWarz features', () => {
 				.post(target)
 				.set('x-test-auth', 'yes')
 				.redirects(0)
-			chai.expect(response).to.redirectTo(`/flames/${flameId}`)
+			chai.expect(response).to.have.status(204)
 		}
 		const update = {$addToSet: {jeers: 'test-pyro'}}
 		chai
