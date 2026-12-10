@@ -17,5 +17,31 @@
 		<header>{{> navbar}}</header>
 		<main class='container px-3 py-3 d-flex flex-column flex-grow-1'>{{{ body }}}</main>
 		<script src='/vendor/bootstrap/js/bootstrap.bundle.min.js'></script>
+		<script>
+			// This is a simple form submission handler that sends the form data to the server and displays the response.
+			document.addEventListener('submit', async (event) => {
+				const form = event.target
+				if (!form.matches('[data-jeer-form]')) return
+				event.preventDefault()
+				const response = await fetch(form.action, {
+					method: 'POST',
+					headers: {Accept: 'application/json'},
+					body: new URLSearchParams(new FormData(form)),
+				})
+				if (!response.ok) throw new Error(`Jeer failed (HTTP ${response.status})`)
+				const {added} = await response.json()
+
+				if (typeof added !== 'boolean') {
+					throw new Error('Invalid jeer response')
+				}
+
+				if (added) {
+					const count = form.querySelector('[data-jeer-count]')
+					const current = parseInt(count.textContent, 10)
+					if (!Number.isSafeInteger(current)) throw new Error('Invalid jeer count')
+					count.textContent = `${current + 1} Jeers`
+				}
+			})
+		</script>
 	</body>
 </html>

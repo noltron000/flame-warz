@@ -7,14 +7,15 @@
 	class='vstack gap-2'
 	method='post'
 >
+	{{> csrf-input}}
 	<textarea
 		{{#unless parentEmber}}id='new-ember'{{/unless}}
-		{{#unless @root.authPyro}}disabled{{/unless}}
 		class='form-control'
 		rows='1'
 		name='content'
 		placeholder='Spark an Ember'
 		aria-label='{{#if parentEmber}}Reply to an ember{{else}}Add an ember{{/if}}'
+		{{#unless @root.authPyro}}disabled{{/unless}}
 	></textarea>
 
 	{{#if @root.authPyro}}

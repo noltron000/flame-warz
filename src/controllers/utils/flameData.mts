@@ -15,7 +15,7 @@ const loadFlameData = async <
 	flames: T[],
 ) => {
 	// Obtain unique bonfire ids used in these flames, and filter out invalid ones.
-	let bonfireIds = flames.map((flame) => flame.bonfire)
+	let bonfireIds = flames.map((flame) => (flame.bonfire))
 	bonfireIds = [...new Set(bonfireIds)].filter(isValidObjectId)
 
 	// Obtain used bonfires from the database.
@@ -30,18 +30,29 @@ const loadFlameData = async <
 	})
 
 	return flames.map((flame) => {
-		const bonfireTitle = titles.get(flame.bonfire.toLowerCase())
 		const jeerCount = flame.jeers?.length ?? 0
+
 		const emberCount = 0 // TODO: Count all embers, including replies.
 		const embers = flame.embers?.map(formatEmberDates)
 
+		const bonfireId = flame.bonfire.toLowerCase()
+		const bonfireTitle = titles.get(bonfireId)
+
+		let bonfire = undefined
+		if (bonfireId != null && bonfireTitle  != null) {
+			bonfire = {
+				id: bonfireId,
+				title: bonfireTitle,
+			}
+		}
+
 		return {
 			...flame,
-			bonfireTitle,
-			emberCount,
 			jeerCount,
-			...getDateMetadata(flame.creation, flame.updation),
+			bonfire,
 			embers,
+			emberCount,
+			...getDateMetadata(flame.creation, flame.updation),
 		}
 	})
 }

@@ -9,6 +9,7 @@ import {Ember} from '../models/ember.mts'
 import {Flame} from '../models/flame.mts'
 import {Pyro} from '../models/pyro.mts'
 import {flames} from '../controllers/flames.mts'
+import {loadFlameData} from '../controllers/utils/flameData.mts'
 
 chai.use(chaiHttp)
 
@@ -18,14 +19,16 @@ app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
 app.set('view engine', 'hbs')
 app.use(express.urlencoded({extended: false}))
 app.use((req, res, next) => {
-	req.pyro =
-		req.get('x-test-auth') === 'anonymous' ? null : {_id: '507f1f77bcf86cd799439011'}
+	const auth = req.get('x-test-auth')
+	req.pyro = auth === 'anonymous' ? null : {
+		_id: auth === 'other' ? '507f1f77bcf86cd799439014' : '507f1f77bcf86cd799439011',
+	}
 	res.locals.authPyro = req.pyro
 	next()
 })
 flames(app)
 
-const createFlame = () =>
+const createFlame = () => (
 	request
 		.execute(app)
 		.post('/flames/new')
@@ -36,6 +39,7 @@ const createFlame = () =>
 			bonfire: 'test',
 		})
 		.redirects(0)
+)
 
 it('requires creation and initializes optional update timestamps for Flames, Bonfires, and Embers', async () => {
 	const author = '507f1f77bcf86cd799439011'
@@ -61,15 +65,18 @@ it('shows bonfire names in the flame index and handles missing bonfires', async 
 	const missingId = '507f1f77bcf86cd799439012'
 	mock.method(Flame, 'find', () => ({
 		populate: () => ({
-			lean: async () => [
-				{_id: 'flame1', bonfire: bonfireId, jeers: ['a', 'b']},
+			lean: async () => ([
+				{_id: 'flame1', bonfire: bonfireId.toUpperCase(), jeers: ['a', 'b']},
 				{_id: 'flame2', bonfire: missingId, jeers: []},
-			],
+			]),
 		}),
 	}))
 	mock.method(Bonfire, 'find', (filter: {_id: {$in: string[]}}) => ({
-		lean: async () =>
-			filter._id.$in.includes(bonfireId) ? [{_id: bonfireId, title: 'The bonfire'}] : [],
+		lean: async () => (
+			filter._id.$in.some((id) => (id.toLowerCase() === bonfireId))
+				? [{_id: bonfireId, title: 'The bonfire'}]
+				: []
+		),
 	}))
 
 	const response = await request.execute(app).get('/flames')
@@ -82,13 +89,35 @@ it('shows bonfire names in the flame index and handles missing bonfires', async 
 	chai.expect(response.text).to.match(/\b0\s+jeers\b/i)
 })
 
+it('only includes a bonfire when both its id and title are present', async () => {
+	const id = '507f1f77bcf86cd799439011'
+	const untitledId = '507f1f77bcf86cd799439012'
+	mock.method(Bonfire, 'find', () => ({
+		lean: async () => ([
+			{_id: id, title: 'The bonfire'},
+			{_id: untitledId},
+		]),
+	}))
+
+	const cards = await loadFlameData([
+		{bonfire: id.toUpperCase()},
+		{bonfire: untitledId},
+		{bonfire: '507f1f77bcf86cd799439013'},
+		{bonfire: ''},
+	])
+	chai.expect(cards[0].bonfire).to.deep.equal({id, title: 'The bonfire'})
+	for (const card of cards.slice(1)) {
+		chai.expect(card.bonfire).to.be.undefined
+	}
+})
+
 describe('Flame detail', () => {
 	it('returns 404 for invalid or missing flames', async () => {
 		const find = mock.method(Flame, 'findById', () => ({
 			populate() {
 				return this
 			},
-			lean: async () => null,
+			lean: async () => (null),
 		}))
 		const invalid = await request.execute(app).get('/flames/not-an-object-id')
 		chai.expect(invalid).to.have.status(404)
@@ -141,11 +170,13 @@ describe('Flame detail', () => {
 			}),
 		}))
 		mock.method(Bonfire, 'find', () => ({
-			lean: async () => [{_id: '507f1f77bcf86cd799439011', title: 'The bonfire'}],
+			lean: async () => ([{_id: '507f1f77bcf86cd799439011', title: 'The bonfire'}]),
 		}))
 		const response = await request.execute(app).get('/flames/507f1f77bcf86cd799439012')
 		chai.expect(response).to.have.status(200)
 		chai.expect(response.text).to.include('Existing flame')
+		chai.expect(response.text).to.include("href='/bonfires/507f1f77bcf86cd799439011'")
+		chai.expect(response.text).to.include('/bonfires/The bonfire')
 		chai.expect(response.text).to.include('Nested reply')
 		chai.expect(response.text).to.include('Created')
 		chai.expect(response.text).to.include('Jan 2, 2024')
@@ -161,7 +192,7 @@ describe('Flame detail', () => {
 		chai.expect(response.text).to.include("href='/pyros/507f1f77bcf86cd799439014'")
 		chai.expect(response.text).not.to.include('Sign in to Reply')
 		chai.expect(response.text).not.to.match(/<button[^>]*\bdisabled\b/)
-		chai.expect(response.text).to.include('Save')
+		chai.expect(response.text).to.include('Spark an Ember')
 		chai.expect(response.text).not.to.match(/<textarea[^>]*\bdisabled\b/)
 
 		const anonymous = await request
@@ -180,6 +211,61 @@ describe('Flame detail', () => {
 	})
 })
 
+describe('Flame editing', () => {
+	const id = '507f1f77bcf86cd799439012'
+	const path = `/flames/${id}/edit`
+
+	it('allows only the owner to edit a flame', async () => {
+		mock.method(Flame, 'findById', () => ({
+			lean: async () => ({
+				_id: id, title: 'Original', body: 'Original body',
+				bonfire: '507f1f77bcf86cd799439013',
+				author: '507f1f77bcf86cd799439011',
+			}),
+		}))
+		mock.method(Bonfire, 'find', () => ({
+			lean: async () => ([{_id: '507f1f77bcf86cd799439013', title: 'Bonfire'}]),
+		}))
+		let fields: Record<string, unknown> = {}
+		const update = mock.method(Flame, 'findOneAndUpdate', async (filter: Record<string, unknown>, update: Record<string, unknown>) => {
+			chai.expect(filter).to.deep.equal({_id: id, author: '507f1f77bcf86cd799439011'})
+			fields = update
+			return {id}
+		})
+		const input = {title: 'Updated', body: 'Updated body', bonfire: '507f1f77bcf86cd799439013'}
+		chai.expect(await request.execute(app).get(path).set('x-test-auth', 'other')).to.have.status(403)
+		chai.expect(await request.execute(app).post(path).set('x-test-auth', 'other')
+			.type('form').send(input)).to.have.status(403)
+		chai.expect(update.mock.callCount()).to.equal(0)
+		chai.expect(await request.execute(app).get(path)).to.have.status(200)
+		const response = await request.execute(app).post(path).type('form').send({
+			...input, author: '507f1f77bcf86cd799439014',
+		}).redirects(0)
+		chai.expect(response).to.redirectTo(`/flames/${id}`)
+		chai.expect(fields).to.deep.equal({
+			title: 'Updated', body: 'Updated body', bonfire: '507f1f77bcf86cd799439013',
+		})
+	})
+
+	it('rejects unauthorized, invalid, and missing flame edits', async () => {
+		for (const method of ['get', 'post'] as const) {
+			const response = await request.execute(app)[method](path).set('x-test-auth', 'anonymous')
+			chai.expect(response).to.have.status(401)
+			chai.expect(await request.execute(app)[method]('/flames/invalid/edit')).to.have.status(404)
+		}
+		let existing: {author: string} | null = {author: '507f1f77bcf86cd799439011'}
+		mock.method(Flame, 'findById', () => ({lean: async () => (existing)}))
+		const invalid = await request.execute(app).post(path).type('form')
+			.send({title: '', body: 'Body', bonfire: 'bonfire'})
+		chai.expect(invalid).to.have.status(400)
+		existing = null
+		chai.expect(await request.execute(app).get(path)).to.have.status(404)
+		const missing = await request.execute(app).post(path).type('form')
+			.send({title: 'Title', body: 'Body', bonfire: 'bonfire'})
+		chai.expect(missing).to.have.status(404)
+	})
+})
+
 describe('Flame creation', () => {
 	beforeEach(() => {
 		mock.method(
@@ -194,9 +280,9 @@ describe('Flame creation', () => {
 	it('saves a flame and associates it with its Pyro', async () => {
 		const pyro = {
 			flames: [] as Array<InstanceType<typeof Flame>>,
-			save: () => Promise.resolve(),
+			save: () => (Promise.resolve()),
 		}
-		mock.method(Pyro, 'findById', () => Promise.resolve(pyro))
+		mock.method(Pyro, 'findById', () => (Promise.resolve(pyro)))
 		const response = await createFlame()
 		chai.expect(response).to.have.status(302)
 		chai.expect(pyro.flames).to.have.lengthOf(1)

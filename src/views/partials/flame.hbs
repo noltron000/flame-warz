@@ -3,7 +3,7 @@
 		{{#if showFull}}
 			<div class='d-flex align-items-center gap-2'>
 				<h2 class='mb-1 flex-grow-1 text-break'>{{ this.title }}</h2>
-				{{#if @root.authPyro}}
+				{{#if @root.isOwner}}
 					<a
 						class='btn btn-outline-primary text-nowrap flex-shrink-0'
 						href='/flames/{{ this._id }}/edit'
@@ -19,9 +19,15 @@
 		<ul class='inline-list text-secondary small'>
 			<li>
 				<nav class='btn-group' role='group'>
-					<a class='btn btn-light btn-sm py-0' href='/bonfires/{{ this.bonfire }}'>
-						<em class='fw-light'>/bonfires/{{ this.bonfireTitle }}</em>
-					</a>
+					{{#if this.bonfire}}
+						<a class='btn btn-light btn-sm py-0' href='/bonfires/{{ this.bonfire.id }}'>
+							<em class='fw-light'>/bonfires/{{ this.bonfire.title }}</em>
+						</a>
+					{{else}}
+						<span class='btn btn-light btn-sm py-0'>
+							<em class='fw-light'>Bonfire unavailable</em>
+						</span>
+					{{/if}}
 
 					{{> pyro-badge
 						pyro=this.author

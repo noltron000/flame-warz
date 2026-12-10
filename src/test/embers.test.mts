@@ -22,12 +22,16 @@ app.use((req, res, next) => {
 	req.pyro = {_id: pyroId}
 	next()
 })
+
 embers(app)
-const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+const errorHandler: ErrorRequestHandler = (err, req, res, next) => (
 	res.status(500).send(err.message)
+)
+
 app.use(errorHandler)
-const createEmber = (path: string) =>
+const createEmber = (path: string) => (
 	request.execute(app).post(path).type('form').send({content: 'A spark'}).redirects(0)
+)
 
 describe('Ember references', () => {
 	it('populates flame, nested replies, and author relationships', async function () {
@@ -120,7 +124,7 @@ describe('Ember references', () => {
 			}).save()
 			const creationTime = timestamped.creation.getTime()
 			chai.expect(timestamped.updation?.getTime()).to.equal(creationTime)
-			await new Promise((resolve) => setTimeout(resolve, 5))
+			await new Promise((resolve) => (setTimeout(resolve, 5)))
 			timestamped.content = 'updated'
 			await timestamped.save()
 			chai.expect(timestamped.updation?.getTime()).to.be.greaterThan(creationTime)
@@ -147,8 +151,9 @@ describe('Ember creation', () => {
 		failure = undefined
 		saved = undefined
 		parentFilter = undefined
-		mock.method(Flame, 'exists', async () =>
-			failure === 'flame' ? null : {_id: flameId},
+		mock.method(Flame, 'exists', async () => (
+			failure === 'flame' ? null : {_id: flameId}
+		),
 		)
 		mock.method(Pyro, 'exists', async () => (failure === 'pyro' ? null : {_id: pyroId}))
 		mock.method(Ember, 'exists', async (filter: {_id: string; flame: string}) => {

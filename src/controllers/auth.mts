@@ -2,19 +2,12 @@ import jwt from 'jsonwebtoken'
 import type {Express} from 'express'
 import mongoose from 'mongoose'
 import {join} from 'node:path'
-import {createHmac} from 'node:crypto'
 import {Pyro} from '../models/pyro.mts'
 import {Flame} from '../models/flame.mts'
 import {getDateMetadata} from '../utils/dateFormatting.mts'
 import {getPyroColor} from '../utils/pyroColor.mts'
 import {jwtSecret} from '../utils/env.mts'
 import {loadFlameData} from './utils/flameData.mts'
-
-const getDeletionToken = (sessionToken: string) =>
-	createHmac('sha256', jwtSecret)
-		.update('delete-pyro:')
-		.update(sessionToken)
-		.digest('hex')
 
 const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
 	const initial = pyro.pyroname.match(/\p{L}/u)?.[0] ?? '?'
@@ -29,16 +22,19 @@ const getPyroDisplayData = (pyro: {pyroname: string; creation?: Date}) => {
 
 const auth = (app: Express): void => {
 	let indexesReady: Promise<void> | undefined
-	const ensureIndexes = () => {
-		if (!indexesReady) {
-			indexesReady = Pyro.createIndexes().catch((error: unknown) => {
+	const ensureIndexes = async () => {
+		const pending = (indexesReady ??= Pyro.createIndexes())
+		try {
+			await pending
+		} catch (error) {
+			if (indexesReady === pending) {
 				indexesReady = undefined
-				throw error
-			})
+			}
+			throw error
 		}
-		return indexesReady
 	}
 
+	// GET: INDEX PYRO PAGE
 	app.get('/pyros', async (req, res) => {
 		const pyros = await Pyro.find({}, '_id pyroname creation', {
 			middleware: {pre: false},
@@ -48,6 +44,7 @@ const auth = (app: Express): void => {
 		})
 	})
 
+	// GET: SINGLE PYRO PAGE
 	app.get('/pyros/:id', async (req, res) => {
 		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
 			return res.status(404).send({error: 'pyro not found'})
@@ -77,13 +74,63 @@ const auth = (app: Express): void => {
 		res.render(join('pyros', 'show'), {
 			pyro: {...pyro, ...getPyroDisplayData(pyro)},
 			flames: flameCards,
-			deletionToken:
-				pyro._id.toString() === req.pyro?._id.toLowerCase()
-					? getDeletionToken(req.cookies.nToken)
-					: undefined,
+			isOwnProfile: pyro._id.toString() === req.pyro?._id.toLowerCase(),
 		})
 	})
 
+	// GET: EDIT PYRO FORM
+	app.get('/pyros/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
+		const pyro = await Pyro.findById(req.params.id, '_id pyroname email', {
+			middleware: {pre: false},
+		}).lean()
+		if (!pyro) return res.status(404).send({error: 'pyro not found'})
+		res.render(join('pyros', 'edit'), {pyro})
+	})
+
+	// POST: EDIT PYRO
+	app.post('/pyros/:id/edit', async (req, res) => {
+		if (!req.pyro) return res.status(401).send({error: 'access denied'})
+		if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+			return res.status(404).send({error: 'pyro not found'})
+		}
+		if (req.params.id.toLowerCase() !== req.pyro._id.toLowerCase()) {
+			return res.status(403).send({error: 'access denied'})
+		}
+		const {pyroname, email} = req.body ?? {}
+		if (typeof pyroname !== 'string' || !pyroname.trim() ||
+			typeof email !== 'string' || !email.trim()) {
+			return res.status(400).send({error: 'Pyroname and email are required'})
+		}
+		await ensureIndexes()
+		try {
+			const pyro = await Pyro.findByIdAndUpdate(
+				req.params.id,
+				{pyroname, email, updation: new Date()},
+				{runValidators: true},
+			)
+			if (!pyro) return res.status(404).send({error: 'pyro not found'})
+			res.redirect(`/pyros/${pyro.id}`)
+		}
+		catch (err) {
+			if (
+				err instanceof mongoose.mongo.MongoServerError &&
+				err.code === 11000 &&
+				err.keyPattern?.pyroname === 1
+			) {
+				return res.status(409).send({error: 'Pyroname is already in use'})
+			}
+			throw err
+		}
+	})
+
+	// POST: DELETE PYRO
 	app.post('/pyros/:id/delete', async (req, res) => {
 		if (!req.pyro) {
 			return res.status(401).send({error: 'access denied'})
@@ -95,13 +142,6 @@ const auth = (app: Express): void => {
 			return res.status(403).send({error: 'access denied'})
 		}
 
-		if (
-			typeof req.body?.deletionToken !== 'string' ||
-			req.body.deletionToken !== getDeletionToken(req.cookies.nToken)
-		) {
-			return res.status(403).send({error: 'invalid deletion token'})
-		}
-
 		const result = await Pyro.deleteOne({_id: req.pyro._id})
 		if (result.deletedCount === 0) {
 			return res.status(404).send({error: 'pyro not found'})
@@ -111,12 +151,12 @@ const auth = (app: Express): void => {
 		res.redirect('/')
 	})
 
-	// SIGN UP FORM
+	// GET: SIGN UP FORM
 	app.get('/sign-up', (req, res) => {
 		res.render(join('pyros', 'sign-up.hbs'))
 	})
 
-	// SIGN UP POST
+	// POST: SIGN UP
 	app.post('/sign-up', async (req, res) => {
 		if (
 			!req.body ||
@@ -139,7 +179,12 @@ const auth = (app: Express): void => {
 			const token = jwt.sign({_id: pyro._id.toString()}, jwtSecret, {
 				expiresIn: '60 days',
 			})
-			res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+			res.cookie('nToken', token, {
+				maxAge: 900000,
+				httpOnly: true,
+				sameSite: 'lax',
+				secure: process.env.NODE_ENV === 'production',
+			})
 			res.redirect('/')
 		} catch (err) {
 			if (
@@ -154,12 +199,12 @@ const auth = (app: Express): void => {
 		}
 	})
 
-	// PYRO SIGN IN FORM
+	// GET: SIGN IN FORM
 	app.get('/sign-in', (req, res) => {
 		res.render(join('pyros', 'sign-in.hbs'))
 	})
 
-	// SIGN IN POST
+	// POST: SIGN IN
 	app.post('/sign-in', async (req, res) => {
 		await ensureIndexes()
 		const {pyroname, password} = req.body
@@ -179,12 +224,17 @@ const auth = (app: Express): void => {
 			jwtSecret,
 			{expiresIn: '60 days'},
 		)
-		res.cookie('nToken', token, {maxAge: 900000, httpOnly: true})
+		res.cookie('nToken', token, {
+			maxAge: 900000,
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production',
+		})
 		res.redirect('/')
 	})
 
-	// SIGN OUT
-	app.get('/sign-out', (req, res) => {
+	// POST: SIGN OUT
+	app.post('/sign-out', (req, res) => {
 		res.clearCookie('nToken')
 		res.redirect('/')
 	})

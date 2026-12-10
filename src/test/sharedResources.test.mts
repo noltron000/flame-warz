@@ -16,8 +16,8 @@ chai.use(chaiHttp)
 const query = <T,>(value: T) => {
 	const result = Promise.resolve(value)
 	return Object.assign(result, {
-		lean: () => result,
-		populate: () => result,
+		lean: () => (result),
+		populate: () => (result),
 	})
 }
 
@@ -49,14 +49,17 @@ describe('consolidated FlameWarz features', () => {
 		updation: Date
 	}
 	beforeEach(() => {
-		mock.method(Bonfire, 'findById', () => query(bonfire))
-		mock.method(Bonfire, 'find', () =>
+		mock.method(Bonfire, 'findById', (_id: string, fields?: string) => (
+			query(fields ? {...bonfire, author: bonfire.author._id} : bonfire)
+		))
+		mock.method(Bonfire, 'find', () => (
 			query([
 				{_id: 'bonfire1', title: 'Original'},
 				{_id: 'bonfire2', title: 'Another'},
-			]),
+			])
+		),
 		)
-		mock.method(Bonfire, 'aggregate', async () => [
+		mock.method(Bonfire, 'aggregate', async () => ([
 			{
 				_id: 'bonfire1',
 				title: 'Original',
@@ -75,16 +78,17 @@ describe('consolidated FlameWarz features', () => {
 				flames: [],
 				flameCount: 0,
 			},
-		])
+		]))
 		mock.method(
 			Bonfire,
-			'findByIdAndUpdate',
-			(id: string, fields: Partial<typeof bonfire>) => {
+			'findOneAndUpdate',
+			(filter: {_id: string; author: string}, fields: Partial<typeof bonfire>) => {
+				chai.expect(filter).to.deep.equal({_id: 'bonfire1', author: bonfire.author._id})
 				Object.assign(bonfire, fields)
 				return Promise.resolve(bonfire)
 			},
 		)
-		mock.method(Flame, 'find', () =>
+		mock.method(Flame, 'find', () => (
 			query([
 				{
 					_id: 'flame1',
@@ -94,7 +98,7 @@ describe('consolidated FlameWarz features', () => {
 					jeers: [],
 					embers: [{content: 'A spark'}],
 				},
-			]),
+			])),
 		)
 	})
 
@@ -127,19 +131,28 @@ describe('consolidated FlameWarz features', () => {
 		const form = await request
 			.execute(app)
 			.get('/bonfires/bonfire1/edit')
-			.set('x-test-auth', 'yes')
+			.set('x-test-auth', 'bonfire-owner')
 		chai.expect(form.text).to.include("action='/bonfires/bonfire1/edit'")
 		chai.expect(form.text).to.include('Original')
 		const response = await request
 			.execute(app)
 			.post('/bonfires/bonfire1/edit')
-			.set('x-test-auth', 'yes')
+			.set('x-test-auth', 'bonfire-owner')
 			.type('form')
 			.send({title: 'Updated', description: 'Updated description'})
 			.redirects(0)
 		chai.expect(response).to.redirectTo('/bonfires/bonfire1')
 		chai.expect(bonfire.title).to.equal('Updated')
 		chai.expect(bonfire.description).to.equal('Updated description')
+	})
+
+	it('rejects Bonfire edits by non-owners', async () => {
+		const path = '/bonfires/bonfire1/edit'
+		chai.expect(await request.execute(app).get(path).set('x-test-auth', 'yes')).to.have.status(403)
+		const response = await request.execute(app).post(path).set('x-test-auth', 'yes')
+			.type('form').send({title: 'Updated', description: 'Updated'})
+		chai.expect(response).to.have.status(403)
+		chai.expect(bonfire.title).to.equal('Original')
 	})
 
 	it('shows each bonfire description and its recent flame links', async () => {
@@ -151,7 +164,9 @@ describe('consolidated FlameWarz features', () => {
 			.to.have.lengthOf(2)
 		chai.expect(response.text).to.include('Jan 2, 2024')
 		chai.expect(response.text).to.include('Description')
-		chai.expect(response.text).to.match(/href='\/flames\/flame1'\s*>A flame<\/a>/)
+		chai
+			.expect(response.text)
+			.to.match(/<a\b[^>]*href='\/flames\/flame1'[^>]*>\s*A flame\s*<\/a>/)
 		chai.expect(response.text).to.include('4 Flames')
 		chai.expect(response.text).to.include('0 Flames')
 		chai.expect(response.text).to.include('No flames yet.')
@@ -211,15 +226,15 @@ describe('consolidated FlameWarz features', () => {
 				.post(target)
 				.set('x-test-auth', 'yes')
 				.redirects(0)
-			chai.expect(response).to.redirectTo(`/flames/${flameId}`)
+			chai.expect(response).to.have.status(204)
 		}
 		const update = {$addToSet: {jeers: 'test-pyro'}}
 		chai
 			.expect(flameUpdate.mock.calls[0].arguments)
-			.to.deep.equal([{_id: flameId}, update, {timestamps: false}])
+			.to.deep.equal([{_id: flameId}, update, {timestamps: false, returnDocument: 'before'}])
 		chai
 			.expect(emberUpdate.mock.calls[0].arguments)
-			.to.deep.equal([{_id: emberId, flame: flameId}, update, {timestamps: false}])
+			.to.deep.equal([{_id: emberId, flame: flameId}, update, {timestamps: false, returnDocument: 'before'}])
 		for (const target of [
 			'/flames/not-an-id/jeers',
 			`/flames/${flameId}/embers/not-an-id/jeers`,
@@ -229,5 +244,30 @@ describe('consolidated FlameWarz features', () => {
 		}
 		chai.expect(flameUpdate.mock.callCount()).to.equal(1)
 		chai.expect(emberUpdate.mock.callCount()).to.equal(1)
+	})
+
+	it('reports whether a jeer was newly added', async () => {
+		const flameId = '507f1f77bcf86cd799439012'
+		const emberId = '507f1f77bcf86cd799439013'
+		const addJeer = (jeers: string[]) => {
+			const previous = [...jeers]
+			if (!jeers.includes('test-pyro')) jeers.push('test-pyro')
+			return {jeers: previous}
+		}
+		const flameJeers: string[] = []
+		const emberJeers: string[] = []
+		mock.method(Flame, 'findOneAndUpdate', async () => (addJeer(flameJeers)))
+		mock.method(Ember, 'findOneAndUpdate', async () => (addJeer(emberJeers)))
+		for (const target of [
+			`/flames/${flameId}/jeers`,
+			`/flames/${flameId}/embers/${emberId}/jeers`,
+		]) {
+			for (const added of [true, false]) {
+				const response = await request.execute(app).post(target)
+					.set('x-test-auth', 'yes').set('Accept', 'application/json')
+				chai.expect(response).to.have.status(200)
+				chai.expect(response.body).to.deep.equal({added})
+			}
+		}
 	})
 })

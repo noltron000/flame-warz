@@ -1,22 +1,13 @@
 <section aria-labelledby='bonfires-heading'>
-	<header
-		class='
-			d-flex
-			flex-column
-			flex-sm-row
-			align-items-start
-			align-items-sm-center
-			justify-content-between
-			gap-2
-			mb-3
-		'
-	>
-		<h2 id='bonfires-heading' class='mb-0'>Bonfires</h2>
-		{{#if authPyro}}
-			<a class='btn btn-primary' href='/bonfires/new'>Create Bonfire</a>
-		{{else}}
-			<a class='btn btn-outline-primary' href='/sign-in'>Sign In to Create a Bonfire</a>
-		{{/if}}
+	<header class='mb-2'>
+		<div class='d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2'>
+			<h2 id='bonfires-heading' class='mb-1 flex-grow-1 text-break'>Bonfires</h2>
+			{{#if authPyro}}
+				<a class='btn btn-primary' href='/bonfires/new'>Create Bonfire</a>
+			{{else}}
+				<a class='btn btn-outline-primary' href='/sign-in'>Sign In to Create a Bonfire</a>
+			{{/if}}
+		</div>
 	</header>
 
 	<ul class='list-unstyled vstack gap-3'>

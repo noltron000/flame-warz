@@ -9,6 +9,7 @@ import {flames} from './controllers/flames.mts'
 import {embers} from './controllers/embers.mts'
 import {auth} from './controllers/auth.mts'
 import {jwtSecret} from './utils/env.mts'
+import {csrf} from './utils/csrf.mts'
 import './utils/flamewarzDb.mts'
 
 const checkAuth: RequestHandler = (req, res, next) => {
@@ -74,6 +75,7 @@ app.use(cookieParser())
 
 // use checkAuth custom middleware
 app.use(checkAuth)
+app.use(csrf)
 app.get(['/sign-in', '/sign-up'], forceNoAuth)
 app.get(['/bonfires/new', '/flames/new', '/flames/:flameId/embers'], forceAuth)
 

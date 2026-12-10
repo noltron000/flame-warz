@@ -2,10 +2,12 @@ import * as chai from 'chai'
 import chaiHttp, {request} from 'chai-http'
 import express from 'express'
 import type {ErrorRequestHandler} from 'express'
+import {engine} from 'express-handlebars'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 import {randomBytes} from 'node:crypto'
 import {mock} from 'node:test'
+import {fileURLToPath} from 'node:url'
 import server from '../server.mts'
 import {Pyro} from '../models/pyro.mts'
 import {auth} from '../controllers/auth.mts'
@@ -17,8 +19,9 @@ const createApp = () => {
 	const app = express()
 	app.use(express.json())
 	auth(app)
-	const errorHandler: ErrorRequestHandler = (err, req, res, next) =>
+	const errorHandler: ErrorRequestHandler = (err, req, res, next) => (
 		res.status(500).send(err.message)
+	)
 	app.use(errorHandler)
 	return app
 }
@@ -42,10 +45,13 @@ describe('Pyro', () => {
 		const id = new mongoose.Types.ObjectId()
 		let created = false
 		try {
+			const signInPage = await agent.get('/sign-in')
+			const anonymousToken = signInPage.text.match(/name='_csrf' value='([a-f0-9]{64})'/)?.[1]
+			if (!anonymousToken) throw new Error('CSRF token missing from sign-in form')
 			for (const credentials of [{pyroname}, {email: 'wrong@wrong.com'}]) {
 				const unknown = await agent
 					.post('/sign-in')
-					.send({...credentials, password: 'nope'})
+					.send({...credentials, password: 'nope', _csrf: anonymousToken})
 				chai.expect(unknown).to.have.status(401)
 			}
 			const signUp = await agent
@@ -56,6 +62,7 @@ describe('Pyro', () => {
 					email: 'email',
 					password: 'password',
 					password2: 'password',
+					_csrf: anonymousToken,
 				})
 				.redirects(0)
 			created = signUp.status === 302
@@ -74,16 +81,27 @@ describe('Pyro', () => {
 			chai.expect(hidden.isSelected('password')).to.equal(false)
 			hidden.flames.push(new mongoose.Types.ObjectId())
 			await hidden.save()
+			const home = await agent.get('/')
+			const authenticatedToken = home.text.match(/name='_csrf' value='([a-f0-9]{64})'/)?.[1]
+			if (!authenticatedToken) throw new Error('CSRF token missing from sign-out form')
 			for (const password of ['wrong', undefined]) {
-				const response = await agent.post('/sign-in').send({pyroname, password})
+				const response = await agent
+					.post('/sign-in')
+					.send({pyroname, password, _csrf: authenticatedToken})
 				chai.expect(response).to.have.status(401)
 			}
-			const signOut = await agent.get('/sign-out').redirects(0)
+			const getSignOut = await agent.get('/sign-out').redirects(0)
+			chai.expect(getSignOut).to.have.status(404)
+			chai.expect(agent).to.have.cookie('nToken')
+			const signOut = await agent.post('/sign-out').send({_csrf: authenticatedToken}).redirects(0)
 			chai.expect(signOut).to.have.status(302)
 			chai.expect(agent).not.to.have.cookie('nToken')
+			const newSignInPage = await agent.get('/sign-in')
+			const newToken = newSignInPage.text.match(/name='_csrf' value='([a-f0-9]{64})'/)?.[1]
+			if (!newToken) throw new Error('CSRF token missing from sign-in form')
 			const signIn = await agent
 				.post('/sign-in')
-				.send({pyroname, password: 'password'})
+				.send({pyroname, password: 'password', _csrf: newToken})
 				.redirects(0)
 			chai.expect(signIn).to.have.status(302)
 			chai.expect(signIn.headers.location).to.equal('/')
@@ -99,6 +117,56 @@ describe('Pyro', () => {
 				agent.close()
 			}
 		}
+	})
+
+	it('rejects unauthenticated or invalid Pyro edits', async () => {
+		const app = createApp()
+		const signedIn = express()
+		signedIn.use(express.json())
+		signedIn.use((req, res, next) => {
+			req.pyro = {_id: '507f1f77bcf86cd799439012'}
+			next()
+		})
+		auth(signedIn)
+		const id = '507f1f77bcf86cd799439012'
+		const path = `/pyros/${id}/edit`
+		const denied = await request.execute(app).post(path).send({pyroname: 'name', email: 'email'})
+		chai.expect(denied).to.have.status(401)
+		const invalid = await request.execute(signedIn).post(path).send({pyroname: '', email: 'email'})
+		chai.expect(invalid).to.have.status(400)
+		const badId = await request.execute(signedIn).get('/pyros/invalid/edit')
+		chai.expect(badId).to.have.status(404)
+	})
+
+	it('allows only the owner to edit a Pyro', async () => {
+		const id = '507f1f77bcf86cd799439012'
+		const app = express()
+		app.set('views', fileURLToPath(new URL('../../src/views', import.meta.url)))
+		app.engine('.hbs', engine({extname: '.hbs', defaultLayout: 'main'}))
+		app.set('view engine', 'hbs')
+		app.use(express.json())
+		app.use((req, res, next) => {
+			req.pyro = {_id: req.get('x-test-auth') ?? ''}
+			next()
+		})
+		auth(app)
+		mock.method(Pyro, 'findById', () => ({
+			lean: async () => ({_id: id, pyroname: 'Original', email: 'old@example.com'}),
+		}))
+		const update = mock.method(Pyro, 'findByIdAndUpdate', async () => ({id}))
+		const path = `/pyros/${id}/edit`
+		for (const method of ['get', 'post'] as const) {
+			const denied = await request.execute(app)[method](path)
+				.set('x-test-auth', '507f1f77bcf86cd799439011')
+				.send({pyroname: 'Updated', email: 'new@example.com'})
+			chai.expect(denied).to.have.status(403)
+		}
+		chai.expect(update.mock.callCount()).to.equal(0)
+		chai.expect(await request.execute(app).get(path).set('x-test-auth', id)).to.have.status(200)
+		const saved = await request.execute(app).post(path).set('x-test-auth', id.toUpperCase())
+			.send({pyroname: 'Updated', email: 'new@example.com'}).redirects(0)
+		chai.expect(saved).to.redirectTo(`/pyros/${id}`)
+		chai.expect(update.mock.callCount()).to.equal(1)
 	})
 
 	it('rejects invalid sign-up passwords before database operations', async () => {
@@ -172,7 +240,7 @@ describe('Pyro', () => {
 		mock.method(Pyro.prototype, 'save', async () => {
 			throw new Error('save should not run')
 		})
-		const find = mock.method(Pyro, 'findOne', async () => null)
+		const find = mock.method(Pyro, 'findOne', async () => (null))
 		for (const path of ['/sign-up', '/sign-in']) {
 			const response = await request
 				.execute(app)
@@ -199,9 +267,9 @@ describe('Pyro', () => {
 				model.collection.insertOne({pyroname: 'same'}),
 			])
 			chai
-				.expect(results.filter((result) => result.status === 'fulfilled'))
+				.expect(results.filter((result) => (result.status === 'fulfilled')))
 				.to.have.lengthOf(1)
-			const rejected = results.find((result) => result.status === 'rejected')
+			const rejected = results.find((result) => (result.status === 'rejected'))
 			if (!rejected || rejected.status !== 'rejected')
 				throw new Error('Expected a duplicate key')
 			chai.expect(rejected.reason).to.be.instanceOf(mongoose.mongo.MongoServerError)
